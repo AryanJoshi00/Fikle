@@ -58,6 +58,35 @@ export const JAIN_OPTIONAL: readonly Trait[] = [
   "honey", "mushroom", "brinjal", "fresh_ginger", "fresh_turmeric", "dairy", "alcohol",
 ];
 
+/** Cuisines and Indian regions, with the word used in sentences ("Because you like Gujarati food"). */
+export const REGIONS = {
+  Maharashtra: "Maharashtrian", Gujarat: "Gujarati", Punjab: "Punjabi", Bengal: "Bengali",
+  Rajasthan: "Rajasthani", "Tamil Nadu": "Tamil", Kerala: "Kerala", Karnataka: "Karnataka",
+  "Andhra Pradesh": "Andhra", Goa: "Goan", Kashmir: "Kashmiri", "North India": "North Indian",
+  "South India": "South Indian",
+} as const;
+export const CUISINES = {
+  Indian: "Indian", Thai: "Thai", Italian: "Italian", Mexican: "Mexican", Japanese: "Japanese",
+  Chinese: "Chinese", "Middle Eastern": "Middle Eastern", Mediterranean: "Mediterranean",
+} as const;
+export type Region = keyof typeof REGIONS;
+export type Cuisine = keyof typeof CUISINES;
+export type CuisineKey = Region | Cuisine;
+export const CUISINE_WORD: Record<CuisineKey, string> = { ...REGIONS, ...CUISINES };
+export const CUISINE_KEYS = Object.keys(CUISINE_WORD) as [CuisineKey, ...CuisineKey[]];
+
+export const MEALS = ["breakfast", "lunch", "dinner", "snack", "dessert"] as const;
+export type Meal = (typeof MEALS)[number];
+export const DIFFICULTIES = ["easy", "medium", "advanced"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export const STYLES = ["everyday", "adventurous"] as const;
+export const NUTRITION_TAGS = ["high_protein", "high_fibre", "lower_calorie", "lower_carbohydrate", "balanced"] as const;
+export type NutritionTag = (typeof NUTRITION_TAGS)[number];
+export const NUTRITION_LABEL: Record<NutritionTag, string> = {
+  high_protein: "High protein", high_fibre: "High fibre", lower_calorie: "Lower calorie",
+  lower_carbohydrate: "Lower carbohydrate", balanced: "Balanced",
+};
+
 /** PRO-07 */
 export const EQUIPMENT = [
   "stove", "pressure_cooker", "mixer_blender", "oven", "microwave", "air_fryer", "steamer",

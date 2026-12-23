@@ -24,7 +24,13 @@ equipment:
 utensils: [Heavy pan with a lid, Grater, Saucepan for the rice]
 ingredients:
   - { ingredient: rajma, quantity: 1, unit: cup, grams: 200, preparation: dried, role: essential }
-  - { ingredient: basmati-rice, quantity: 1.5, unit: cup, grams: 300, role: essential }
+  - ingredient: basmati-rice
+    quantity: 1.5
+    unit: cup
+    grams: 300
+    role: essential
+    substitutes:
+      - { ingredient: rice, quantity: 1.5, unit: cup, grams: 300, effect: Any everyday rice works. The grains may be shorter or softer }
   - { ingredient: neutral-oil, quantity: 3, unit: tbsp, grams: 41, role: essential }
   - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
   - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.2, role: optional }

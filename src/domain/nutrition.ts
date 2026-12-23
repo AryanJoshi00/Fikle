@@ -1,4 +1,5 @@
 import type { Recipe } from "./recipe.ts";
+import type { NutritionTag } from "./vocabulary.ts";
 
 export const NUTRIENTS = ["calories", "protein", "carbohydrate", "fat", "fibre"] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
@@ -45,4 +46,17 @@ export function estimateNutrition(recipe: Recipe, table: NutritionTable): Nutrit
     perServing, notCounted: [...notCounted], approximations: [...approximations],
     reliable: missingWeight <= weight * 0.02,
   };
+}
+
+/** PRD 12.3. Incomplete estimates earn no tags. */
+export function nutritionTags(e: NutritionEstimate): NutritionTag[] {
+  if (!e.reliable) return [];
+  const { calories, protein, carbohydrate, fibre } = e.perServing;
+  const tags: NutritionTag[] = [];
+  if (protein >= 20) tags.push("high_protein");
+  if (fibre >= 8) tags.push("high_fibre");
+  if (calories <= 400) tags.push("lower_calorie");
+  if (carbohydrate <= 30) tags.push("lower_carbohydrate");
+  if (protein >= 15 && fibre >= 6 && calories <= 600) tags.push("balanced");
+  return tags;
 }

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.0.3 |
-| Date | 23 December 2026 |
+| Version | 1.0.4 |
+| Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. Design and app logic are in progress side by side. No screens are coded until the design is added. |
 
@@ -319,7 +319,7 @@ Reviewers must check these explicitly:
 
 - **HOM-04** Each collection shows up to 6 recipes. A recipe appears only once on Home. A collection with fewer than 2 recipes is hidden.
 - **HOM-05** If fewer than 5 recipes are eligible, replace the collections with one list called "Recipes that fit you" and suggest reviewing optional preferences. Never suggest removing an allergy.
-- **HOM-06** The order is stable for the day. It updates at once after a safety change, hide or "Not now".
+- **HOM-06** The order is stable for the day. It updates at once after a profile change, hide or "Not now".
 - **HOM-07** A recipe card shows photo, name, total time, cuisine, up to 2 dietary tags, Save and one short reason.
 - **HOM-08** H2, opened from a card's menu, offers Save, Add to plan, **Not now** and **Never recommend**. Both hiding actions can be undone for 5 seconds.
 - **HOM-09** "Not now" hides a recipe from Home for 7 days, with an optional reason: too long, too difficult, missing ingredients, not in the mood, other. "Too long" is recorded for learning only and never affects ranking.
@@ -327,6 +327,7 @@ Reviewers must check these explicitly:
 ### 7.2 Discover
 
 - **DIS-01** Search covers recipe name, ingredient, cuisine and region, including other names (brinjal, eggplant, baingan) and small spelling mistakes.
+- **DIS-10** Whole-word matches come before partial words, and partial words before spelling mistakes, so "egg" does not bring up eggplant.
 - **DIS-02** D1 shows Surprise me, browse by meal, Indian regions and international cuisines.
 - **DIS-03** Filters: diet, meal, cuisine and region, difficulty, equipment, nutrition tag. There is no time filter or time sort.
 - **DIS-04** Within a filter group, choices widen the results (Punjabi *or* Gujarati). Across groups they narrow them (Punjabi *and* Easy).
@@ -356,8 +357,9 @@ Only eligible recipes are scored. The score is never shown.
 - **REC-02** Ties go to the recipe with fewest missing ingredients, then the one shown least recently.
 - **REC-03** Opening a recipe is recorded but earns no points, because people also open recipes they reject.
 - **REC-04** Cooked recipes leave Home for 7 days. If this leaves fewer than 5 recipes, bring back cooked recipes first, then dismissed ones, oldest first. "Never recommend" recipes do not return.
-- **REC-05** When available, Home includes at least one recipe from a liked cuisine and one from a cuisine the person has not cooked.
+- **REC-05** When available, Home includes at least one recipe from a liked cuisine and one from a cuisine the person has not cooked. If neither the lead nor a collection has one, the best such recipe becomes the lead.
 - **REC-06** The reason shown comes from the largest positive signal, for example "Uses 5 ingredients you have" or "Because you like Gujarati food". If nothing is positive, show "Fits your profile".
+- **REC-08** For Indian food, each region counts as its own cuisine. A choice made for a region beats the choice made for Indian food overall. A cuisine set to Hide leaves all suggestions but can still be found in Discover.
 - **REC-07** In plan suggestions, a main ingredient already used in 2 dinners that week loses 15 points.
 
 ---
@@ -375,7 +377,7 @@ Only eligible recipes are scored. The score is never shown.
 
 | Type | Examples | Treatment |
 |---|---|---|
-| **Basics** | Water, salt, sugar, cooking oil, turmeric, chilli powder, cumin, mustard seeds, coriander powder, garam masala | Assumed present. Never count as missing. Allergy and diet checks still apply |
+| **Basics** | Water, salt, sugar, cooking oil, turmeric, chilli powder, cumin seeds and powder, mustard seeds, coriander powder, garam masala | Assumed present. Never count as missing. Allergy and diet checks still apply |
 | **Staples** | Rice, atta, common dals, onions, ghee, milk | Count as present only once ticked in K2, then stay until changed |
 
 - **KIT-05** K2 opens on the first Kitchen visit and can be reopened at any time. Foods blocked by the profile are not listed.
@@ -391,6 +393,7 @@ Only eligible recipes are scored. The score is never shown.
 
 - **KIT-07** Only essential ingredients count. Basics, optional ingredients and garnishes do not.
 - **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk".
+- **KIT-14** A specific variety counts as the general ingredient, but not the reverse: basmati covers "rice", while plain rice does not cover "basmati".
 - **KIT-09** Matching checks whether an ingredient is present, not how much. If both amounts are known and the kitchen has less, show "You may need more tomatoes".
 - **KIT-10** Every result names its missing ingredients and can add them to the shopping list.
 - **KIT-11** Within a group, order by fewest missing, then recommendation score.
@@ -476,12 +479,14 @@ Only eligible recipes are scored. The score is never shown.
 | Needed and the amount is clear | Main list, by category |
 | At home with unknown amount, or units cannot be combined | "Please check", with the amounts needed |
 | Basics | "Make sure you have", collapsed |
+| The kitchen already has enough | Left off the list, and named as already covered |
 
 - **SHP-05** Optional ingredients are included and labelled "Optional".
 - **SHP-06** People can add, edit and remove their own items, including non-food items.
 - **SHP-07** Ticks survive plan changes. If the amount needed rises after ticking, the item is unticked and labelled "Amount changed".
 - **SHP-08** "Copy list" produces plain text that can be pasted into WhatsApp or notes.
 - **SHP-09** *Should.* "Add ticked items to my kitchen" moves purchases into Kitchen after confirmation.
+- **SHP-11** Amounts to buy always round up. If the kitchen amount was unknown, it stays unknown after buying.
 - **SHP-10** Ingredients added from recipes that are not planned join the current week's list and show the recipe's name.
 
 ---
@@ -784,6 +789,7 @@ No screen is coded until this is filled in. Logic, data and recipes do not wait 
 
 | Version | Date | Change |
 |---|---|---|
+| 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.3 | 23 December 2026 | App logic may start before the design (DEC-21); dataset approach set (DEC-22); DEC-16 approved |
 | 1.0.2 | 23 December 2026 | Design reduced to 14 key pages (DEC-20); separate Figma brief removed; first name added for the Home greeting |
 | 1.0.1 | 23 December 2026 | DEC-14 (online database for accounts and tester data) approved by the owner |

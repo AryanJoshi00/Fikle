@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { EQUIPMENT } from "./vocabulary.ts";
+import { CUISINES, DIFFICULTIES, EQUIPMENT, MEALS, REGIONS, STYLES, type Cuisine, type Region } from "./vocabulary.ts";
 import type { IngredientList } from "./ingredients.ts";
 
 const text = z.string().trim().min(1);
@@ -29,12 +29,12 @@ export const recipeSchema = z.strictObject({
   name: text,
   otherNames: z.array(text),
   description: text,
-  cuisine: text,
-  region: text.optional(),
+  cuisine: z.enum(Object.keys(CUISINES) as [Cuisine, ...Cuisine[]]),
+  region: z.enum(Object.keys(REGIONS) as [Region, ...Region[]]).optional(),
   photo: z.strictObject({ file: text, description: text, rights: text }).nullable(),
-  meals: z.array(z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"])).min(1),
+  meals: z.array(z.enum(MEALS)).min(1),
   dishType: z.enum(["main", "side", "bread_or_rice", "breakfast", "snack", "dessert"]),
-  style: z.enum(["everyday", "adventurous"]),
+  style: z.enum(STYLES),
   mainIngredient: text,
   servings: z.int().min(1).max(12),
   yield: text.optional(),
@@ -44,7 +44,7 @@ export const recipeSchema = z.strictObject({
     /** Hands-off soaking or resting. Shown separately, never hidden inside the total. */
     waiting: z.int().nonnegative(),
   }),
-  difficulty: z.enum(["easy", "medium", "advanced"]),
+  difficulty: z.enum(DIFFICULTIES),
   spice: z.enum(["none", "mild", "medium", "hot"]),
   equipment: z.array(z.strictObject({
     needs: z.enum(EQUIPMENT),
@@ -102,6 +102,7 @@ export function readRecipe(input: unknown, list: IngredientList): Recipe {
     ...r.videos.flatMap((v) => v.alsoUses),
   ];
   for (const id of refs) if (!list.get(id)) throw new Error(`${r.id}: unknown ingredient ${id}`);
+  if (r.region && r.cuisine !== "Indian") throw new Error(`${r.id}: only Indian recipes have a region`);
   if (!r.ingredients.some((l) => l.ingredient === r.mainIngredient)) throw new Error(`${r.id}: main ingredient is not in the ingredient list`);
   if (r.status === "published") {
     const problems = publishingProblems(r, list);

@@ -19,6 +19,12 @@ export interface IngredientInput {
   /** Not established. Blocks people with that allergy. */
   unknown: Allergen[];
   madeFrom: string[];
+  /** Having this also counts as having the more general ingredient, e.g. basmati for rice. */
+  varietyOf?: string;
+  /** Only a verified figure (SHP-03). Without it, weight and volume are never converted. */
+  gramsPerMl?: number;
+  /** Sold by volume, so the shopping list shows ml. */
+  liquid?: boolean;
   note?: string;
 }
 
@@ -43,7 +49,10 @@ export class IngredientList {
       if (raw.has(r.id)) throw new Error(`Duplicate ingredient id: ${r.id}`);
       raw.set(r.id, r);
     }
-    for (const r of rows) this.#byId.set(r.id, resolve(r, raw));
+    for (const r of rows) {
+      if (r.varietyOf && !raw.has(r.varietyOf)) throw new Error(`${r.id} is a variety of unknown ingredient ${r.varietyOf}`);
+      this.#byId.set(r.id, resolve(r, raw));
+    }
     for (const r of rows) {
       for (const n of [r.name, r.id, ...r.aliases]) {
         const key = normalise(n);
