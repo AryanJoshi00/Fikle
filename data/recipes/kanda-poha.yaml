@@ -18,7 +18,7 @@ equipment:
   - needs: stove
 utensils: [Colander, Kadhai or wide pan with a lid]
 ingredients:
-  - { ingredient: poha, quantity: 3, unit: cup, grams: 225, preparation: thick variety, role: essential }
+  - { ingredient: poha, quantity: 3, unit: cup, grams: 225, role: essential }
   - { ingredient: neutral-oil, quantity: 3, unit: tbsp, grams: 41, role: essential }
   - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
   - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
