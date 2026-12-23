@@ -1,0 +1,77 @@
+id: macher-jhol
+status: draft
+name: Macher Jhol
+otherNames: [Machher Jhol, Bengali Fish Curry, Rui Macher Jhol]
+description: A light, everyday Bengali fish curry with rohu, potato, nigella seeds and mustard oil. Made without onion, garlic or tomato.
+cuisine: Indian
+region: Bengal
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: rohu
+servings: 4
+minutes: { prep: 20, cook: 35, waiting: 0 }
+difficulty: medium
+spice: medium
+equipment:
+  - needs: stove
+utensils: [Kadhai or deep frying pan, Slotted spatula]
+ingredients:
+  - ingredient: rohu
+    quantity: 500
+    unit: g
+    grams: 500
+    preparation: "steaks about 2 cm thick, cleaned"
+    role: essential
+    substitutes:
+      - { ingredient: katla, quantity: 500, unit: g, grams: 500, effect: Very similar and slightly richer }
+      - { ingredient: white-fish, quantity: 500, unit: g, grams: 500, effect: Fewer bones but breaks easily. Choose thick pieces and simmer for less time }
+  - { ingredient: mustard-oil, quantity: 4, unit: tbsp, grams: 54, role: essential }
+  - { ingredient: turmeric, quantity: 1.5, unit: tsp, grams: 4.5, preparation: divided, role: essential }
+  - { ingredient: salt, quantity: 1.75, unit: tsp, grams: 10.5, preparation: divided, role: essential }
+  - { ingredient: potato, quantity: 2, unit: piece, grams: 300, preparation: "medium, peeled and cut into long wedges", role: essential }
+  - { ingredient: nigella-seeds, quantity: 0.5, unit: tsp, grams: 1.2, role: essential }
+  - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.2, role: optional }
+  - { ingredient: green-chilli, quantity: 4, unit: piece, grams: 20, preparation: slit lengthwise, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tbsp, grams: 12, preparation: ground to a paste, role: essential }
+  - { ingredient: cumin-powder, quantity: 2, unit: tsp, grams: 4, role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.5, unit: tsp, grams: 1.3, role: optional }
+  - { ingredient: water, quantity: 500, unit: ml, grams: 500, preparation: hot, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: chopped, role: garnish }
+method:
+  - Pat the rohu steaks completely dry. Rub them with about a third of the turmeric and a third of the salt and set them aside while you cut the potatoes.
+  - Heat the mustard oil in a kadhai over medium-high heat until it just begins to smoke and turns paler. Lower the heat to medium.
+  - Slide in the fish in batches, without crowding, and leave it alone for 2 minutes. Turn and cook for 2 minutes more, until lightly golden. It does not need to cook through. Lift it out.
+  - Fry the potatoes in the same oil for 4 to 5 minutes until golden at the edges. Move them to one side of the pan or lift them out.
+  - Lower the heat. Add the nigella seeds, bay leaf and half the green chillies and let them sizzle for a few seconds. Add the ginger and stir for 1 minute.
+  - Mix the cumin powder, coriander powder, chilli powder and remaining turmeric with a splash of the water. Add this paste to the pan and cook for 2 minutes, adding another splash if it sticks.
+  - Return the potatoes, then add the rest of the hot water and salt. Cover and simmer for 10 to 12 minutes until a knife slides into the potatoes easily.
+  - Slip in the fish and the remaining chillies. Simmer gently, uncovered, for 5 minutes, spooning the gravy over instead of stirring. The fish is ready when it is opaque and flakes easily.
+  - Turn off the heat, scatter over the coriander and rest for 5 minutes before serving. The gravy should be thin and light.
+tips:
+  - Fish sticks when it is damp or the oil is not hot enough.
+  - Hot water keeps the simmer going and gives a clearer gravy.
+storage: Refrigerate within 2 hours and eat within 1 day. Reheat gently until steaming hot, without stirring hard.
+variations:
+  - Add cauliflower florets or pointed gourd with the potatoes.
+serveWith: [Steamed rice, Lemon wedges]
+safetyNotes:
+  - Rohu has many fine bones. Take care, especially when serving children.
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.bongeats.com/recipe/rui-macher-jhol", usedFor: "Main reference: rohu, potato, ginger and cumin, with no onion, garlic or tomato" }
+    - { url: "https://www.playfulcooking.com/wprm_print/bengali-fish-curry-phulkopi-diye-rui-macher-jhol", usedFor: "Nigella, bay leaf, spice paste and frying time" }
+    - { url: "https://www.nhs.uk/healthier-families/recipes/macher-jhol-bengali-fish-curry/", usedFor: "Water and oil for 4 people" }
+    - { url: "https://www.sbs.com.au/food/recipes/fish-bengali-style-sauce-macher-jhol", usedFor: "Compared as a richer onion version; not followed" }
+    - { url: "https://www.indiafoodnetwork.in/uncategorized/recipe-everyday-rui-macher-jhol/", usedFor: "Confirmed the everyday spice combination" }
+  decisions:
+    - Sources disagree on onion, garlic and tomato. We followed the lighter Bengali home style, which uses none of them.
+    - Salt is much lower than in the main reference, which used 17 g for 6 people. Taste before serving.
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

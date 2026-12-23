@@ -1,0 +1,75 @@
+id: thai-basil-tofu
+status: draft
+name: Thai Basil Tofu
+otherNames: [Pad Krapow Tofu, Tofu Holy Basil Stir-fry]
+description: Crisp-edged tofu tossed with garlic, chilli, green beans and a big handful of basil in a savoury soy sauce.
+cuisine: Thai
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: firm-tofu
+servings: 2
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: hot
+equipment:
+  - needs: stove
+utensils: [Wok or large frying pan, Mortar and pestle or knife]
+ingredients:
+  - { ingredient: firm-tofu, quantity: 300, unit: g, grams: 300, role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: garlic, quantity: 4, unit: clove, grams: 12, role: essential }
+  - ingredient: birds-eye-chilli
+    quantity: 3
+    unit: piece
+    grams: 5
+    role: essential
+    substitutes:
+      - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, effect: Milder and fresher }
+  - { ingredient: green-beans, quantity: 80, unit: g, grams: 80, preparation: cut into 2 cm pieces, role: optional }
+  - ingredient: holy-basil
+    quantity: 1
+    unit: cup
+    grams: 25
+    preparation: leaves only
+    role: essential
+    substitutes:
+      - { ingredient: thai-basil, quantity: 1, unit: cup, grams: 25, effect: Sweeter with a hint of aniseed. Easier to find }
+      - { ingredient: basil, quantity: 1, unit: cup, grams: 25, effect: Milder and noticeably different }
+  - { ingredient: light-soy-sauce, quantity: 1.5, unit: tbsp, grams: 25, role: essential }
+  - { ingredient: dark-soy-sauce, quantity: 1, unit: tsp, grams: 6, preparation: for colour, role: optional }
+  - { ingredient: sugar, quantity: 1.5, unit: tsp, grams: 6, role: essential }
+  - { ingredient: water, quantity: 2, unit: tbsp, grams: 30, role: essential }
+method:
+  - Wrap the tofu in a clean cloth and press it under something heavy for 10 minutes. Cut or tear it into pieces about 1.5 cm wide and pat them dry.
+  - Pound or finely chop the garlic and chillies together into a rough paste. Mix both soy sauces with the sugar and water in a small bowl.
+  - Heat the oil in a wok over medium-high heat. Add the tofu in one layer and leave it for 2 to 3 minutes until golden underneath. Turn and cook for 4 to 5 minutes more, until most sides are crisp. Lift it out, leaving the oil behind.
+  - Add the green beans and stir-fry for 2 minutes until bright and just tender. Push them to the side.
+  - Add the garlic and chilli paste and stir for 20 to 30 seconds. Keep it moving, because burnt garlic turns bitter. The chilli fumes are strong, so keep the kitchen ventilated.
+  - Return the tofu, pour in the sauce and toss for about 1 minute until glossy and mostly absorbed.
+  - Turn off the heat, add the basil and fold until it just wilts. Serve straight away.
+tips:
+  - Have everything ready beside the stove. The final cooking takes only a few minutes.
+  - For less heat, use one chilli and remove its seeds.
+storage: Best eaten fresh. Refrigerate leftovers for up to 2 days and reheat in a hot pan.
+variations:
+  - Replace half the light soy sauce with vegetarian oyster sauce for a richer, slightly sweeter sauce.
+  - Use thinly sliced capsicum in place of the green beans.
+serveWith: [Steamed jasmine rice, Sliced cucumber]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://rachelcooksthai.com/wprm_print/6452", usedFor: "Traditional soy-only sauce, tofu quantity and pan-frying" }
+    - { url: "https://hungryinthailand.com/tofu-pad-krapow-recipe/", usedFor: "Garlic and chilli paste, frying time and importance of holy basil" }
+    - { url: "https://www.myplantifulcooking.com/thai-basil-tofu/", usedFor: "Sauce balance, green beans and Thai basil as a substitute" }
+    - { url: "https://veganuary.com/recipes/pad-kra-prow-taohu-tofu-holy-basil-stir-fry", usedFor: "Short high-heat finish" }
+  decisions:
+    - Pan-fried instead of deep-fried, so it needs less oil.
+    - Vegetarian oyster sauce is only a variation because it is hard to find and contains mushroom.
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

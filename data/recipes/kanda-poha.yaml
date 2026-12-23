@@ -1,0 +1,67 @@
+id: kanda-poha
+status: draft
+name: Kanda Poha
+otherNames: [Kande Pohe, Onion Poha]
+description: Soft flattened rice with sweet onion, mustard seeds, curry leaves and a squeeze of lemon. A classic Maharashtrian breakfast.
+cuisine: Indian
+region: Maharashtra
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: poha
+servings: 4
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: [Colander, Kadhai or wide pan with a lid]
+ingredients:
+  - { ingredient: poha, quantity: 3, unit: cup, grams: 225, preparation: thick variety, role: essential }
+  - { ingredient: neutral-oil, quantity: 3, unit: tbsp, grams: 41, role: essential }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: peanuts, quantity: 4, unit: tbsp, grams: 36, preparation: raw and skin on, role: optional }
+  - { ingredient: curry-leaves, quantity: 10, unit: piece, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, preparation: slit lengthwise, role: essential }
+  - { ingredient: onion, quantity: 2, unit: piece, grams: 220, preparation: "medium, finely chopped", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: salt, quantity: 1.25, unit: tsp, grams: 7.5, role: essential }
+  - { ingredient: sugar, quantity: 1.5, unit: tsp, grams: 6, role: essential }
+  - { ingredient: lemon, quantity: 1, unit: piece, grams: 40, preparation: juiced, role: essential }
+  - { ingredient: coriander-leaves, quantity: 3, unit: tbsp, grams: 6, preparation: chopped, role: garnish }
+  - { ingredient: coconut, quantity: 3, unit: tbsp, grams: 15, preparation: grated, role: garnish }
+method:
+  - Put the poha in a colander and rinse it under running water for a few seconds, turning it gently with your fingers. Drain it fully and leave it in the colander while you cook the onions. A flake should crush easily between two fingers. If the centre is still hard, sprinkle over a little water and wait 2 more minutes.
+  - Sprinkle the turmeric, salt and sugar over the drained poha and toss lightly to coat.
+  - Heat the oil in a wide pan over medium-low heat. Fry the peanuts, stirring, for 3 to 4 minutes until they smell nutty and darken slightly. Lift them out and keep them aside.
+  - Turn the heat to medium and add the mustard seeds to the same oil. When they pop, add the cumin seeds, curry leaves and green chillies. Stand back, because the leaves splutter.
+  - Add the onion and cook for 4 to 5 minutes until soft and translucent. It should not brown.
+  - Add the poha and lift and fold from the bottom until it is evenly yellow. Cover, turn the heat to low and steam for 3 minutes.
+  - Turn off the heat. Fold in the lemon juice and peanuts, then finish with the coriander and coconut. Serve straight away.
+tips:
+  - Thin poha turns to paste when rinsed. Look for packets marked thick or jada.
+  - If the pan looks dry before steaming, sprinkle in a spoonful or two of water.
+storage: Best eaten fresh, as it dries out when it cools. Keep leftovers in the fridge for up to 1 day and reheat covered with a sprinkle of water.
+variations:
+  - For Batata Poha, fry small potato cubes in the oil until tender before adding the onion.
+  - Add a handful of green peas with the onion.
+serveWith: [Masala chai, Extra lemon wedges]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://ministryofcurry.com/poha", usedFor: "Poha, oil and sugar for 4; low-heat steaming" }
+    - { url: "https://www.saffrontrail.com/maharashtrian-kande-pohe-kanda-poha-recipe", usedFor: "Onion-only version; lemon added off the heat" }
+    - { url: "https://www.indianhealthyrecipes.com/poha-recipe-kanda-batata-poha/", usedFor: "Rinsing, softness test and peanuts" }
+    - { url: "https://hebbarskitchen.com/kanda-poha-recipe-maharashtrian-poha/", usedFor: "Peanuts fried first in the same oil" }
+    - { url: "https://www.sharmispassions.com/poha-recipe/", usedFor: "Short steaming time" }
+  decisions:
+    - Sources used 0.5 to 1.25 cups of poha per person. We chose 0.75 cup.
+    - Hing is left out. Two of five sources skip it, and it would block people avoiding wheat.
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

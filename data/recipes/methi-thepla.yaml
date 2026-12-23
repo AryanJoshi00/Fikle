@@ -1,0 +1,69 @@
+id: methi-thepla
+status: draft
+name: Methi Thepla
+otherNames: [Gujarati Thepla, Fenugreek Flatbread]
+description: Thin, soft Gujarati flatbreads with fresh fenugreek leaves, curd and warm spices. Made here without onion, garlic or ginger.
+cuisine: Indian
+region: Gujarat
+photo: null
+meals: [breakfast, lunch, dinner, snack]
+dishType: bread_or_rice
+style: everyday
+mainIngredient: atta
+servings: 4
+yield: 16 thepla
+minutes: { prep: 25, cook: 30, waiting: 20 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+utensils: [Mixing bowl, Rolling pin and board, Tawa or flat frying pan]
+ingredients:
+  - { ingredient: atta, quantity: 2, unit: cup, grams: 240, role: essential }
+  - { ingredient: methi-leaves, quantity: 2, unit: cup, grams: 75, preparation: "loosely packed, thick stems removed, finely chopped", role: essential }
+  - { ingredient: curd, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 14, preparation: for the dough, role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: chilli-powder, quantity: 1, unit: tsp, grams: 2.5, role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: ajwain, quantity: 0.5, unit: tsp, grams: 1, role: optional }
+  - { ingredient: sugar, quantity: 1, unit: tsp, grams: 4, role: optional }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: water, quantity: 80, unit: ml, grams: 80, preparation: "about this much, added slowly", role: essential }
+  - { ingredient: atta, quantity: 3, unit: tbsp, grams: 24, preparation: for rolling, role: essential }
+  - { ingredient: neutral-oil, quantity: 3, unit: tbsp, grams: 41, preparation: for cooking, role: essential }
+method:
+  - Wash the methi in several changes of water until no grit is left, then dry it well before chopping. Wet leaves make a sticky dough.
+  - In a wide bowl, mix the flour, methi, turmeric, chilli powder, coriander powder, ajwain, sugar and salt. Rub in the oil meant for the dough.
+  - Add the curd and mix. The leaves release moisture, so wait a minute before adding water. Then add water a little at a time and knead to a soft, smooth dough that is not sticky.
+  - Cover and rest for 20 minutes.
+  - Divide into 16 balls. Dust one with flour and roll it into a thin circle about 15 cm wide. Keep the remaining dough covered.
+  - Heat a tawa over medium-high heat. Cook the thepla until small bubbles rise, about 30 to 45 seconds, then flip it.
+  - Brush the top with a little of the cooking oil, flip again and brush the other side. Press gently with a spatula until both sides have golden-brown spots, about 1 minute more.
+  - Stack the cooked thepla in a clean cloth while you make the rest. Lower the heat if dark spots appear too quickly.
+tips:
+  - Hard thepla usually means the dough was too stiff, rolled too thick or cooked too long on low heat.
+  - Roll the next thepla while one cooks.
+storage: Because the dough contains curd, eat them the same day at room temperature or refrigerate for up to 3 days. Cool completely before packing. Cooked thepla also freeze well for up to 2 months.
+variations:
+  - Replace a quarter of the atta with besan or bajra flour for a nuttier flavour.
+  - If you eat ginger, add a teaspoon of fresh ginger paste to the dough.
+  - Many families add sesame seeds. We leave them out so that people avoiding sesame can use this recipe.
+serveWith: [Plain curd, Chhundo or another sweet mango pickle, Masala chai]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/methi-thepla-recipe/", usedFor: "Resting time, oil per thepla and curd storage advice" }
+    - { url: "https://archanaskitchen.com/gujarati-methi-thepla", usedFor: "Flour to curd ratio and 15 cm size" }
+    - { url: "https://www.jcookingodyssey.com/methi-thepla/", usedFor: "Flour to methi ratio, common faults and freezing" }
+    - { url: "https://www.bhf.org.uk/informationsupport/support/healthy-living/healthy-eating/recipe-finder/theplas-gujarati", usedFor: "Ajwain, size and yield" }
+  decisions:
+    - Sources used 0.25 to 0.8 cup of methi per cup of flour. We chose 1 cup loosely packed, which is about the same as 0.6 cup chopped.
+    - Hing is left out. This recipe contains wheat anyway, but leaving it out keeps the ingredient list short.
+    - Ginger is left out because some Jain cooks avoid it.
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

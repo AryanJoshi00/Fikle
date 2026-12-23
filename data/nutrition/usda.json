@@ -1,0 +1,382 @@
+{
+  "atta": {
+    "fdcId": 168893,
+    "usdaName": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+    "per100g": {
+      "calories": 340.0,
+      "protein": 13.21,
+      "carbohydrate": 71.97,
+      "fat": 2.5,
+      "fibre": 10.7
+    }
+  },
+  "basmati-rice": {
+    "fdcId": 169756,
+    "approximate": "Uses long-grain white rice",
+    "usdaName": "Rice, white, long-grain, regular, raw, unenriched",
+    "per100g": {
+      "calories": 365.0,
+      "protein": 7.13,
+      "carbohydrate": 79.95,
+      "fat": 0.66,
+      "fibre": 1.3
+    }
+  },
+  "bay-leaf": {
+    "fdcId": 170917,
+    "usdaName": "Spices, bay leaf",
+    "per100g": {
+      "calories": 313.0,
+      "protein": 7.61,
+      "carbohydrate": 74.97,
+      "fat": 8.36,
+      "fibre": 26.3
+    }
+  },
+  "birds-eye-chilli": {
+    "fdcId": 170106,
+    "usdaName": "Peppers, hot chili, red, raw",
+    "per100g": {
+      "calories": 40.0,
+      "protein": 1.87,
+      "carbohydrate": 8.81,
+      "fat": 0.44,
+      "fibre": 1.5
+    }
+  },
+  "chilli-powder": {
+    "fdcId": 170932,
+    "usdaName": "Spices, pepper, red or cayenne",
+    "per100g": {
+      "calories": 318.0,
+      "protein": 12.01,
+      "carbohydrate": 56.63,
+      "fat": 17.27,
+      "fibre": 27.2
+    }
+  },
+  "coconut": {
+    "fdcId": 170169,
+    "usdaName": "Nuts, coconut meat, raw",
+    "per100g": {
+      "calories": 354.0,
+      "protein": 3.33,
+      "carbohydrate": 15.23,
+      "fat": 33.49,
+      "fibre": 9.0
+    }
+  },
+  "coriander-leaves": {
+    "fdcId": 169997,
+    "usdaName": "Coriander (cilantro) leaves, raw",
+    "per100g": {
+      "calories": 23.0,
+      "protein": 2.13,
+      "carbohydrate": 3.67,
+      "fat": 0.52,
+      "fibre": 2.8
+    }
+  },
+  "coriander-powder": {
+    "fdcId": 170922,
+    "usdaName": "Spices, coriander seed",
+    "per100g": {
+      "calories": 298.0,
+      "protein": 12.37,
+      "carbohydrate": 54.99,
+      "fat": 17.77,
+      "fibre": 41.9
+    }
+  },
+  "cumin-powder": {
+    "fdcId": 170923,
+    "usdaName": "Spices, cumin seed",
+    "per100g": {
+      "calories": 375.0,
+      "protein": 17.81,
+      "carbohydrate": 44.24,
+      "fat": 22.27,
+      "fibre": 10.5
+    }
+  },
+  "cumin-seeds": {
+    "fdcId": 170923,
+    "usdaName": "Spices, cumin seed",
+    "per100g": {
+      "calories": 375.0,
+      "protein": 17.81,
+      "carbohydrate": 44.24,
+      "fat": 22.27,
+      "fibre": 10.5
+    }
+  },
+  "curd": {
+    "fdcId": 171284,
+    "usdaName": "Yogurt, plain, whole milk",
+    "per100g": {
+      "calories": 61.0,
+      "protein": 3.47,
+      "carbohydrate": 4.66,
+      "fat": 3.25,
+      "fibre": 0.0
+    }
+  },
+  "dark-soy-sauce": {
+    "fdcId": 174277,
+    "approximate": "Uses regular soy sauce",
+    "usdaName": "Soy sauce made from soy and wheat (shoyu)",
+    "per100g": {
+      "calories": 53.0,
+      "protein": 8.14,
+      "carbohydrate": 4.93,
+      "fat": 0.57,
+      "fibre": 0.8
+    }
+  },
+  "firm-tofu": {
+    "fdcId": 172448,
+    "approximate": "Tofu brands vary widely. Uses a lower-protein firm tofu",
+    "usdaName": "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
+    "per100g": {
+      "calories": 78.0,
+      "protein": 9.04,
+      "carbohydrate": 2.85,
+      "fat": 4.17,
+      "fibre": 0.9
+    }
+  },
+  "garlic": {
+    "fdcId": 169230,
+    "usdaName": "Garlic, raw",
+    "per100g": {
+      "calories": 149.0,
+      "protein": 6.36,
+      "carbohydrate": 33.06,
+      "fat": 0.5,
+      "fibre": 2.1
+    }
+  },
+  "ginger": {
+    "fdcId": 169231,
+    "usdaName": "Ginger root, raw",
+    "per100g": {
+      "calories": 80.0,
+      "protein": 1.82,
+      "carbohydrate": 17.77,
+      "fat": 0.75,
+      "fibre": 2.0
+    }
+  },
+  "green-beans": {
+    "fdcId": 169961,
+    "usdaName": "Beans, snap, green, raw",
+    "per100g": {
+      "calories": 31.0,
+      "protein": 1.83,
+      "carbohydrate": 6.97,
+      "fat": 0.22,
+      "fibre": 2.7
+    }
+  },
+  "green-chilli": {
+    "fdcId": 170497,
+    "usdaName": "Peppers, hot chili, green, raw",
+    "per100g": {
+      "calories": 40.0,
+      "protein": 2.0,
+      "carbohydrate": 9.46,
+      "fat": 0.2,
+      "fibre": 1.5
+    }
+  },
+  "holy-basil": {
+    "fdcId": 172232,
+    "approximate": "Uses common basil",
+    "usdaName": "Basil, fresh",
+    "per100g": {
+      "calories": 23.0,
+      "protein": 3.15,
+      "carbohydrate": 2.65,
+      "fat": 0.64,
+      "fibre": 1.6
+    }
+  },
+  "lemon": {
+    "fdcId": 167747,
+    "usdaName": "Lemon juice, raw",
+    "per100g": {
+      "calories": 22.0,
+      "protein": 0.35,
+      "carbohydrate": 6.9,
+      "fat": 0.24,
+      "fibre": 0.3
+    }
+  },
+  "light-soy-sauce": {
+    "fdcId": 174277,
+    "usdaName": "Soy sauce made from soy and wheat (shoyu)",
+    "per100g": {
+      "calories": 53.0,
+      "protein": 8.14,
+      "carbohydrate": 4.93,
+      "fat": 0.57,
+      "fibre": 0.8
+    }
+  },
+  "mustard-oil": {
+    "fdcId": 172337,
+    "usdaName": "Oil, mustard",
+    "per100g": {
+      "calories": 884.0,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 100.0,
+      "fibre": 0.0
+    }
+  },
+  "mustard-seeds": {
+    "fdcId": 170929,
+    "usdaName": "Spices, mustard seed, ground",
+    "per100g": {
+      "calories": 508.0,
+      "protein": 26.08,
+      "carbohydrate": 28.09,
+      "fat": 36.24,
+      "fibre": 12.2
+    }
+  },
+  "neutral-oil": {
+    "fdcId": 171025,
+    "usdaName": "Oil, sunflower, linoleic, (approx. 65%)",
+    "per100g": {
+      "calories": 884.0,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 100.0,
+      "fibre": 0.0
+    }
+  },
+  "onion": {
+    "fdcId": 170000,
+    "usdaName": "Onions, raw",
+    "per100g": {
+      "calories": 40.0,
+      "protein": 1.1,
+      "carbohydrate": 9.34,
+      "fat": 0.1,
+      "fibre": 1.7
+    }
+  },
+  "peanuts": {
+    "fdcId": 172430,
+    "usdaName": "Peanuts, all types, raw",
+    "per100g": {
+      "calories": 567.0,
+      "protein": 25.8,
+      "carbohydrate": 16.13,
+      "fat": 49.24,
+      "fibre": 8.5
+    }
+  },
+  "poha": {
+    "fdcId": 169756,
+    "approximate": "Uses raw white rice, which poha is made from",
+    "usdaName": "Rice, white, long-grain, regular, raw, unenriched",
+    "per100g": {
+      "calories": 365.0,
+      "protein": 7.13,
+      "carbohydrate": 79.95,
+      "fat": 0.66,
+      "fibre": 1.3
+    }
+  },
+  "potato": {
+    "fdcId": 170026,
+    "usdaName": "Potatoes, flesh and skin, raw",
+    "per100g": {
+      "calories": 77.0,
+      "protein": 2.05,
+      "carbohydrate": 17.49,
+      "fat": 0.09,
+      "fibre": 2.1
+    }
+  },
+  "rajma": {
+    "fdcId": 173744,
+    "usdaName": "Beans, kidney, red, mature seeds, raw",
+    "per100g": {
+      "calories": 337.0,
+      "protein": 22.53,
+      "carbohydrate": 61.29,
+      "fat": 1.06,
+      "fibre": 15.2
+    }
+  },
+  "rohu": {
+    "fdcId": 171952,
+    "approximate": "Uses carp, a close relative of rohu",
+    "usdaName": "Fish, carp, raw",
+    "per100g": {
+      "calories": 127.0,
+      "protein": 17.83,
+      "carbohydrate": 0.0,
+      "fat": 5.6,
+      "fibre": 0.0
+    }
+  },
+  "salt": {
+    "fdcId": 173468,
+    "usdaName": "Salt, table",
+    "per100g": {
+      "calories": 0.0,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 0.0,
+      "fibre": 0.0
+    }
+  },
+  "sugar": {
+    "fdcId": 169655,
+    "usdaName": "Sugars, granulated",
+    "per100g": {
+      "calories": 387.0,
+      "protein": 0.0,
+      "carbohydrate": 99.98,
+      "fat": 0.0,
+      "fibre": 0.0
+    }
+  },
+  "tomato": {
+    "fdcId": 170457,
+    "usdaName": "Tomatoes, red, ripe, raw, year round average",
+    "per100g": {
+      "calories": 18.0,
+      "protein": 0.88,
+      "carbohydrate": 3.89,
+      "fat": 0.2,
+      "fibre": 1.2
+    }
+  },
+  "turmeric": {
+    "fdcId": 172231,
+    "usdaName": "Spices, turmeric, ground",
+    "per100g": {
+      "calories": 312.0,
+      "protein": 9.68,
+      "carbohydrate": 67.14,
+      "fat": 3.25,
+      "fibre": 22.7
+    }
+  },
+  "water": {
+    "fdcId": 173647,
+    "usdaName": "Beverages, water, tap, drinking",
+    "per100g": {
+      "calories": 0.0,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 0.0,
+      "fibre": 0.0
+    }
+  }
+}
