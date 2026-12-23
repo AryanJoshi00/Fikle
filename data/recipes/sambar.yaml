@@ -1,0 +1,75 @@
+id: sambar
+status: draft
+name: "Vegetable Sambar"
+otherNames: ["Sambhar", "Temple-style Sambar"]
+description: "Toor dal and mixed vegetables in a tangy tamarind broth, scented with sambar powder and curry leaves."
+cuisine: Indian
+region: Tamil Nadu
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: toor-dal
+servings: 4
+minutes: { prep: 20, cook: 45, waiting: 20 }
+difficulty: medium
+spice: medium
+equipment:
+  - needs: stove
+  - needs: pressure_cooker
+    alternative:
+      needs: [stove]
+      method: "Simmer the soaked dal in a covered pot for 45 to 60 minutes, topping up with hot water, until completely soft."
+      verified: false
+utensils: ["Large saucepan", "Small pan for the seasoning", "Sieve"]
+ingredients:
+  - { ingredient: toor-dal, quantity: 0.75, unit: cup, grams: 150, role: essential }
+  - { ingredient: water, quantity: 5, unit: cup, grams: 1200, preparation: "divided", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: tamarind, quantity: 1, unit: tbsp, grams: 15, preparation: "seedless", role: essential }
+  - { ingredient: pumpkin, quantity: 1, unit: cup, grams: 120, preparation: "cubed", role: essential }
+  - { ingredient: brinjal, quantity: 1, unit: cup, grams: 90, preparation: "cubed", role: essential }
+  - { ingredient: green-beans, quantity: 0.5, unit: cup, grams: 60, preparation: "cut into short lengths", role: essential }
+  - { ingredient: drumstick, quantity: 1, unit: piece, grams: 60, preparation: "cut into finger lengths", role: optional }
+  - { ingredient: tomato, quantity: 1, unit: piece, grams: 100, preparation: "chopped", role: essential }
+  - { ingredient: sambar-powder, quantity: 2, unit: tbsp, grams: 14, role: essential }
+  - { ingredient: jaggery, quantity: 1, unit: tsp, grams: 5, role: essential }
+  - { ingredient: salt, quantity: 1.5, unit: tsp, grams: 9, role: essential }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: fenugreek-seeds, quantity: 0.25, unit: tsp, grams: 1, role: essential }
+  - { ingredient: dried-red-chilli, quantity: 2, unit: piece, grams: 2, role: essential }
+  - { ingredient: curry-leaves, quantity: 2, unit: sprig, grams: 2, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Rinse the toor dal, soak it for 20 minutes and drain. Soak the tamarind in a small bowl of hot water taken from the measured amount."
+  - "Pressure cook the dal with the turmeric and about 2.5 times its volume of the measured water. After the first whistle, cook on low heat for 10 minutes. Let the pressure drop by itself, then mash until smooth."
+  - "Put the pumpkin, brinjal, green beans, drumstick, tomato, salt and remaining water in a large pan. Simmer for 10 to 12 minutes until just tender."
+  - "Squeeze the tamarind and strain its liquid into the pan. Add the sambar powder and jaggery. Simmer for 5 minutes until the raw smell goes."
+  - "Stir in the mashed dal. Simmer for 8 to 10 minutes. Add hot water if it is thicker than a pouring soup."
+  - "Heat the oil in a small pan. Add the mustard seeds. When they pop, add the fenugreek seeds and dried red chillies and fry for 15 seconds."
+  - "Add the curry leaves, standing back, and pour everything over the sambar. Cover for 5 minutes, then top with the coriander."
+tips:
+  - "Add tamarind only after the vegetables are tender, because the acid stops them softening."
+  - "Sambar powders vary a lot in heat. Start with less if yours is new to you."
+storage: "Refrigerate for up to 3 days. Thin with hot water and boil before serving."
+variations:
+  - "Use bottle gourd or bhindi in place of any vegetable. Fry bhindi first so that it does not turn sticky."
+  - "If you eat onion, add a handful of small sambar onions with the vegetables."
+serveWith: ["Steamed rice", "Idli or dosa", "Medu vada"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://hebbarskitchen.com/temple-style-sambar-recipe/", usedFor: "A traditional version without onion or garlic, and its vegetables" }
+    - { url: "https://www.cookwithmanali.com/sambar/", usedFor: "Sambar powder, tamarind and jaggery amounts" }
+    - { url: "https://www.sharmispassions.com/sambar-recipe/", usedFor: "Order of cooking and seasoning" }
+    - { url: "https://organicmandya.com/blogs/recipes/sambar", usedFor: "Weights and total water" }
+  decisions:
+    - "Temple-style sambar uses no onion or garlic. Carrot is also left out so that the dish fits the suggested Jain list."
+    - "Shop-bought sambar powder often contains hing and mustard, so Fickle marks the dish as possibly containing wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

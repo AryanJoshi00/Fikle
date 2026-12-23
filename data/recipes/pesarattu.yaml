@@ -1,0 +1,60 @@
+id: pesarattu
+status: draft
+name: "Pesarattu"
+otherNames: ["Green Gram Dosa", "Moong Dosa", "Pesara Dosa"]
+description: "Crisp green dosas from Andhra made with whole moong, ginger and chilli. There is no fermenting to wait for."
+cuisine: Indian
+region: Andhra Pradesh
+photo: null
+meals: [breakfast]
+dishType: breakfast
+style: everyday
+mainIngredient: whole-moong
+servings: 4
+yield: "About 8 dosas"
+minutes: { prep: 15, cook: 30, waiting: 360 }
+difficulty: medium
+spice: medium
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Tawa or non-stick frying pan", "Ladle", "Thin spatula"]
+ingredients:
+  - { ingredient: whole-moong, quantity: 1, unit: cup, grams: 200, role: essential }
+  - { ingredient: rice, quantity: 2, unit: tbsp, grams: 25, preparation: "uncooked", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tbsp, grams: 10, preparation: "chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: water, quantity: 1, unit: cup, grams: 240, preparation: "for grinding, plus more for soaking", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, preparation: "for cooking", role: essential }
+method:
+  - "Rinse the whole moong and rice. Soak them together in plenty of water for 6 hours or overnight, then drain and rinse."
+  - "Grind with the ginger, green chillies, cumin seeds, salt and about three-quarters of the water to a fine but slightly grainy batter. Add more of the water until it pours like thick cream."
+  - "Heat a tawa over medium heat. A few drops of water should sizzle and vanish. Wipe it lightly with oil."
+  - "Turn the heat down a little. Pour a ladle of batter in the centre and spread it quickly outwards in circles, as thin as you can."
+  - "Drizzle a little oil around the edge and over the top. Cook on medium for 2 to 3 minutes until the underside is golden and crisp and the edges lift."
+  - "Flip and cook for about 1 minute more. Fold and serve at once. Wipe the tawa with a damp cloth between dosas and repeat."
+tips:
+  - "A runny batter will not crisp. Add the water a little at a time."
+  - "The rice helps with crispness. You can leave it out for a softer dosa."
+storage: "Refrigerate the batter for up to 1 day. Cooked pesarattu softens quickly, so make it fresh."
+variations:
+  - "Many homes scatter chopped onion, cumin and chilli on top before flipping."
+  - "Serve it folded around plain upma for MLA pesarattu."
+serveWith: ["Ginger chutney", "Coconut chutney", "Upma"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/andhra-pesarattu-whole-moong-dosa/", usedFor: "Batter texture, optional rice and spreading" }
+    - { url: "https://hebbarskitchen.com/pesarattu-recipe-moong-dal-dosa/", usedFor: "Soaking time and cooking on low to medium heat" }
+    - { url: "https://organicmandya.com/blogs/recipes/pesarattu", usedFor: "Weights and number of dosas" }
+    - { url: "https://sharmispassions.com/pesarattu-dosai-whole-green-gram-dosa", usedFor: "Cross-check of rice and ginger" }
+  decisions:
+    - "Onion is a usual topping. It is offered as a variation so the main recipe fits the suggested Jain list."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

@@ -1,0 +1,57 @@
+id: cabbage-thoran
+status: draft
+name: "Kerala Cabbage Thoran"
+otherNames: ["Cabbage Poriyal with Coconut", "Muttakos Thoran"]
+description: "Finely shredded cabbage quickly cooked with coconut, green chilli, cumin and curry leaves."
+cuisine: Indian
+region: Kerala
+photo: null
+meals: [lunch, dinner]
+dishType: side
+style: everyday
+mainIngredient: cabbage
+servings: 4
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Wide pan with a lid", "Mortar and pestle"]
+ingredients:
+  - { ingredient: cabbage, quantity: 400, unit: g, grams: 400, preparation: "very finely shredded", role: essential }
+  - { ingredient: coconut, quantity: 0.75, unit: cup, grams: 60, preparation: "grated", role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, role: essential }
+  - { ingredient: cumin-seeds, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: coconut-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential, substitutes: [{ ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, effect: "Lighter, but less typical of Kerala" }] }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: dried-red-chilli, quantity: 1, unit: piece, grams: 1, preparation: "broken in half", role: essential }
+  - { ingredient: curry-leaves, quantity: 1, unit: sprig, grams: 1, role: essential }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.8, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+method:
+  - "Roughly crush the coconut, green chillies and cumin seeds together without adding water."
+  - "Heat the coconut oil in a wide pan over medium heat. Add the mustard seeds. When they pop, add the dried red chilli and curry leaves, standing back."
+  - "Add the cabbage, turmeric and salt. Toss on high heat for 2 to 3 minutes until it starts to wilt."
+  - "Turn the heat to low, cover and cook in its own steam for 4 to 5 minutes. It should be tender with a slight bite."
+  - "Uncover, stir in the coconut mixture and cook for 2 to 3 minutes until hot and dry."
+tips:
+  - "Shred the cabbage as finely as you can. It then cooks evenly without water."
+storage: "Refrigerate for up to 1 day. Fresh coconut spoils quickly."
+variations:
+  - "Use green beans or beetroot in place of cabbage. Beetroot does not fit the suggested Jain list."
+  - "If you eat onion, fry a few sliced shallots after the mustard seeds."
+serveWith: ["Steamed rice and sambar", "Kerala fish curry"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.saffrontrail.com/cabbage-thoran-from-kerala-recipe/", usedFor: "Coconut, cumin and chilli paste, and steaming under a lid" }
+    - { url: "https://indianhealthyrecipes.com/cabbage-thoran", usedFor: "Weights and cooking time" }
+    - { url: "https://www.sharmispassions.com/cabbage-thoran-recipe/", usedFor: "Seasoning and cross-check of coconut" }
+  decisions:
+    - "All three sources use shallots or onion, and two use garlic. Both are left out to fit the suggested Jain list, with a little more coconut and cumin."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

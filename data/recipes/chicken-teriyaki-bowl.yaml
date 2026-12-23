@@ -1,0 +1,57 @@
+id: chicken-teriyaki-bowl
+status: draft
+name: "Chicken Teriyaki Bowl"
+otherNames: ["Teriyaki Don", "Teriyaki Chicken with Rice"]
+description: "Pan-seared chicken in a glossy sweet soy glaze over short-grain rice with crisp cabbage."
+cuisine: Japanese
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: chicken
+servings: 4
+minutes: { prep: 15, cook: 35, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Saucepan with a lid", "Large frying pan"]
+ingredients:
+  - { ingredient: japanese-rice, quantity: 1.5, unit: cup, grams: 300, role: essential, substitutes: [{ ingredient: rice, quantity: 1.5, unit: cup, grams: 300, effect: "Less sticky, so harder to eat with chopsticks" }] }
+  - { ingredient: chicken, quantity: 500, unit: g, grams: 500, preparation: "boneless thighs", role: essential }
+  - { ingredient: light-soy-sauce, quantity: 4, unit: tbsp, grams: 72, role: essential }
+  - { ingredient: mirin, quantity: 4, unit: tbsp, grams: 72, role: essential }
+  - { ingredient: sugar, quantity: 1.5, unit: tbsp, grams: 19, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "finely grated", role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 14, role: essential }
+  - { ingredient: cabbage, quantity: 3, unit: cup, grams: 210, preparation: "very finely shredded", role: essential }
+  - { ingredient: spring-onion, quantity: 2, unit: piece, grams: 30, preparation: "thinly sliced", role: garnish }
+method:
+  - "Rinse the rice until the water is nearly clear. Cook it, covered, in about 1.25 times its volume of water for 12 to 15 minutes on low heat. Rest for 10 minutes without lifting the lid."
+  - "Stir the soy sauce, mirin, sugar and ginger until the sugar dissolves."
+  - "Pat the chicken dry and make shallow cuts in the thick parts so that it lies flat."
+  - "Heat the oil in a frying pan over medium heat. Cook the chicken for 5 to 6 minutes until golden underneath. Turn and cook for 4 to 5 minutes more until cooked through. Wipe out any extra fat."
+  - "Pour in the sauce. Let it bubble for 2 to 3 minutes, turning the chicken, until it is thick, shiny and clings."
+  - "Slice the chicken. Serve over the rice with the cabbage, spoon over the glaze and top with the spring onion."
+tips:
+  - "Watch the glaze closely. The sugar can go from shiny to burnt in under a minute."
+storage: "Refrigerate the chicken for up to 2 days. Chill the rice within 1 hour and eat it within 1 day. Reheat until steaming hot."
+variations:
+  - "Use firm tofu, pressed and fried, for a vegetarian bowl."
+  - "Sprinkle with toasted sesame seeds if nobody avoids sesame."
+serveWith: ["Miso soup", "Cucumber salad", "Steamed greens"]
+safetyNotes:
+  - "Chicken is safe when the thickest piece reaches 74°C, or when no pink remains and the juices run clear. Wash your hands, knife and board after handling it raw."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://japan.recipetineats.com/teriyaki-chicken/", usedFor: "Sauce balance, searing and shredded cabbage" }
+    - { url: "https://www.justonecookbook.com/chicken-teriyaki/", usedFor: "A Japanese cook's method, scoring and glazing the chicken" }
+    - { url: "https://norecipes.com/chicken-teriyaki-recipe/", usedFor: "Cross-check of soy, mirin and sugar" }
+  decisions:
+    - "All three sources also use sake. It is left out because it is hard to find in India. Mirin is kept because it gives the glaze its shine, so the dish still contains alcohol."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

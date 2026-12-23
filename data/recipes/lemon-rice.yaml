@@ -1,0 +1,67 @@
+id: lemon-rice
+status: draft
+name: "South Indian Lemon Rice"
+otherNames: ["Chitranna", "Nimmakaya Pulihora", "Elumichai Sadam"]
+description: "Fluffy rice tossed with lemon, turmeric, curry leaves and crunchy fried dal and peanuts."
+cuisine: Indian
+region: Karnataka
+photo: null
+meals: [lunch, dinner]
+dishType: bread_or_rice
+style: everyday
+mainIngredient: rice
+servings: 3
+minutes: { prep: 10, cook: 30, waiting: 20 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Saucepan with a lid", "Wide pan or kadhai", "Large plate for cooling the rice"]
+ingredients:
+  - { ingredient: rice, quantity: 1, unit: cup, grams: 200, role: essential, substitutes: [{ ingredient: basmati-rice, quantity: 1, unit: cup, grams: 200, effect: "Longer, more separate grains" }] }
+  - { ingredient: water, quantity: 2, unit: cup, grams: 480, preparation: "for cooking the rice", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: peanuts, quantity: 3, unit: tbsp, grams: 28, preparation: "raw", role: essential }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: chana-dal, quantity: 2, unit: tsp, grams: 8, role: essential }
+  - { ingredient: urad-dal, quantity: 1, unit: tsp, grams: 4, preparation: "split and skinned", role: essential }
+  - { ingredient: dried-red-chilli, quantity: 2, unit: piece, grams: 2, preparation: "broken in half", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "finely chopped", role: essential }
+  - { ingredient: curry-leaves, quantity: 2, unit: sprig, grams: 2, role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: lemon, quantity: 3, unit: tbsp, grams: 45, preparation: "juice only", role: essential }
+method:
+  - "Rinse the rice until the water is almost clear. Boil it with the water and half the salt, then cover and cook on low heat for 12 to 15 minutes until tender and dry. Rest for 5 minutes."
+  - "Spread the rice on a wide plate for about 10 minutes, just until it stops steaming, so that the grains stay separate."
+  - "Heat the oil in a wide pan over medium-low heat. Fry the peanuts for 3 to 4 minutes until golden and crunchy."
+  - "Add the mustard seeds. When they pop, add the chana dal and urad dal and stir until light golden."
+  - "Add the dried red chillies, green chilli, ginger and curry leaves, standing back as they spit. Stir for 30 seconds."
+  - "Turn off the heat. Stir in the turmeric, remaining salt and lemon juice."
+  - "Add the rice and toss gently until every grain is yellow. Cover for 5 minutes, then taste and add more lemon if you like."
+tips:
+  - "Never boil the lemon juice. It turns bitter."
+  - "Day-old rice from the fridge works well. Warm it until steaming hot in the pan before adding the lemon."
+storage: "Refrigerate within 1 hour, eat within 1 day and reheat until steaming hot."
+variations:
+  - "Leave out the peanuts and double the chana dal for crunch."
+  - "Stir in grated fresh coconut at the end."
+serveWith: ["Coconut chutney", "Papad", "Plain curd"]
+safetyNotes:
+  - "Rice left at room temperature can cause food poisoning even after reheating. Chill leftovers promptly."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/lemon-rice-recipe", usedFor: "Rice to lemon ratio and seasoning" }
+    - { url: "https://www.cookwithmanali.com/lemon-rice/", usedFor: "Seasoning order and lemon off the heat" }
+    - { url: "https://organicmandya.com/blogs/recipes/chitranna", usedFor: "Weights for the Karnataka version" }
+    - { url: "https://sharmispassions.com/lemon-rice-lime-rice-recipe", usedFor: "Cross-check of dal and lemon" }
+  decisions:
+    - "Peanuts are kept because every source uses them. People avoiding peanuts will not be shown this recipe."
+    - "Hing is left out because many brands contain wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

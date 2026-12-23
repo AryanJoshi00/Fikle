@@ -1,0 +1,73 @@
+id: khaman-dhokla
+status: draft
+name: "Khaman Dhokla"
+otherNames: ["Khaman", "Instant Dhokla"]
+description: "Light, spongy steamed besan cakes from Gujarat with a sweet, sour and mustardy topping."
+cuisine: Indian
+region: Gujarat
+photo: null
+meals: [breakfast, snack]
+dishType: snack
+style: everyday
+mainIngredient: besan
+servings: 4
+yield: "About 16 pieces"
+minutes: { prep: 15, cook: 25, waiting: 10 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+  - needs: steamer
+    alternative:
+      needs: [stove]
+      method: "Stand the tin on a small rack in a deep covered pot with a little boiling water below it. Steam as written, keeping the water under the level of the tin."
+      verified: false
+utensils: ["Round or square tin, about 18 to 20 cm", "Whisk", "Sieve", "Small pan for the seasoning"]
+ingredients:
+  - { ingredient: besan, quantity: 1.5, unit: cup, grams: 160, preparation: "sieved", role: essential }
+  - { ingredient: sooji, quantity: 1, unit: tbsp, grams: 12, role: essential }
+  - { ingredient: sugar, quantity: 2, unit: tbsp, grams: 25, preparation: "divided", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.8, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "crushed to a paste", role: essential }
+  - { ingredient: green-chilli, quantity: 3, unit: piece, grams: 15, preparation: "1 crushed, 2 slit", role: essential }
+  - { ingredient: lemon, quantity: 2, unit: tbsp, grams: 30, preparation: "juice only", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, preparation: "divided", role: essential }
+  - { ingredient: water, quantity: 1.25, unit: cup, grams: 300, preparation: "divided", role: essential }
+  - { ingredient: fruit-salt, quantity: 1.5, unit: tsp, grams: 7, preparation: "plain, unflavoured", role: essential }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: curry-leaves, quantity: 1, unit: sprig, grams: 1, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+  - { ingredient: coconut, quantity: 2, unit: tbsp, grams: 12, preparation: "grated", role: garnish }
+method:
+  - "Whisk the besan, sooji, salt, turmeric and most of the sugar. Add the ginger, crushed green chilli, lemon juice, half the oil and about two-thirds of the water. Whisk to a smooth batter that falls in a thick ribbon. Rest for 10 minutes."
+  - "Meanwhile, grease the tin and bring the water in the steamer to a full boil. It must be steaming before the next step."
+  - "Sprinkle the fruit salt over the batter with a spoonful of water. Whisk quickly in one direction for a few seconds, just until frothy and pale. Stop there, or the air will be lost."
+  - "Pour into the tin straight away. Steam, covered, on medium-high heat for 15 to 18 minutes until a knife in the centre comes out clean."
+  - "Lift out the tin and cool for 10 minutes. Loosen the edges, turn the khaman out and cut it into squares."
+  - "Heat the remaining oil in a small pan. Add the mustard seeds. When they pop, add the curry leaves and slit chillies. Take the pan off the heat."
+  - "Carefully add the remaining water and sugar to the pan, standing back as it will spit. Bring to a boil and spoon evenly over the squares."
+  - "Leave for 5 minutes to soak in, then top with the coriander and coconut."
+tips:
+  - "Use fresh fruit salt. An old packet gives a flat, dense khaman."
+  - "Wrap the steamer lid in a cloth so that water does not drip on the surface."
+storage: "Best on the day. Refrigerate in a closed box for up to 2 days and steam briefly to soften."
+variations:
+  - "Scatter over fine sev just before serving."
+  - "Add sesame seeds to the seasoning if nobody avoids sesame."
+serveWith: ["Green chutney", "Fried green chillies", "Masala chai"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.cookwithmanali.com/khaman-dhokla/", usedFor: "Besan, sooji and water amounts, resting and steaming time" }
+    - { url: "https://www.ruchiskitchen.com/instant-khaman-dhokla/", usedFor: "Whisking after the fruit salt and testing for doneness" }
+    - { url: "https://www.subbuskitchen.com/instant-khaman-dhokla/", usedFor: "Lemon juice as the sour ingredient and pressure cooker steaming" }
+  decisions:
+    - "Two sources use citric acid. We use more lemon juice instead because most kitchens have it."
+    - "Hing is left out because it often contains wheat. The recipe already contains wheat from sooji, but this keeps the ingredient list simple."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

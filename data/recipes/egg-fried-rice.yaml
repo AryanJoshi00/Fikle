@@ -1,0 +1,58 @@
+id: egg-fried-rice
+status: draft
+name: "Egg Fried Rice"
+otherNames: ["Dan Chao Fan"]
+description: "Fluffy rice, soft egg and spring onion tossed in a very hot pan. Best made with chilled rice."
+cuisine: Chinese
+photo: null
+meals: [lunch, dinner, snack]
+dishType: main
+style: everyday
+mainIngredient: rice
+servings: 3
+minutes: { prep: 10, cook: 25, waiting: 240 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Saucepan with a lid", "Wok or large frying pan", "Wide plate"]
+ingredients:
+  - { ingredient: rice, quantity: 1, unit: cup, grams: 200, role: essential, substitutes: [{ ingredient: jasmine-rice, quantity: 1, unit: cup, grams: 200, effect: "Fragrant and slightly softer" }] }
+  - { ingredient: water, quantity: 1.75, unit: cup, grams: 420, preparation: "for cooking the rice", role: essential }
+  - { ingredient: egg, quantity: 3, unit: piece, grams: 150, role: essential }
+  - { ingredient: neutral-oil, quantity: 2.5, unit: tbsp, grams: 34, preparation: "divided", role: essential }
+  - { ingredient: garlic, quantity: 2, unit: clove, grams: 6, preparation: "finely chopped", role: essential }
+  - { ingredient: spring-onion, quantity: 4, unit: piece, grams: 60, preparation: "finely sliced", role: essential }
+  - { ingredient: light-soy-sauce, quantity: 1.5, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: salt, quantity: 0.25, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: white-pepper, quantity: 0.25, unit: tsp, grams: 0.5, role: essential, substitutes: [{ ingredient: black-pepper, quantity: 0.25, unit: tsp, grams: 0.5, effect: "Slightly sharper and visible as specks" }] }
+method:
+  - "Rinse the rice and boil it with the water. Cover and cook on low heat for 12 to 15 minutes until tender. Spread it on a wide plate until it stops steaming, then chill, uncovered, for at least 4 hours or overnight."
+  - "Break up the cold rice with your fingers. Beat the eggs with the salt."
+  - "Heat half the oil in a wok over high heat. Pour in the eggs, stir for 30 to 40 seconds until just set in soft pieces, and lift them out."
+  - "Add the remaining oil and the garlic and stir for 10 seconds. Add the rice and toss for 3 to 4 minutes, pressing out lumps, until every grain is steaming hot."
+  - "Pour the soy sauce around the edge of the pan and toss."
+  - "Return the eggs, add the spring onions and white pepper, and toss for 1 minute."
+tips:
+  - "Freshly cooked rice is wet and turns mushy. Chilling dries the grains."
+storage: "Rice should be reheated only once, so eat this straight away and do not keep leftovers."
+variations:
+  - "Finish with a few drops of sesame oil if nobody avoids sesame."
+  - "Add peas or diced carrot with the garlic."
+serveWith: ["Chilli sauce", "Stir-fried greens"]
+safetyNotes:
+  - "Cool cooked rice quickly, refrigerate it within 1 hour and use it within 1 day. Rice left at room temperature can cause food poisoning even after reheating."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://redhousespice.com/egg-fried-rice/", usedFor: "Traditional method, cooking the egg first" }
+    - { url: "https://www.alphafoodie.com/easy-egg-fried-rice/", usedFor: "Rice to egg ratio and soy around the edge" }
+    - { url: "https://pickledplum.com/egg-fried-rice/", usedFor: "Chilled rice and timing" }
+    - { url: "https://www.krumpli.co.uk/quick-egg-fried-rice/", usedFor: "Cross-check of quantities" }
+  decisions:
+    - "Three sources add sesame oil. It is a variation here so that people avoiding sesame can eat the dish."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

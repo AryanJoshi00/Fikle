@@ -1,0 +1,68 @@
+id: vegetable-upma
+status: draft
+name: "Vegetable Upma"
+otherNames: ["Rava Upma", "Uppittu", "Sooji Upma"]
+description: "Soft, savoury semolina with peas, beans and a crackling mustard and curry leaf seasoning. A quick South Indian breakfast."
+cuisine: Indian
+region: South India
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: sooji
+servings: 3
+minutes: { prep: 10, cook: 20, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Kadhai or wide pan with a lid", "Saucepan or kettle for hot water"]
+ingredients:
+  - { ingredient: sooji, quantity: 1, unit: cup, grams: 180, preparation: "coarse kind, not fine", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: mustard-seeds, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: chana-dal, quantity: 2, unit: tsp, grams: 8, role: essential }
+  - { ingredient: urad-dal, quantity: 1, unit: tsp, grams: 4, preparation: "split and skinned", role: essential }
+  - { ingredient: curry-leaves, quantity: 1, unit: sprig, grams: 1, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "finely chopped", role: essential }
+  - { ingredient: green-beans, quantity: 0.5, unit: cup, grams: 60, preparation: "chopped small", role: essential }
+  - { ingredient: peas, quantity: 0.5, unit: cup, grams: 70, preparation: "fresh or frozen", role: essential }
+  - { ingredient: capsicum, quantity: 0.5, unit: cup, grams: 60, preparation: "diced small", role: essential }
+  - { ingredient: water, quantity: 3, unit: cup, grams: 720, role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Dry-roast the sooji in the pan over medium-low heat for about 5 minutes, stirring all the time, until it smells nutty. Stop before it browns. Tip it onto a plate."
+  - "Bring the water and salt to a boil in a separate pan and keep it hot."
+  - "Heat the oil in the first pan over medium heat. Add the mustard seeds. When they pop, add the chana dal and urad dal and stir until both are light golden."
+  - "Add the curry leaves, standing back as they spit, then the green chilli and ginger. Stir for 30 seconds."
+  - "Add the green beans, peas and capsicum. Cover and cook for 4 to 5 minutes, stirring once or twice, until just tender."
+  - "Pour in the hot salted water. When it boils, turn the heat to low and rain in the sooji with one hand while stirring with the other, so no lumps form."
+  - "Cover and cook on the lowest heat for 3 to 4 minutes until the water is absorbed. Turn off the heat and rest, covered, for 5 minutes."
+  - "Fluff with a fork, stir in the lemon juice and top with the coriander."
+tips:
+  - "Roasting the sooji and adding it slowly are what stop upma turning sticky."
+  - "Upma firms up as it cools. Loosen leftovers with a splash of hot water."
+storage: "Cool, cover and refrigerate for up to 2 days. Reheat with a little water until steaming hot."
+variations:
+  - "If you eat onion and carrot, fry a chopped onion after the dals and add diced carrot with the beans."
+  - "Fry a few cashews or peanuts with the dals if everyone eating can have nuts."
+serveWith: ["Coconut chutney", "Lemon wedges", "Filter coffee"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://myfoodstory.com/vegetable-upma/", usedFor: "Water ratio, roasting time and the dal seasoning" }
+    - { url: "https://organicmandya.com/blogs/recipes/upma", usedFor: "Weights, lemon at the end and resting time" }
+    - { url: "https://www.indianhealthyrecipes.com/upma-recipe-how-to-make-upma/", usedFor: "Adding sooji to boiling water in a slow stream" }
+    - { url: "https://www.foodnetwork.com/recipes/food-network-kitchen/vegetable-upma-17149684.amp", usedFor: "Cross-check of vegetables and roasting" }
+  decisions:
+    - "Onion and carrot are in most versions. They are left out so the dish fits the suggested Jain list, and capsicum adds some sweetness instead."
+    - "Oil is used in place of the common spoon of ghee, which keeps the dish free of milk."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

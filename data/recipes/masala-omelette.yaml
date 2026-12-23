@@ -1,0 +1,57 @@
+id: masala-omelette
+status: draft
+name: "Masala Omelette"
+otherNames: ["Indian Omelette", "Anda Omelette"]
+description: "A quick omelette packed with onion, tomato, green chilli and fresh coriander."
+cuisine: Indian
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: egg
+servings: 2
+minutes: { prep: 10, cook: 10, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Non-stick frying pan, about 20 to 24 cm", "Mixing bowl", "Fork"]
+ingredients:
+  - { ingredient: egg, quantity: 4, unit: piece, grams: 200, role: essential }
+  - { ingredient: onion, quantity: 0.5, unit: piece, grams: 60, preparation: "finely chopped", role: essential }
+  - { ingredient: tomato, quantity: 1, unit: piece, grams: 80, preparation: "small, seeds removed, finely chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "finely chopped", role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: essential }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.8, role: essential }
+  - { ingredient: cumin-powder, quantity: 0.25, unit: tsp, grams: 0.5, role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 14, role: essential }
+method:
+  - "Beat the eggs with the salt, turmeric and cumin powder until just combined."
+  - "Stir in the onion, tomato, green chilli and coriander."
+  - "Heat half the oil in a frying pan over medium heat. Pour in half the egg mixture and tilt the pan to spread it. For the first 30 seconds, draw the set edges into the middle so that the runny egg flows out."
+  - "Leave it for 1 to 2 minutes until the underside is golden and the top is nearly set."
+  - "Flip and cook for about 1 minute until no liquid egg remains. Repeat with the rest of the oil and egg."
+tips:
+  - "Take out the tomato seeds, or the omelette turns watery."
+storage: "Eat straight away. The chopped vegetables can be kept in the fridge for a day."
+variations:
+  - "Fold in grated cheese if you eat dairy."
+  - "Skip the chilli for children."
+serveWith: ["Toasted pav or bread", "Roti", "Green chutney"]
+safetyNotes:
+  - "Cook until both the white and yolk are fully set for young children, pregnant women, older people and anyone with weak immunity."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.jamieoliver.com/recipes/bombay-omelette", usedFor: "Egg to vegetable ratio, spices and seeding the tomato" }
+    - { url: "https://carolinescooking.com/masala-omelette", usedFor: "Cooking and turning times" }
+    - { url: "https://www.pbs.org/food/recipes/masala-omelette", usedFor: "Cross-check of onion, tomato and turmeric" }
+    - { url: "https://theweek.com/culture-life/food-drink/masala-omelette-recipe", usedFor: "Cross-check of spices for a larger batch" }
+  decisions:
+    - "Oil is used instead of butter so that people who avoid milk can eat it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

@@ -1,0 +1,66 @@
+id: meen-moilee
+status: draft
+name: "Kerala Meen Moilee"
+otherNames: ["Fish Molee", "Coconut Fish Stew"]
+description: "Fish gently poached in golden coconut milk with ginger, green chilli and curry leaves."
+cuisine: Indian
+region: Kerala
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: adventurous
+mainIngredient: seer-fish
+servings: 4
+minutes: { prep: 20, cook: 25, waiting: 15 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Wide shallow pan with a lid"]
+ingredients:
+  - { ingredient: seer-fish, quantity: 500, unit: g, grams: 500, preparation: "firm steaks or fillets, in large pieces", role: essential, substitutes: [{ ingredient: white-fish, quantity: 500, unit: g, grams: 500, effect: "Milder and softer. Handle gently so that it does not break" }] }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, preparation: "divided", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, preparation: "divided", role: essential }
+  - { ingredient: coconut-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: mustard-seeds, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: onion, quantity: 1, unit: piece, grams: 150, preparation: "large, thinly sliced", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tbsp, grams: 10, preparation: "cut into fine strips", role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "sliced", role: essential }
+  - { ingredient: green-chilli, quantity: 4, unit: piece, grams: 20, preparation: "slit", role: essential }
+  - { ingredient: curry-leaves, quantity: 2, unit: sprig, grams: 2, role: essential }
+  - { ingredient: black-pepper, quantity: 0.5, unit: tsp, grams: 1, preparation: "crushed", role: essential }
+  - { ingredient: coconut-milk, quantity: 400, unit: ml, grams: 400, preparation: "thick", role: essential }
+  - { ingredient: water, quantity: 0.75, unit: cup, grams: 180, role: essential }
+  - { ingredient: tomato, quantity: 1, unit: piece, grams: 100, preparation: "sliced", role: essential }
+  - { ingredient: lemon, quantity: 2, unit: tsp, grams: 10, preparation: "juice only", role: essential }
+method:
+  - "Rub the fish with half the turmeric and half the salt. Leave for 15 minutes in the fridge."
+  - "Heat the coconut oil in a wide pan over medium heat. Add the mustard seeds. When they pop, add the onion, ginger, garlic, green chillies and curry leaves."
+  - "Cook for 5 to 6 minutes until the onion is soft but not brown. Stir in the black pepper and remaining turmeric and salt."
+  - "Add about a third of the coconut milk and all the water. Bring to a gentle simmer."
+  - "Slide in the fish in one layer. Cover and cook on low heat for 7 to 8 minutes, turning the pieces once, until the fish is opaque and flakes easily."
+  - "Add the tomato slices and the remaining coconut milk. Warm for 2 to 3 minutes without boiling."
+  - "Turn off the heat, add the lemon juice and rest for 5 minutes before serving."
+tips:
+  - "Do not boil after adding the last of the coconut milk, or it may split."
+  - "Shake the pan instead of stirring, so that the fish stays whole."
+storage: "Best on the day. Refrigerate for up to 1 day and reheat gently until steaming hot."
+variations:
+  - "Shallow-fry the fish for a minute on each side first for a firmer texture."
+serveWith: ["Appam", "Steamed rice", "Bread"]
+safetyNotes:
+  - "Check for bones, especially when serving children. Cook until the fish is opaque all the way through."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.sbs.com.au/food/recipes/meen-moilee-fish-stew-coconut-cream", usedFor: "Coconut base, tomato and lemon" }
+    - { url: "https://www.cookingandme.com/kerala-fish-stew-meen-molee-recipe/", usedFor: "A family Kerala version with thin and thick coconut milk" }
+    - { url: "https://www.onmanorama.com/food/mrs-k-m-mathews/fish-molee-kerala-seafood-meen-curry-fry-prawns-seer-salmon.html", usedFor: "Mrs K. M. Mathew's method, pepper and adding thick milk last" }
+  decisions:
+    - "Two sources thicken with a little maida. It is left out so that people avoiding wheat can eat the dish."
+    - "The fish is poached without frying first, as in two of the three sources. This is simpler and uses less oil."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

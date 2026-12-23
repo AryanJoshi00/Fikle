@@ -38,6 +38,7 @@ g("cornflour", "Cornflour", "cornstarch, corn starch", { madeFrom: ["corn"] });
 g("oats", "Oats", "rolled oats", { mayContain: ["wheat_gluten"], note: "Often processed with wheat." });
 g("pasta", "Dried pasta", "penne, spaghetti, linguine, small pasta", { madeFrom: ["wheat"] });
 g("hakka-noodles", "Hakka noodles", "wheat noodles", { madeFrom: ["wheat"], mayContain: ["egg"], mayTraits: ["egg"] });
+g("eggless-noodles", "Eggless wheat noodles", "eggless hakka noodles", { madeFrom: ["wheat"], mayContain: ["egg"], note: "Choose a packet labelled eggless or vegetarian. Some are made in factories that also handle egg." });
 g("egg-noodles", "Egg noodles", "", { madeFrom: ["wheat", "egg"] });
 g("rice-noodles", "Rice noodles", "pad thai noodles", { madeFrom: ["rice"] });
 g("bread", "Bread", "sliced bread, sandwich bread", { madeFrom: ["wheat"], mayContain: ["milk", "soy", "sesame"], mayTraits: ["dairy"] });

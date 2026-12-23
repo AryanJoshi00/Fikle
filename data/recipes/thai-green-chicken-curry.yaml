@@ -1,0 +1,64 @@
+id: thai-green-chicken-curry
+status: draft
+name: "Thai Green Chicken Curry"
+otherNames: ["Gaeng Keow Wan Gai", "Green Curry with Rice"]
+description: "Fragrant coconut curry with chicken, brinjal and basil, served over jasmine rice."
+cuisine: Thai
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: adventurous
+mainIngredient: chicken
+servings: 4
+minutes: { prep: 20, cook: 30, waiting: 0 }
+difficulty: medium
+spice: hot
+equipment:
+  - needs: stove
+utensils: ["Heavy pan or wok", "Saucepan with a lid"]
+ingredients:
+  - { ingredient: jasmine-rice, quantity: 1.5, unit: cup, grams: 300, role: essential, substitutes: [{ ingredient: rice, quantity: 1.5, unit: cup, grams: 300, effect: "Less fragrant" }] }
+  - { ingredient: chicken, quantity: 450, unit: g, grams: 450, preparation: "boneless thighs, sliced", role: essential }
+  - { ingredient: green-curry-paste, quantity: 4, unit: tbsp, grams: 60, role: essential }
+  - { ingredient: coconut-milk, quantity: 400, unit: ml, grams: 400, preparation: "full fat", role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 14, role: essential }
+  - { ingredient: water, quantity: 0.75, unit: cup, grams: 180, role: essential }
+  - { ingredient: makrut-lime-leaf, quantity: 4, unit: piece, grams: 1, preparation: "torn", role: essential }
+  - { ingredient: brinjal, quantity: 1.5, unit: cup, grams: 180, preparation: "small ones, sliced", role: essential }
+  - { ingredient: green-beans, quantity: 1, unit: cup, grams: 100, preparation: "cut into short lengths", role: essential }
+  - { ingredient: fish-sauce, quantity: 1.5, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: jaggery, quantity: 1, unit: tbsp, grams: 12, preparation: "or palm sugar", role: essential }
+  - { ingredient: thai-basil, quantity: 1, unit: cup, grams: 20, role: essential, substitutes: [{ ingredient: basil, quantity: 1, unit: cup, grams: 20, effect: "Sweeter, without the aniseed note" }] }
+  - { ingredient: lime, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+method:
+  - "Rinse the rice and cook it, covered, in about 1.5 times its volume of water for 12 to 15 minutes. Rest for 10 minutes."
+  - "Heat the oil in a heavy pan over medium heat. Add about a third of the coconut milk and all the curry paste. Stir for 3 to 4 minutes until thick, fragrant and starting to look oily."
+  - "Add the chicken and stir for 2 minutes until coated."
+  - "Pour in the remaining coconut milk and the water. Add the makrut lime leaves, half the fish sauce and the jaggery. Simmer gently for 7 minutes."
+  - "Add the brinjal and green beans. Simmer for 6 to 8 minutes until the vegetables are tender and the chicken is cooked through."
+  - "Turn off the heat and stir in the Thai basil and lime juice. Taste, and add the remaining fish sauce only if it needs salt."
+  - "Serve over the rice."
+tips:
+  - "Curry pastes differ a lot in heat and salt. Start with less if you do not know the brand."
+  - "Keep it at a gentle simmer. Hard boiling makes the chicken tough."
+storage: "Refrigerate the curry for up to 2 days. Chill rice within 1 hour and eat it within 1 day. Reheat both until steaming hot."
+variations:
+  - "Use prawns and add them for the last 3 minutes."
+  - "Use canned bamboo shoots instead of brinjal."
+serveWith: ["Sliced red chilli", "Lime wedges"]
+safetyNotes:
+  - "Chicken is safe when the thickest piece reaches 74°C, or when no pink remains and the juices run clear. Wash your hands, knife and board after handling it raw."
+  - "Many green curry pastes contain shrimp paste. Check the label if anyone avoids shellfish."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://hot-thai-kitchen.com/green-curry-new-2", usedFor: "A Thai cook's method, frying the paste in coconut milk" }
+    - { url: "https://recipetineats.com/thai-green-curry", usedFor: "Curry paste, coconut milk and vegetable timing" }
+    - { url: "https://www.chilipeppermadness.com/recipes/green-curry", usedFor: "Cross-check of chicken, fish sauce and simmering" }
+  decisions:
+    - "The sources use chicken stock. Water is used because the paste and fish sauce give enough flavour, and shop stock adds hidden allergens."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

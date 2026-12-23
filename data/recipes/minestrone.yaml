@@ -1,0 +1,64 @@
+id: minestrone
+status: draft
+name: "Minestrone"
+otherNames: ["Italian Vegetable and Bean Soup"]
+description: "A hearty Italian soup of vegetables, white beans and small pasta in a tomato broth."
+cuisine: Italian
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: cannellini-beans
+servings: 4
+minutes: { prep: 20, cook: 40, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Large pot with a lid"]
+ingredients:
+  - { ingredient: olive-oil, quantity: 3, unit: tbsp, grams: 41, role: essential }
+  - { ingredient: onion, quantity: 1, unit: piece, grams: 110, preparation: "diced", role: essential }
+  - { ingredient: carrot, quantity: 2, unit: piece, grams: 120, preparation: "diced", role: essential }
+  - { ingredient: celery, quantity: 2, unit: piece, grams: 80, preparation: "sticks, sliced", role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "crushed", role: essential }
+  - { ingredient: canned-tomato, quantity: 400, unit: g, grams: 400, preparation: "chopped", role: essential }
+  - { ingredient: vegetable-stock, quantity: 5, unit: cup, grams: 1200, role: essential }
+  - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.2, role: essential }
+  - { ingredient: dried-oregano, quantity: 1, unit: tsp, grams: 1, role: essential }
+  - { ingredient: cannellini-beans, quantity: 1.5, unit: cup, grams: 260, preparation: "cooked or canned, drained", role: essential, substitutes: [{ ingredient: rajma, quantity: 1.5, unit: cup, grams: 260, effect: "Use fully cooked or canned rajma only. Firmer and darker" }] }
+  - { ingredient: green-beans, quantity: 1, unit: cup, grams: 110, preparation: "cut short", role: essential }
+  - { ingredient: zucchini, quantity: 1, unit: piece, grams: 200, preparation: "diced", role: essential }
+  - { ingredient: pasta, quantity: 0.75, unit: cup, grams: 90, preparation: "small shapes", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: black-pepper, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: basil, quantity: 0.25, unit: cup, grams: 6, preparation: "torn", role: garnish }
+method:
+  - "Heat the olive oil in a large pot over medium heat. Cook the onion, carrots and celery for 8 minutes until they begin to soften."
+  - "Add the garlic and stir for 1 minute."
+  - "Add the canned tomatoes, vegetable stock, bay leaf and oregano. Bring to a boil, cover and simmer for 12 minutes."
+  - "Add the cannellini beans, green beans, zucchini and pasta. Simmer uncovered for 10 to 12 minutes, stirring now and then, until the pasta is just tender."
+  - "Add hot water if the soup is thicker than you like. Season with the salt and black pepper after tasting, because stock varies."
+  - "Take out the bay leaf and top with the basil."
+tips:
+  - "For leftovers, cook the pasta separately. It swells and drinks up the broth overnight."
+storage: "Refrigerate for up to 3 days. Freeze without the pasta for up to 2 months."
+variations:
+  - "Use any vegetables in season, such as cabbage, spinach or peas."
+  - "Blend a ladleful and stir it back in for a thicker soup."
+serveWith: ["Crusty bread", "Grated hard cheese, if you eat it"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.loveandlemons.com/minestrone-soup/", usedFor: "Base vegetables, beans and simmering times" }
+    - { url: "https://www.jessicagavin.com/classic-italian-minestrone-soup/", usedFor: "Zucchini, green beans and adding pasta late" }
+    - { url: "https://www.onceuponachef.com/recipes/minestrone-soup.html", usedFor: "Thickening tip and vegetable cooking time" }
+    - { url: "https://www.melskitchencafe.com/classic-minestrone-soup/", usedFor: "Cross-check of pasta to stock ratio" }
+  decisions:
+    - "Cheese is served on the side so that the soup itself is vegan."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

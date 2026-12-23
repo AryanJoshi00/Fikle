@@ -1,0 +1,63 @@
+id: mushroom-risotto
+status: draft
+name: "Mushroom Risotto"
+otherNames: ["Risotto ai Funghi"]
+description: "Creamy risotto rice with golden mushrooms, thyme and butter. Slow stirring is what makes it special."
+cuisine: Italian
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: adventurous
+mainIngredient: mushroom
+servings: 4
+minutes: { prep: 15, cook: 45, waiting: 0 }
+difficulty: medium
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Wide heavy pan", "Saucepan for the stock", "Ladle"]
+ingredients:
+  - { ingredient: arborio-rice, quantity: 1.25, unit: cup, grams: 250, role: essential }
+  - { ingredient: mushroom, quantity: 400, unit: g, grams: 400, preparation: "sliced", role: essential }
+  - { ingredient: butter, quantity: 3, unit: tbsp, grams: 42, preparation: "divided", role: essential }
+  - { ingredient: olive-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential }
+  - { ingredient: shallot, quantity: 2, unit: piece, grams: 60, preparation: "finely chopped", role: essential, substitutes: [{ ingredient: onion, quantity: 0.5, unit: piece, grams: 60, effect: "Slightly stronger flavour" }] }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "finely chopped", role: essential }
+  - { ingredient: thyme, quantity: 1, unit: tsp, grams: 1, preparation: "leaves only", role: essential }
+  - { ingredient: vegetable-stock, quantity: 5, unit: cup, grams: 1200, preparation: "low-salt if possible", role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+  - { ingredient: black-pepper, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+  - { ingredient: parsley, quantity: 2, unit: tbsp, grams: 8, preparation: "chopped", role: garnish }
+method:
+  - "Bring the vegetable stock to a simmer in a saucepan and keep it hot on low heat."
+  - "Heat the olive oil in a wide pan over medium-high heat. Add the mushrooms in one layer and leave them for 2 minutes. Stir and cook for 5 to 6 minutes more until golden and dry. Season with a little of the salt and lift them out."
+  - "Turn the heat to medium. Melt a third of the butter and cook the shallots for 3 minutes until soft. Add the garlic and thyme and stir for 30 seconds."
+  - "Add the rice and stir for 1 to 2 minutes until the grains look clear at the edges."
+  - "Add a ladle of hot stock and stir until almost absorbed. Keep adding stock a ladle at a time, stirring often, for 18 to 22 minutes. The rice should be tender with a slight bite in the middle."
+  - "Stir in the mushrooms and the last of the stock you need. The risotto should flow slowly when you tilt the pan."
+  - "Take off the heat. Beat in the remaining butter, the lemon juice and the black pepper. Taste before adding the remaining salt."
+  - "Cover for 2 minutes, then top with the parsley and serve at once."
+tips:
+  - "Do not rinse risotto rice. Its starch makes the dish creamy."
+  - "Stock cubes can be salty, so always taste before salting."
+storage: "Best straight away. Refrigerate within 1 hour, eat within 1 day and reheat with stock until steaming hot."
+variations:
+  - "Replace the first ladle of stock with dry white wine if everyone eating drinks alcohol."
+  - "Beat in grated hard cheese at the end if you eat it."
+serveWith: ["Green salad", "Garlic bread"]
+safetyNotes:
+  - "Rice left at room temperature can cause food poisoning even after reheating. Chill leftovers promptly."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://preppykitchen.com/mushroom-risotto", usedFor: "Toasting the rice and adding stock in stages" }
+    - { url: "https://littlesunnykitchen.com/mushroom-risotto/", usedFor: "Rice, mushroom and stock amounts, garlic and thyme" }
+    - { url: "https://www.afamilyfeast.com/mushroom-risotto/", usedFor: "Browning the mushrooms separately" }
+  decisions:
+    - "The sources use wine and Parmesan. Parmesan is made with animal rennet and wine contains alcohol and sulphites, so both would hide this dish from vegetarians and others. Butter and lemon give richness and sharpness instead."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

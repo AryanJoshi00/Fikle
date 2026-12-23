@@ -95,7 +95,11 @@ describe("suggestions while typing", () => {
 it("finds the real recipes by everyday names", () => {
   const real = catalogue(loadAllRecipes());
   const find = (q: string) => search(person(), real, q).results.map((x) => x.recipe.id);
-  expect(find("kidney beans")).toEqual(["rajma-chawal"]);
+  expect(find("kidney beans")[0]).toBe("rajma-chawal");
+  expect(find("shrimp")).toEqual(["garlic-prawn-pasta"]);
+  expect(find("aubergine")).toContain("baingan-bharta");
+  expect(find("chana masala")[0]).toBe("chole");
+  expect(find("butter paneer")).toContain("paneer-makhani-jain");
   expect(find("pohe")).toEqual(["kanda-poha"]);
   expect(find("krapow")).toEqual(["thai-basil-tofu"]);
   expect(find("fenugreek")).toContain("methi-thepla");

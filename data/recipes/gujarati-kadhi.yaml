@@ -1,0 +1,66 @@
+id: gujarati-kadhi
+status: draft
+name: "Gujarati Kadhi"
+otherNames: ["Khatti Meethi Kadhi", "Sweet Yogurt Kadhi"]
+description: "A light, pale curd and besan soup, sweet and sour, with ginger, cloves and curry leaves."
+cuisine: Indian
+region: Gujarat
+photo: null
+meals: [lunch, dinner]
+dishType: side
+style: everyday
+mainIngredient: curd
+servings: 4
+minutes: { prep: 10, cook: 20, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Deep saucepan", "Whisk", "Small pan for the seasoning"]
+ingredients:
+  - { ingredient: curd, quantity: 1.5, unit: cup, grams: 360, preparation: "slightly sour", role: essential }
+  - { ingredient: besan, quantity: 3, unit: tbsp, grams: 24, role: essential }
+  - { ingredient: water, quantity: 2.5, unit: cup, grams: 600, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "crushed", role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, preparation: "crushed or slit", role: essential }
+  - { ingredient: jaggery, quantity: 1.5, unit: tbsp, grams: 20, preparation: "grated", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: ghee, quantity: 1, unit: tbsp, grams: 14, role: essential }
+  - { ingredient: mustard-seeds, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: cumin-seeds, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: fenugreek-seeds, quantity: 0.25, unit: tsp, grams: 1, role: essential }
+  - { ingredient: cloves, quantity: 3, unit: piece, grams: 0.3, role: essential }
+  - { ingredient: cinnamon, quantity: 1, unit: piece, grams: 2, preparation: "about 2 cm long", role: essential }
+  - { ingredient: dried-red-chilli, quantity: 1, unit: piece, grams: 1, preparation: "broken in half", role: essential }
+  - { ingredient: curry-leaves, quantity: 1, unit: sprig, grams: 1, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Off the heat, whisk the curd and besan in a deep saucepan until there are no lumps. Whisk in the water, ginger, green chillies, jaggery and salt."
+  - "Place over medium heat and stir all the time until it comes to a gentle boil. This stops the curd splitting."
+  - "Turn the heat to low and simmer for 10 to 12 minutes, stirring often, until the raw besan taste has gone and it lightly coats a spoon."
+  - "Heat the ghee in a small pan. Add the mustard seeds. When they pop, add the cumin seeds, fenugreek seeds, cloves, cinnamon and dried red chilli. Fry for 20 seconds."
+  - "Add the curry leaves, standing back, and pour everything into the kadhi. Simmer for 2 minutes."
+  - "Taste and adjust the sweetness and salt. Top with the coriander."
+tips:
+  - "Use curd that is a day or two old. If yours is very fresh, add a squeeze of lemon at the end."
+  - "It should be thin, like a light soup. Add hot water if it thickens."
+storage: "Refrigerate for up to 2 days. Reheat gently while stirring and do not boil hard."
+variations:
+  - "Add sliced bhindi, fried first until crisp."
+serveWith: ["Moong dal khichdi", "Steamed rice", "Pulao"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.spiceupthecurry.com/gujarati-kadhi-recipe/", usedFor: "Curd, besan and water balance and constant stirring" }
+    - { url: "https://www.jcookingodyssey.com/gujarati-kadhi/", usedFor: "Jaggery and whole spices" }
+    - { url: "https://www.sanjanafeasts.co.uk/2021/04/gujarati-kadhi/", usedFor: "Ginger, chilli and seasoning" }
+    - { url: "https://www.bhf.org.uk/informationsupport/support/healthy-living/healthy-eating/recipe-finder/kadhi-gujarati", usedFor: "Cross-check of a lighter version" }
+  decisions:
+    - "Some versions add garlic. It is left out to fit the suggested Jain list, as two of the four sources do."
+    - "Turmeric is left out because Gujarati kadhi is usually kept pale."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

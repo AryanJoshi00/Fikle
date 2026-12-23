@@ -1,0 +1,68 @@
+id: falafel-bowl
+status: draft
+name: "Falafel Bowl"
+otherNames: ["Falafel with Tahini Sauce"]
+description: "Crisp herby chickpea patties over crunchy salad with a lemony tahini sauce."
+cuisine: Middle Eastern
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: adventurous
+mainIngredient: chickpeas
+servings: 4
+yield: "About 16 small patties"
+minutes: { prep: 35, cook: 20, waiting: 750 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Non-stick frying pan", "Large bowl", "Whisk"]
+ingredients:
+  - { ingredient: chickpeas, quantity: 1, unit: cup, grams: 200, preparation: "dried", role: essential }
+  - { ingredient: onion, quantity: 0.5, unit: piece, grams: 60, preparation: "roughly chopped", role: essential }
+  - { ingredient: garlic, quantity: 4, unit: clove, grams: 12, preparation: "divided", role: essential }
+  - { ingredient: parsley, quantity: 1, unit: cup, grams: 40, preparation: "packed", role: essential }
+  - { ingredient: coriander-leaves, quantity: 1, unit: cup, grams: 30, preparation: "packed", role: essential }
+  - { ingredient: cumin-powder, quantity: 1.5, unit: tsp, grams: 3, role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: salt, quantity: 1.5, unit: tsp, grams: 9, preparation: "divided", role: essential }
+  - { ingredient: besan, quantity: 2, unit: tbsp, grams: 16, role: essential }
+  - { ingredient: neutral-oil, quantity: 5, unit: tbsp, grams: 68, preparation: "for shallow frying", role: essential }
+  - { ingredient: tahini, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: lemon, quantity: 3, unit: tbsp, grams: 45, preparation: "juice only", role: essential }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, preparation: "cold", role: essential }
+  - { ingredient: lettuce, quantity: 4, unit: cup, grams: 160, preparation: "torn", role: essential }
+  - { ingredient: cucumber, quantity: 1, unit: piece, grams: 200, preparation: "sliced", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 200, preparation: "cut into wedges", role: essential }
+method:
+  - "Soak the dried chickpeas in plenty of cold water for at least 12 hours. Drain and pat dry. Do not boil them."
+  - "Grind the chickpeas, onion, parsley, coriander, cumin powder, coriander powder, most of the garlic and most of the salt in short bursts. Stop when it looks like coarse crumbs that hold together when squeezed."
+  - "Mix in the besan. Chill for 30 minutes, then shape into 16 small, flat patties."
+  - "For the sauce, whisk the tahini, lemon juice and remaining garlic and salt. It will thicken at first. Whisk in the cold water a little at a time until smooth and pourable."
+  - "Heat half the oil in a frying pan over medium heat. Fry half the patties for 3 to 4 minutes on each side until deep golden and hot in the middle. Drain on paper. Repeat with the rest."
+  - "Divide the lettuce, cucumber and tomatoes between bowls. Top with the falafel and spoon over the sauce."
+tips:
+  - "Canned or boiled chickpeas make a wet paste that falls apart in the pan. Only soaked dried ones work here."
+  - "Fry one test patty first. If it breaks, add another spoonful of besan."
+storage: "Uncooked patties keep for 1 day in the fridge or 1 month in the freezer. Keep the sauce separately for up to 3 days."
+variations:
+  - "Brush with oil and bake at 200°C for about 25 minutes, turning once."
+  - "Stuff the falafel into warm pita with the salad."
+serveWith: ["Warm pita", "Hummus", "Pickled chillies"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.recipetineats.com/falafel/", usedFor: "Dried chickpea weight, herbs, resting and tahini sauce" }
+    - { url: "https://www.onceuponachef.com/recipes/falafel.html", usedFor: "Soaking, texture and spices" }
+    - { url: "https://smittenkitchen.com/2018/12/falafel/", usedFor: "Frying and testing for doneness" }
+    - { url: "https://www.foodnetwork.com/fnk/recipes/falafel-with-tahini-sauce-7151713.amp", usedFor: "Cross-check of herbs, garlic and sauce" }
+  decisions:
+    - "The sources deep-fry balls. We shallow-fry flat patties, which uses much less oil and is easier at home. This must be confirmed in the test cook."
+    - "Besan binds the mixture instead of wheat flour."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

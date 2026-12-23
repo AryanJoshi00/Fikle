@@ -1,0 +1,61 @@
+id: baked-lemon-fish
+status: draft
+name: "Baked Lemon Garlic Fish"
+otherNames: ["Lemon Herb Baked Fish"]
+description: "Tender white fish baked on lemon slices with garlic, olive oil and parsley."
+cuisine: Mediterranean
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: white-fish
+servings: 4
+minutes: { prep: 10, cook: 15, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+  - needs: oven
+    alternative:
+      needs: [stove]
+      method: "Cook the fish in the garlic oil in a covered frying pan over medium-low heat for 4 to 5 minutes on each side."
+      verified: false
+utensils: ["Baking dish", "Small pan"]
+ingredients:
+  - { ingredient: white-fish, quantity: 600, unit: g, grams: 600, preparation: "skinless fillets, about 2 cm thick", role: essential }
+  - { ingredient: olive-oil, quantity: 3, unit: tbsp, grams: 41, role: essential, substitutes: [{ ingredient: butter, quantity: 3, unit: tbsp, grams: 42, effect: "Richer. Contains milk" }] }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "finely chopped", role: essential }
+  - { ingredient: lemon, quantity: 2, unit: piece, grams: 160, preparation: "one sliced, one juiced and zested", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: black-pepper, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: parsley, quantity: 3, unit: tbsp, grams: 12, preparation: "chopped", role: essential }
+method:
+  - "Heat the oven to 220°C. Lay the lemon slices in a baking dish."
+  - "Warm the olive oil and garlic in a small pan over low heat for 1 minute, until fragrant but not coloured. Take off the heat and stir in the lemon zest."
+  - "Pat the fish very dry with paper towels. Season both sides with the salt and black pepper and lay it on the lemon slices."
+  - "Spoon the garlic oil over the fish."
+  - "Bake for 10 to 13 minutes, until the fish is opaque and flakes easily with a fork."
+  - "Pour over the lemon juice, scatter with the parsley and spoon the pan juices on top."
+tips:
+  - "Drying the fish well helps it bake rather than steam."
+  - "Fold thin tail ends underneath so that they do not overcook."
+storage: "Best straight away. Refrigerate for up to 1 day and eat cold or gently reheated."
+variations:
+  - "Add halved cherry tomatoes and olives to the dish before baking."
+serveWith: ["Boiled or roast potatoes", "Steamed green beans", "Lemon rice"]
+safetyNotes:
+  - "Fish is safe at 63°C in the thickest part, or when it is opaque and flakes easily. Check for bones."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.theendlessmeal.com/baked-fish/", usedFor: "Baking on lemon slices with garlic and zest" }
+    - { url: "https://coleycooks.com/herb-roasted-fish/", usedFor: "Olive oil version and oven time by thickness" }
+    - { url: "https://www.acouplecooks.com/baked-fish/", usedFor: "Oven temperature and Mediterranean variation" }
+    - { url: "https://www.themediterraneandish.com/baked-cod-recipe-lemon-garlic/", usedFor: "Cross-check of lemon and garlic amounts" }
+  decisions:
+    - "Olive oil is the main choice and butter the substitute, so the dish is free of milk. No flour coating is used, so it is also free of wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

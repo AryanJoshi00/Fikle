@@ -215,9 +215,12 @@ describe("random weeks", () => {
           let need = 0;
           for (const d of dishes) for (const ln of d.r.ingredients) if (ln.ingredient === id) need += (ln.grams * d.servings) / d.r.servings;
           const short = Math.max(0, need - (stock.find((s) => s.ingredient === id)?.quantity ?? 0));
-          expect(item(l, id)?.grams ?? 0).toBeCloseTo(short, 3);
+          // Another variety at home (jasmine rice for rice) means "Please check", with the full amount.
+          const ask = !stock.some((s) => s.ingredient === id) && stock.some((s) => ingredients.get(s.ingredient)!.varietyOf === id);
+          const found = ask ? l.pleaseCheck.find((i) => i.ingredient === id) : item(l, id);
+          expect(found?.grams ?? 0).toBeCloseTo(short, 3);
         }
-        for (const i of l.main.flatMap((g) => g.items)) st = tick(st, l, i.ingredient, true);
+        for (const i of [...l.main.flatMap((g) => g.items), ...l.pleaseCheck]) st = tick(st, l, i.ingredient, true);
         const moved = moveTickedToKitchen(st, list(p, k, st, profile(), cat), k);
         const left = list(p, moved.kitchen, moved.state, profile(), cat);
         expect([...left.main.flatMap((g) => g.items), ...left.pleaseCheck].filter((i) => !i.ticked).map((i) => i.ingredient)).toEqual([]);

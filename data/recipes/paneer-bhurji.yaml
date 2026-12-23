@@ -1,0 +1,64 @@
+id: paneer-bhurji
+status: draft
+name: "Paneer Bhurji"
+otherNames: ["Scrambled Paneer"]
+description: "Crumbled paneer tossed with onion, tomato, capsicum and spices. Ready in half an hour."
+cuisine: Indian
+region: North India
+photo: null
+meals: [breakfast, lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: paneer
+servings: 3
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Kadhai or frying pan"]
+ingredients:
+  - { ingredient: paneer, quantity: 250, unit: g, grams: 250, preparation: "crumbled", role: essential }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: onion, quantity: 1, unit: piece, grams: 100, preparation: "finely chopped", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "grated", role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "crushed", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "chopped", role: essential }
+  - { ingredient: capsicum, quantity: 0.5, unit: cup, grams: 60, preparation: "diced small", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 180, preparation: "finely chopped", role: essential }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.8, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.75, unit: tsp, grams: 2, role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: garam-masala, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: kasuri-methi, quantity: 1, unit: tsp, grams: 0.5, preparation: "crushed", role: optional }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Heat the oil in a pan over medium heat. Add the cumin seeds. When they sizzle, add the onion and cook for 5 minutes until soft and light golden."
+  - "Add the ginger, garlic and green chilli and stir for 1 minute."
+  - "Add the capsicum and cook for 2 minutes. Add the tomatoes, turmeric, chilli powder, coriander powder and salt."
+  - "Cook for 5 minutes, pressing the tomatoes, until they are pulpy and most of the liquid has gone."
+  - "Add the paneer and garam masala. Fold gently for 2 to 3 minutes, just until hot. Add a spoonful of water if it looks dry."
+  - "Stir in the kasuri methi and top with the coriander."
+tips:
+  - "Do not cook the paneer for long. It turns rubbery and dry."
+storage: "Refrigerate for up to 2 days and reheat gently with a splash of water."
+variations:
+  - "Add a handful of peas with the tomatoes."
+  - "Use crumbled firm tofu for a version without milk."
+serveWith: ["Roti or paratha", "Toasted pav", "Green chutney"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://organicmandya.com/blogs/recipes/paneer-bhurji", usedFor: "Weights of paneer, onion and tomato, and dry texture" }
+    - { url: "https://www.cubesnjuliennes.com/dry-paneer-bhurji-recipe/", usedFor: "Capsicum and order of cooking" }
+    - { url: "https://www.spiceupthecurry.com/paneer-bhurji-recipe/", usedFor: "Spices and kasuri methi" }
+  decisions:
+    - "We make the dry style. One source gives a gravy version, which is closer to a curry."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

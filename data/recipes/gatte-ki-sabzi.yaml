@@ -1,0 +1,68 @@
+id: gatte-ki-sabzi
+status: draft
+name: "Gatte ki Sabzi"
+otherNames: ["Rajasthani Gatta Curry", "Besan Dumpling Curry"]
+description: "Tender besan dumplings simmered in a spiced curd gravy. A Rajasthani classic that needs no fresh vegetables."
+cuisine: Indian
+region: Rajasthan
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: adventurous
+mainIngredient: besan
+servings: 3
+minutes: { prep: 25, cook: 40, waiting: 0 }
+difficulty: medium
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Deep saucepan", "Kadhai", "Whisk", "Slotted spoon"]
+ingredients:
+  - { ingredient: besan, quantity: 1.25, unit: cup, grams: 125, preparation: "1 tbsp kept aside for the gravy", role: essential }
+  - { ingredient: curd, quantity: 1.25, unit: cup, grams: 300, preparation: "2 tbsp kept aside for the dough", role: essential }
+  - { ingredient: ghee, quantity: 3, unit: tbsp, grams: 42, preparation: "divided", role: essential }
+  - { ingredient: ajwain, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: fennel-seeds, quantity: 0.5, unit: tsp, grams: 1, preparation: "lightly crushed", role: essential }
+  - { ingredient: turmeric, quantity: 0.75, unit: tsp, grams: 2.3, preparation: "divided", role: essential }
+  - { ingredient: chilli-powder, quantity: 1.5, unit: tsp, grams: 3.8, preparation: "Kashmiri, divided", role: essential }
+  - { ingredient: coriander-powder, quantity: 2, unit: tsp, grams: 4, preparation: "divided", role: essential }
+  - { ingredient: salt, quantity: 1.25, unit: tsp, grams: 7.5, preparation: "divided", role: essential }
+  - { ingredient: water, quantity: 4, unit: cup, grams: 960, preparation: "for boiling, some used in the gravy", role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: cloves, quantity: 2, unit: piece, grams: 0.2, role: essential }
+  - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.2, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: garam-masala, quantity: 0.25, unit: tsp, grams: 0.5, role: essential }
+  - { ingredient: kasuri-methi, quantity: 1, unit: tsp, grams: 0.5, preparation: "crushed", role: optional }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Mix the besan with the ajwain, fennel seeds and about a third of the turmeric, chilli powder, coriander powder and salt. Rub in half the ghee until crumbly."
+  - "Add the curd kept for the dough, then a few drops of water at a time, and knead to a smooth, firm dough. Roll it into 4 or 5 ropes about 1.5 cm thick."
+  - "Bring the water to a rolling boil. Slide in the ropes and boil gently for 10 to 12 minutes, until they float, look paler and have small blisters. Lift them out, cool slightly and cut into short pieces. Keep the water."
+  - "Whisk the remaining curd with the besan kept aside and the rest of the turmeric, chilli powder, coriander powder and salt until smooth."
+  - "Heat the remaining ghee in a kadhai over medium heat. Add the cumin seeds, cloves, bay leaf and green chilli and let them sizzle for 20 seconds. Turn the heat to low."
+  - "Pour in the curd mixture and stir without stopping until it comes to a gentle boil. Cook for 5 minutes, stirring, until ghee shows at the edges."
+  - "Thin it with about a third of the reserved water. Add the gatte and simmer for 8 to 10 minutes until they are soft inside."
+  - "Stir in the garam masala and kasuri methi, and top with the coriander."
+tips:
+  - "Hard gatte usually mean too little fat in the dough or too much kneading water."
+  - "Keep stirring the curd until it boils. That stops it splitting."
+storage: "Refrigerate for up to 2 days. The gatte soak up gravy, so add hot water when reheating."
+variations:
+  - "Fry the boiled gatte lightly before adding them for a firmer bite."
+serveWith: ["Roti or bajra rotla", "Steamed rice"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://carveyourcraving.com/gatte-ki-sabji/", usedFor: "Jain version, dough, boiling and using the cooking water" }
+    - { url: "https://www.cookingcarnival.com/?p=22098", usedFor: "Weights, ghee in the dough and curd gravy" }
+    - { url: "https://www.jcookingodyssey.com/?p=920", usedFor: "Curd in the dough and besan to steady the gravy" }
+    - { url: "https://www.myweekendkitchen.in/gatte-ki-sabzi/", usedFor: "Cross-check of thickness and texture" }
+  decisions:
+    - "Hing is left out because many brands contain wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

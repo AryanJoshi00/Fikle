@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0.4 |
+| Version | 1.0.5 |
 | Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. Design and app logic are in progress side by side. No screens are coded until the design is added. |
@@ -704,7 +704,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 |---|---|---|
 | DEC-01 | The name is Fickle for now | Approved |
 | DEC-02 | Phone-first web app; no native app yet | Approved |
-| DEC-03 | 65% Indian, 35% international; set at 40 recipes, the top of the 25 to 40 range | Ratio approved; 40 proposed |
+| DEC-03 | 65% Indian, 35% international; set at 40 recipes, the top of the 25 to 40 range | Approved, with the dish list, 24 December 2026 |
 | DEC-04 | 10 predefined accounts, no public sign-up | Approved |
 | DEC-05 | Manual planning first | Approved |
 | DEC-06 | Three match groups; up to 2 missing for Almost there | Approved |
@@ -790,6 +790,7 @@ No screen is coded until this is filled in. Logic, data and recipes do not wait 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
+| 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
 | 1.0.3 | 23 December 2026 | App logic may start before the design (DEC-21); dataset approach set (DEC-22); DEC-16 approved |
 | 1.0.2 | 23 December 2026 | Design reduced to 14 key pages (DEC-20); separate Figma brief removed; first name added for the Home greeting |
 | 1.0.1 | 23 December 2026 | DEC-14 (online database for accounts and tester data) approved by the owner |

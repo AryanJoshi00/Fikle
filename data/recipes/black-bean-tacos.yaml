@@ -1,0 +1,64 @@
+id: black-bean-tacos
+status: draft
+name: "Black Bean Tacos"
+otherNames: ["Vegetarian Tacos", "Tacos de Frijoles"]
+description: "Smoky, lightly mashed black beans in warm corn tortillas with avocado, tomato and lime."
+cuisine: Mexican
+photo: null
+meals: [lunch, dinner, snack]
+dishType: main
+style: everyday
+mainIngredient: black-beans
+servings: 4
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Frying pan", "Potato masher or fork"]
+ingredients:
+  - { ingredient: black-beans, quantity: 3, unit: cup, grams: 480, preparation: "cooked or canned, drained and rinsed", role: essential, substitutes: [{ ingredient: rajma, quantity: 3, unit: cup, grams: 480, effect: "Use fully cooked or canned rajma only. Firmer and milder" }] }
+  - { ingredient: corn-tortilla, quantity: 8, unit: piece, grams: 200, preparation: "small", role: essential, substitutes: [{ ingredient: wheat-tortilla, quantity: 8, unit: piece, grams: 240, effect: "Softer. Contains wheat" }] }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential }
+  - { ingredient: onion, quantity: 1, unit: piece, grams: 100, preparation: "finely chopped", role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "crushed", role: essential }
+  - { ingredient: cumin-powder, quantity: 1.5, unit: tsp, grams: 3, role: essential }
+  - { ingredient: smoked-paprika, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.5, unit: tsp, grams: 1.3, role: essential }
+  - { ingredient: dried-oregano, quantity: 0.5, unit: tsp, grams: 0.5, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: lime, quantity: 2, unit: tbsp, grams: 30, preparation: "juice only", role: essential, substitutes: [{ ingredient: lemon, quantity: 2, unit: tbsp, grams: 30, effect: "A little sharper" }] }
+  - { ingredient: avocado, quantity: 1, unit: piece, grams: 150, preparation: "sliced", role: essential }
+  - { ingredient: tomato, quantity: 1, unit: piece, grams: 100, preparation: "diced", role: essential }
+  - { ingredient: lettuce, quantity: 1, unit: cup, grams: 50, preparation: "shredded", role: essential }
+  - { ingredient: coriander-leaves, quantity: 3, unit: tbsp, grams: 6, preparation: "chopped", role: garnish }
+method:
+  - "Heat the oil in a frying pan over medium heat. Cook the onion for 5 minutes until soft."
+  - "Add the garlic, cumin powder, smoked paprika, chilli powder and oregano. Stir for 30 seconds."
+  - "Add the black beans, salt and water. Simmer for 5 minutes until hot."
+  - "Mash about a third of the beans so the mixture turns thick and creamy. Stir in half the lime juice."
+  - "Warm the tortillas one at a time in a dry pan for about 30 seconds on each side. Keep them wrapped in a clean cloth."
+  - "Fill the tortillas with the beans, lettuce, tomato and avocado. Sprinkle over the remaining lime juice and the coriander."
+tips:
+  - "Mashing some of the beans stops them rolling out of the taco."
+storage: "Refrigerate the beans for up to 3 days. Cut the avocado and fill the tacos just before eating."
+variations:
+  - "Add quick-pickled onion or cabbage for crunch."
+  - "Serve the beans over rice as a bowl."
+serveWith: ["Salsa", "Lime wedges", "Corn on the cob"]
+safetyNotes:
+  - "If you cook dried beans yourself, soak them, throw away the water and boil them hard for at least 10 minutes before simmering until soft."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://loveandlemons.com/black-bean-tacos", usedFor: "Beans per person, mashing and lime" }
+    - { url: "https://isabeleats.com/black-bean-tacos", usedFor: "Cumin, oregano and smoked paprika" }
+    - { url: "https://detoxinista.com/black-bean-tacos/", usedFor: "Cooking time and fresh toppings" }
+  decisions:
+    - "Cheese and crema are common toppings. Avocado replaces them so that the dish is vegan."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

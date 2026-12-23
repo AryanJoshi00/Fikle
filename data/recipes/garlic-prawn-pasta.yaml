@@ -1,0 +1,57 @@
+id: garlic-prawn-pasta
+status: draft
+name: "Garlic Prawn Pasta"
+otherNames: ["Prawn Linguine", "Shrimp Pasta"]
+description: "Juicy prawns and linguine in a light garlic, chilli and lemon sauce. Ready in 30 minutes."
+cuisine: Italian
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: prawns
+servings: 4
+minutes: { prep: 15, cook: 15, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Large saucepan", "Large frying pan"]
+ingredients:
+  - { ingredient: pasta, quantity: 320, unit: g, grams: 320, preparation: "linguine or spaghetti", role: essential }
+  - { ingredient: prawns, quantity: 400, unit: g, grams: 400, preparation: "raw, peeled and deveined", role: essential }
+  - { ingredient: olive-oil, quantity: 4, unit: tbsp, grams: 54, preparation: "divided", role: essential }
+  - { ingredient: garlic, quantity: 5, unit: clove, grams: 15, preparation: "thinly sliced", role: essential }
+  - { ingredient: chilli-flakes, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: lemon, quantity: 1, unit: piece, grams: 60, preparation: "zest and juice", role: essential }
+  - { ingredient: parsley, quantity: 0.5, unit: cup, grams: 25, preparation: "chopped", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, preparation: "plus more for the pasta water", role: essential }
+  - { ingredient: black-pepper, quantity: 0.25, unit: tsp, grams: 0.5, role: essential }
+method:
+  - "Bring a large pan of well-salted water to a boil. Cook the pasta for 1 minute less than the packet says. Save a mugful of the water and drain."
+  - "Meanwhile, pat the prawns dry and season with the salt and black pepper."
+  - "Heat half the olive oil in a large pan over medium-high heat. Cook the prawns for 1 to 2 minutes on each side until just pink and opaque. Lift them out."
+  - "Turn the heat to low. Add the remaining oil, garlic and chilli flakes and cook for 1 minute until the garlic is pale gold."
+  - "Add the pasta and a good splash of the saved water. Toss over medium heat for 1 minute until glossy."
+  - "Return the prawns with the lemon zest, lemon juice and parsley. Toss for 30 seconds and serve at once."
+tips:
+  - "Take the prawns out as soon as they curl into a loose C. A tight O means they are overcooked."
+storage: "Best straight away. Refrigerate for up to 1 day and reheat gently until steaming hot."
+variations:
+  - "Add halved cherry tomatoes with the garlic."
+serveWith: ["Green salad", "Crusty bread"]
+safetyNotes:
+  - "Cook prawns until fully pink and opaque. Keep raw prawns away from food that will not be cooked."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.rte.ie/lifestyle/recipes/2023/0921/1406556-clodaghs-lemon-chilli-garlic-prawn-linguine", usedFor: "Prawn cooking time, lemon and chilli" }
+    - { url: "https://greatbritishchefs.com/recipes/linguine-prawns-lemon-parsley-recipe", usedFor: "Pasta weight, parsley and using pasta water" }
+    - { url: "https://pastaevangelists.com/blogs/blog/garlic-chilli-prawn-linguine", usedFor: "Gentle garlic cooking and prawn weight" }
+    - { url: "https://www.thefishsociety.co.uk/blogs/recipes/the-fish-societys-fiery-chilli-garlic-prawn-linguine", usedFor: "Cross-check of quantities for 4" }
+  decisions:
+    - "One source adds wine. It is left out, as in the other three, so the dish has no alcohol."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

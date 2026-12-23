@@ -1,0 +1,65 @@
+id: paneer-makhani-jain
+status: draft
+name: "Paneer Makhani without Onion or Garlic"
+otherNames: ["Jain Paneer Butter Masala", "Paneer Butter Masala"]
+description: "Paneer in a silky tomato, cashew and butter gravy, made without onion or garlic."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: paneer
+servings: 4
+minutes: { prep: 20, cook: 30, waiting: 0 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Kadhai or deep pan", "Sieve"]
+ingredients:
+  - { ingredient: tomato, quantity: 4, unit: piece, grams: 450, preparation: "ripe, roughly chopped", role: essential }
+  - { ingredient: cashews, quantity: 0.25, unit: cup, grams: 35, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "chopped", role: essential }
+  - { ingredient: green-cardamom, quantity: 2, unit: piece, grams: 0.4, role: essential }
+  - { ingredient: water, quantity: 1, unit: cup, grams: 240, preparation: "divided", role: essential }
+  - { ingredient: butter, quantity: 2, unit: tbsp, grams: 28, role: essential }
+  - { ingredient: chilli-powder, quantity: 1, unit: tsp, grams: 2.5, preparation: "Kashmiri for a mild heat", role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: sugar, quantity: 2, unit: tsp, grams: 8, role: essential }
+  - { ingredient: paneer, quantity: 250, unit: g, grams: 250, preparation: "cubed", role: essential }
+  - { ingredient: garam-masala, quantity: 0.75, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: kasuri-methi, quantity: 1, unit: tbsp, grams: 1.5, preparation: "crushed", role: essential }
+  - { ingredient: cream, quantity: 3, unit: tbsp, grams: 45, role: essential }
+  - { ingredient: coriander-leaves, quantity: 1, unit: tbsp, grams: 2, preparation: "chopped", role: garnish }
+method:
+  - "Put the tomatoes, cashews, ginger, cardamom and half the water in a pan. Cover and simmer for 12 to 15 minutes until the tomatoes collapse and the cashews are soft. Leave to cool."
+  - "Grind to a very smooth paste. Push it through a sieve for a restaurant-style gravy."
+  - "Melt the butter in the pan over low heat. Add the chilli powder and coriander powder and stir for 10 seconds."
+  - "Pour in the tomato paste, salt, sugar and remaining water. Simmer on low heat for 8 to 10 minutes, stirring often, until glossy. Partly cover it, because it splashes."
+  - "Add the paneer and garam masala. Simmer for 3 to 4 minutes."
+  - "Rub the kasuri methi between your palms and stir it in with the cream. Turn off the heat and top with the coriander."
+tips:
+  - "Let the tomato mixture cool before grinding. Hot liquid can burst out of a closed jar."
+  - "Use the ripest red tomatoes you can find. Pale ones make the gravy sour."
+storage: "Refrigerate for up to 2 days and reheat gently on low heat."
+variations:
+  - "Swap some of the cream for milk for a lighter gravy."
+serveWith: ["Butter roti or naan", "Jeera rice"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://archanaskitchen.com/jain-style-paneer-makhani-without-onion-and-garlic", usedFor: "Tomato, cashew and ginger base without onion or garlic" }
+    - { url: "https://sandhyahariharan.co.uk/paneer-makhani/", usedFor: "Cooking tomatoes and cashews together, cream and butter" }
+    - { url: "https://www.funfoodfrolic.com/wprm_print/jain-paneer-butter-masala-recipe", usedFor: "Sieving, sugar and kasuri methi" }
+    - { url: "https://hebbarskitchen.com/paneer-butter-masala-jain-recipes/", usedFor: "Cross-check of spices and simmering" }
+  decisions:
+    - "Cashews replace the body that onion normally gives, as in all four sources."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

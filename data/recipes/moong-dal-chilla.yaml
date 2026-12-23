@@ -1,0 +1,63 @@
+id: moong-dal-chilla
+status: draft
+name: "Moong Dal Chilla"
+otherNames: ["Moong Dal Cheela", "Lentil Pancakes"]
+description: "Thin savoury pancakes made from soaked yellow moong dal, crisp at the edges and soft in the middle."
+cuisine: Indian
+region: North India
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: moong-dal
+servings: 3
+yield: "About 8 chillas"
+minutes: { prep: 15, cook: 25, waiting: 180 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Tawa or non-stick frying pan", "Ladle", "Mixing bowl"]
+ingredients:
+  - { ingredient: moong-dal, quantity: 1, unit: cup, grams: 200, role: essential }
+  - { ingredient: water, quantity: 0.75, unit: cup, grams: 180, preparation: "for grinding, plus more for soaking", role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: rice-flour, quantity: 2, unit: tbsp, grams: 20, role: essential }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.8, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: capsicum, quantity: 0.25, unit: cup, grams: 35, preparation: "very finely chopped", role: essential }
+  - { ingredient: coriander-leaves, quantity: 3, unit: tbsp, grams: 6, preparation: "chopped", role: essential }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, preparation: "for cooking", role: essential }
+method:
+  - "Rinse the moong dal until the water is clear. Soak it in plenty of water for at least 3 hours, then drain."
+  - "Grind the dal with the ginger, green chilli, cumin seeds and measured water to a smooth batter."
+  - "Pour into a bowl and stir in the rice flour, turmeric, salt, capsicum and coriander. The batter should pour slowly but spread easily. Add a spoonful of water if it is too thick. Rest for 5 minutes."
+  - "Heat a tawa over medium heat and wipe it with a little of the oil. Turn the heat to low and pour a ladle of batter in the centre. Spread it outwards in circles to about 15 cm across."
+  - "Turn the heat back to medium and drizzle a few drops of oil around the edge. Cook for 2 to 3 minutes until the top looks dry and the edges lift."
+  - "Flip and cook for 1 to 2 minutes until golden spots appear and the middle is cooked through. Repeat with the remaining batter, stirring it each time."
+tips:
+  - "Cool the pan slightly before each chilla. Batter tears and drags on a very hot surface."
+  - "Chop the capsicum very small or it will catch as you spread the batter."
+storage: "The batter keeps for 1 day in the fridge. Add the salt just before cooking. Chillas are best eaten hot."
+variations:
+  - "Fill with crumbled paneer if you eat dairy."
+  - "If you eat onion, use it finely chopped in place of the capsicum."
+serveWith: ["Green chutney", "Curd", "Pickle"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://ministryofcurry.com/moong-dal-chilla", usedFor: "Rice flour for crispness, soaking and cooking time" }
+    - { url: "https://pipingpotcurry.com/moong-dal-chilla/", usedFor: "Batter thickness and spreading on low heat" }
+    - { url: "https://www.indianveggiedelight.com/moong-dal-chilla", usedFor: "Grinding with ginger, chilli and cumin" }
+    - { url: "https://www.indianhealthyrecipes.com/moong-dal-chilla/", usedFor: "Cross-check of water and salt" }
+  decisions:
+    - "Most versions add onion. Capsicum replaces it so the dish fits the suggested Jain list."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

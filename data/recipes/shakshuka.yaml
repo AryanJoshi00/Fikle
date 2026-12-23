@@ -1,0 +1,62 @@
+id: shakshuka
+status: draft
+name: "Shakshuka"
+otherNames: ["Eggs in Spicy Tomato Sauce"]
+description: "Eggs gently cooked in a thick, cumin-scented tomato and capsicum sauce, straight from the pan."
+cuisine: Middle Eastern
+photo: null
+meals: [breakfast, lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: egg
+servings: 2
+minutes: { prep: 10, cook: 30, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Wide frying pan with a lid"]
+ingredients:
+  - { ingredient: olive-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: onion, quantity: 1, unit: piece, grams: 110, preparation: "chopped", role: essential }
+  - { ingredient: capsicum, quantity: 1, unit: piece, grams: 150, preparation: "red if possible, diced", role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "finely chopped", role: essential }
+  - { ingredient: cumin-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: smoked-paprika, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.25, unit: tsp, grams: 0.6, role: essential }
+  - { ingredient: canned-tomato, quantity: 400, unit: g, grams: 400, preparation: "chopped", role: essential, substitutes: [{ ingredient: tomato, quantity: 500, unit: g, grams: 500, effect: "Ripe ones, chopped. Simmer about 10 minutes longer" }] }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: egg, quantity: 4, unit: piece, grams: 200, role: essential }
+  - { ingredient: parsley, quantity: 2, unit: tbsp, grams: 8, preparation: "chopped", role: garnish }
+method:
+  - "Heat the olive oil in a wide pan over medium heat. Cook the onion and capsicum for 7 to 8 minutes until soft."
+  - "Add the garlic, cumin powder, smoked paprika and chilli powder and stir for 30 seconds."
+  - "Add the canned tomatoes, water and salt. Simmer for 10 to 12 minutes until thick enough to hold a shape when you draw a spoon through it."
+  - "Make 4 hollows in the sauce and crack an egg into each."
+  - "Cover and cook on low heat for 6 to 8 minutes until the whites are fully set. Cook a few minutes longer for firm yolks."
+  - "Scatter over the parsley and serve from the pan."
+tips:
+  - "Crack each egg into a small cup first. It is easier to place and to check."
+  - "Take the pan off slightly early. The eggs keep cooking in the hot sauce."
+storage: "The sauce keeps for 3 days in the fridge. Reheat it and add fresh eggs."
+variations:
+  - "Crumble feta on top if you eat dairy."
+  - "Stir in a few handfuls of spinach before the eggs."
+serveWith: ["Crusty bread or pita", "Cucumber salad"]
+safetyNotes:
+  - "Cook until both the white and yolk are fully set for young children, pregnant women, older people and anyone with weak immunity."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.loveandlemons.com/shakshuka-recipe/", usedFor: "Sauce ratio and cooking time for the eggs" }
+    - { url: "https://www.recipetineats.com/shakshuka/", usedFor: "Quantities for 4 eggs and stovetop method" }
+    - { url: "https://www.sbs.com.au/food/recipes/eggs-poached-spicy-tomato-sauce-shakshuka", usedFor: "Fresh tomato version and longer simmer" }
+    - { url: "https://www.chilipeppermadness.com/wprm_print/8120", usedFor: "Cross-check of paprika and cumin" }
+  decisions:
+    - "Feta is optional in the sources and is offered as a variation, so the dish is free of milk."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

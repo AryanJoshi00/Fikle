@@ -1,0 +1,55 @@
+id: pasta-arrabbiata
+status: draft
+name: "Penne Arrabbiata"
+otherNames: ["Pasta Arrabbiata", "Spicy Tomato Pasta"]
+description: "Penne in a fiery Roman tomato sauce made with garlic, chilli and good olive oil."
+cuisine: Italian
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: pasta
+servings: 4
+minutes: { prep: 5, cook: 30, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Large saucepan", "Wide frying pan", "Colander"]
+ingredients:
+  - { ingredient: pasta, quantity: 320, unit: g, grams: 320, preparation: "penne", role: essential }
+  - { ingredient: olive-oil, quantity: 4, unit: tbsp, grams: 54, role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "finely sliced", role: essential }
+  - { ingredient: chilli-flakes, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: canned-tomato, quantity: 800, unit: g, grams: 800, preparation: "crushed by hand", role: essential, substitutes: [{ ingredient: tomato, quantity: 900, unit: g, grams: 900, effect: "Use very ripe ones, peeled. Simmer for longer to thicken" }] }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, preparation: "plus more for the pasta water", role: essential }
+  - { ingredient: parsley, quantity: 2, unit: tbsp, grams: 8, preparation: "chopped", role: garnish }
+method:
+  - "Put the olive oil and garlic in a wide pan over medium-low heat. Cook for 1 to 2 minutes until fragrant and barely golden. Stir in the chilli flakes for 20 seconds."
+  - "Add the canned tomatoes and salt, taking care as they splash. Bring to a boil, then simmer for 15 to 20 minutes, stirring sometimes, until thick and the oil rises to the surface."
+  - "Meanwhile, bring a large pan of well-salted water to a boil. Cook the penne for 1 minute less than the packet says."
+  - "Save a mugful of the pasta water, then drain."
+  - "Add the pasta to the sauce with a splash of the saved water. Toss over medium heat for 1 minute until the sauce clings. Add more water if it looks dry."
+  - "Taste for salt and top with the parsley."
+tips:
+  - "Do not let the garlic turn brown. It makes the whole sauce bitter."
+  - "If the tomatoes taste sharp, add a pinch of sugar."
+storage: "Refrigerate for up to 2 days. Reheat in a pan with a splash of water."
+variations:
+  - "Use fresh red chillies in place of flakes."
+  - "Add olives and capers for a sauce closer to puttanesca."
+serveWith: ["Grated hard cheese, if you eat it", "Green salad"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.recipetineats.com/penne-all-arrabbiata-spicy-tomato-pasta/", usedFor: "Pasta, tomato and oil ratio, simmering time" }
+    - { url: "https://www.themediterraneandish.com/penne-arrabbiata", usedFor: "Gentle garlic cooking and thickening the sauce" }
+    - { url: "https://www.turismoroma.it/en/page/penne-allarrabbiata", usedFor: "Rome's own description of the dish and its core ingredients" }
+  decisions:
+    - "Cheese is usually optional. It is kept out of the recipe so that the dish is vegan, and suggested on the side instead."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

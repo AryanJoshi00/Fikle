@@ -1,0 +1,64 @@
+id: veg-hakka-noodles
+status: draft
+name: "Vegetable Hakka Noodles"
+otherNames: ["Veg Stir-fry Noodles", "Indo-Chinese Noodles", "Chowmein"]
+description: "Indo-Chinese street-style noodles tossed on high heat with crunchy vegetables, garlic and soy."
+cuisine: Chinese
+photo: null
+meals: [lunch, dinner, snack]
+dishType: main
+style: everyday
+mainIngredient: eggless-noodles
+servings: 3
+minutes: { prep: 20, cook: 15, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Large saucepan", "Wok or your largest frying pan", "Colander"]
+ingredients:
+  - { ingredient: eggless-noodles, quantity: 250, unit: g, grams: 250, role: essential }
+  - { ingredient: neutral-oil, quantity: 3, unit: tbsp, grams: 41, preparation: "divided", role: essential }
+  - { ingredient: garlic, quantity: 5, unit: clove, grams: 15, preparation: "finely chopped", role: essential }
+  - { ingredient: ginger, quantity: 2, unit: tsp, grams: 10, preparation: "finely chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, preparation: "slit", role: essential }
+  - { ingredient: spring-onion, quantity: 4, unit: piece, grams: 60, preparation: "white and green parts kept apart", role: essential }
+  - { ingredient: carrot, quantity: 1, unit: piece, grams: 80, preparation: "cut into thin strips", role: essential }
+  - { ingredient: capsicum, quantity: 1, unit: piece, grams: 120, preparation: "thinly sliced", role: essential }
+  - { ingredient: cabbage, quantity: 2, unit: cup, grams: 150, preparation: "shredded", role: essential }
+  - { ingredient: light-soy-sauce, quantity: 2.5, unit: tbsp, grams: 45, role: essential }
+  - { ingredient: vinegar, quantity: 1, unit: tbsp, grams: 15, role: essential }
+  - { ingredient: black-pepper, quantity: 0.75, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: salt, quantity: 0.25, unit: tsp, grams: 1.5, role: essential }
+method:
+  - "Cut all the vegetables before you start, because the cooking takes only minutes. Mix the soy sauce, vinegar and black pepper in a small bowl."
+  - "Boil the noodles for 1 minute less than the packet says. Drain, rinse under cold water and drain well. Toss with a little of the oil."
+  - "Heat the remaining oil in a wok over high heat. Add the garlic, ginger and green chillies and stir for 20 seconds."
+  - "Add the white parts of the spring onion and the carrot and toss for 1 minute. Add the capsicum and cabbage and toss for 1 to 2 minutes. They should stay crunchy."
+  - "Add the noodles, sauce mixture and salt. Toss with two spatulas for 1 to 2 minutes until hot and evenly coated."
+  - "Turn off the heat and mix in the green parts of the spring onion."
+tips:
+  - "Keep the heat high and the pan roomy. Crowding makes the noodles soggy."
+  - "Cook in two batches if your pan is small."
+storage: "Refrigerate for up to 2 days and reheat in a hot pan."
+variations:
+  - "Add fried tofu or paneer for protein."
+  - "Stir in a spoonful of chilli sauce for more heat. Check its label first."
+serveWith: ["Chilli vinegar", "Vegetable Manchurian"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://cookwithmanali.com/vegetable-hakka-noodles", usedFor: "Vegetable amounts, sauce and stir-fry order" }
+    - { url: "https://www.indianhealthyrecipes.com/veg-noodles-recipe/", usedFor: "Rinsing and oiling the noodles, cooking on high heat" }
+    - { url: "https://www.veganricha.com/vegetable-hakka-noodles-1-pot-indo-chinese-noodles/", usedFor: "Cabbage, carrot and capsicum mix" }
+    - { url: "https://www.jcookingodyssey.com/?p=595", usedFor: "Egg-free noodles and cross-check of soy and vinegar" }
+  decisions:
+    - "Some hakka noodles contain egg, so the recipe asks for noodles labelled eggless."
+    - "Sesame oil appears in two sources. Neutral oil is used so that people avoiding sesame can eat the dish."
+    - "Listed under Chinese because the app has no separate Indo-Chinese cuisine. The description makes the origin clear."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

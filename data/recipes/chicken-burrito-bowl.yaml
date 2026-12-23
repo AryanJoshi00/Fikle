@@ -1,0 +1,69 @@
+id: chicken-burrito-bowl
+status: draft
+name: "Chicken Burrito Bowl"
+otherNames: ["Mexican-style Chicken Rice Bowl"]
+description: "Smoky spiced chicken over lime rice with black beans, sweetcorn, tomato and avocado."
+cuisine: Mexican
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: chicken
+servings: 4
+minutes: { prep: 30, cook: 35, waiting: 15 }
+difficulty: medium
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Saucepan with a lid", "Large frying pan", "Mixing bowls"]
+ingredients:
+  - { ingredient: chicken, quantity: 500, unit: g, grams: 500, preparation: "boneless thighs or breast", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, preparation: "divided", role: essential }
+  - { ingredient: cumin-powder, quantity: 2, unit: tsp, grams: 4, role: essential }
+  - { ingredient: smoked-paprika, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: chilli-powder, quantity: 1, unit: tsp, grams: 2.5, role: essential }
+  - { ingredient: dried-oregano, quantity: 1, unit: tsp, grams: 1, role: essential }
+  - { ingredient: garlic, quantity: 3, unit: clove, grams: 9, preparation: "crushed", role: essential }
+  - { ingredient: salt, quantity: 1.5, unit: tsp, grams: 9, preparation: "divided", role: essential }
+  - { ingredient: lime, quantity: 3, unit: tbsp, grams: 45, preparation: "juice only, divided", role: essential, substitutes: [{ ingredient: lemon, quantity: 3, unit: tbsp, grams: 45, effect: "A little sharper" }] }
+  - { ingredient: rice, quantity: 1, unit: cup, grams: 200, preparation: "long-grain", role: essential }
+  - { ingredient: water, quantity: 2.25, unit: cup, grams: 540, preparation: "divided", role: essential }
+  - { ingredient: black-beans, quantity: 1.5, unit: cup, grams: 250, preparation: "cooked or canned, drained and rinsed", role: essential, substitutes: [{ ingredient: rajma, quantity: 1.5, unit: cup, grams: 250, effect: "Use fully cooked or canned rajma only. Firmer and milder" }] }
+  - { ingredient: corn, quantity: 1, unit: cup, grams: 150, preparation: "kernels, fresh or frozen", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 200, preparation: "diced", role: essential }
+  - { ingredient: onion, quantity: 0.5, unit: piece, grams: 50, preparation: "finely chopped", role: essential }
+  - { ingredient: coriander-leaves, quantity: 0.25, unit: cup, grams: 8, preparation: "chopped", role: essential }
+  - { ingredient: lettuce, quantity: 2, unit: cup, grams: 100, preparation: "shredded", role: essential }
+  - { ingredient: avocado, quantity: 1, unit: piece, grams: 150, preparation: "sliced", role: essential }
+method:
+  - "Mix half the oil with the cumin powder, smoked paprika, chilli powder, oregano, garlic, a third of the lime juice and half the salt. Coat the chicken and leave for 15 minutes in the fridge."
+  - "Rinse the rice. Boil it with most of the water and a little salt, then cover and cook on low heat for 12 to 15 minutes. Rest for 5 minutes."
+  - "Meanwhile, mix the tomatoes, onion, half the coriander, another third of the lime juice and a pinch of salt to make a quick salsa."
+  - "Heat the remaining oil in a frying pan over medium-high heat. Cook the chicken for 5 to 7 minutes on each side until browned and cooked through. Rest for 5 minutes, then slice."
+  - "Put the corn, black beans and remaining water in the same pan. Cook for 3 to 4 minutes, scraping up the browned spices, until steaming hot."
+  - "Fluff the rice with the remaining lime juice, coriander and salt."
+  - "Divide the rice between bowls. Top with the chicken, beans and corn, salsa, lettuce and avocado."
+tips:
+  - "Flatten thick pieces of chicken first so that they cook evenly."
+storage: "Refrigerate the chicken and beans for up to 2 days. Chill the rice within 1 hour and eat it within 1 day. Cut the avocado fresh."
+variations:
+  - "Use fried paneer or tofu instead of chicken for a vegetarian bowl."
+  - "Add a spoonful of thick curd if you eat dairy."
+serveWith: ["Lime wedges", "Pickled jalapenos", "Tortilla chips"]
+safetyNotes:
+  - "Chicken is safe when the thickest piece reaches 74°C, or when no pink remains and the juices run clear. Wash your hands, knife and board after handling it raw."
+  - "If you cook dried beans yourself, soak them, throw away the water and boil them hard for at least 10 minutes before simmering until soft."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://iowagirleats.com/easy-homemade-burrito-bowls/", usedFor: "Spice mix, lime rice and bowl layout" }
+    - { url: "https://chefsavvy.com/chicken-burrito-bowls/", usedFor: "Marinade for thighs and fresh tomato salsa" }
+    - { url: "https://wellplated.com/chipotle-burrito-bowl", usedFor: "Corn, beans and lime amounts" }
+    - { url: "https://www.wyseguide.com/chicken-burrito-bowls/", usedFor: "Safe chicken temperature and serving sizes" }
+  decisions:
+    - "Cheese and sour cream are left out so that people avoiding milk can eat the bowl."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null
