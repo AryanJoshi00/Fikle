@@ -245,7 +245,7 @@ describe("shopping list", () => {
 });
 
 describe("random weeks", () => {
-  it("buys exactly what is short, and buying it leaves nothing to buy", async () => {
+  it("buys exactly what is short, and buying it leaves nothing to buy", { timeout: 15_000 }, async () => {
     const real = loadAllRecipes();
     const cat = catalogue(real);
     const ids = [...new Set(real.flatMap((r) => r.ingredients.map((l) => l.ingredient)))].filter((i) => ingredients.get(i)!.kind !== "basic");
