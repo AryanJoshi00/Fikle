@@ -1,0 +1,55 @@
+id: sooji-halwa
+status: draft
+name: "Sooji Halwa"
+otherNames: ["Suji ka Halwa", "Sheera", "Rava Kesari"]
+description: "Semolina roasted in ghee, then cooked with sugar until soft and glossy. Ready in about 20 minutes."
+cuisine: Indian
+region: North India
+photo: null
+meals: [dessert, breakfast]
+dishType: dessert
+style: everyday
+mainIngredient: sooji
+servings: 4
+minutes: { prep: 5, cook: 18, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Heavy kadhai or pan", "Small pan", "Long-handled spoon"]
+ingredients:
+  - { ingredient: sooji, quantity: 1, unit: cup, grams: 180, preparation: "fine", role: essential }
+  - { ingredient: ghee, quantity: 0.5, unit: cup, grams: 110, role: essential }
+  - { ingredient: sugar, quantity: 0.75, unit: cup, grams: 150, role: essential }
+  - { ingredient: water, quantity: 2.5, unit: cup, grams: 600, role: essential }
+  - { ingredient: green-cardamom, quantity: 4, unit: piece, grams: 0.8, preparation: "seeds only, crushed", role: essential }
+method:
+  - "Bring the water to a boil in a small pan and keep it hot."
+  - "Melt the ghee in a heavy pan over medium-low heat. Add the sooji and roast for 8 to 10 minutes, stirring all the time, until it smells nutty and turns light gold."
+  - "Turn the heat to low. Pour in the hot water a little at a time, standing back and stirring. It will splutter."
+  - "Stir until the water is absorbed and there are no lumps. Cover and leave on low heat for 1 to 2 minutes."
+  - "Stir in the sugar and cardamom. Cook for 2 to 3 minutes until glossy and coming away from the sides. Serve warm."
+tips:
+  - "Don’t rush the roasting. Pale sooji tastes raw, and dark brown sooji tastes bitter."
+  - "Use the fine kind of sooji for a soft halwa."
+storage: "Cool, refrigerate within 2 hours and eat within 2 days. Reheat with a splash of water."
+variations:
+  - "Fry cashews or raisins in the ghee first if everyone eating can have them."
+  - "Use part hot milk in place of water for a richer halwa."
+serveWith: ["Puri and chole", "On its own"]
+safetyNotes:
+  - "Hot water splutters hard when it meets the ghee. Use a long spoon and keep children back."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.cookwithmanali.com/sooji-halwa/", usedFor: "Roasting time, colour and adding the liquid slowly" }
+    - { url: "https://www.indianhealthyrecipes.com/suji-halwa-recipe-sheera-recipe/", usedFor: "Amounts of sooji, ghee and water, and covering at the end" }
+    - { url: "https://cookpad.com/eng/recipes/11634388", usedFor: "Cross-check of amounts and order" }
+  decisions:
+    - "We use less sugar than equal parts with sooji, which is within what the sources suggest."
+    - "Nuts are a variation, so people with a nut allergy can have it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

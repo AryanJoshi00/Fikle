@@ -1,0 +1,57 @@
+id: aamras
+status: draft
+name: "Aamras"
+otherNames: ["Keri no Ras", "Mango Ras"]
+description: "Chilled, smooth ripe mango pulp. A Gujarati summer treat, usually scooped up with hot puris."
+cuisine: Indian
+region: Gujarat
+photo: null
+meals: [dessert]
+dishType: dessert
+style: everyday
+mainIngredient: mango
+servings: 4
+minutes: { prep: 15, cook: 0, waiting: 60 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: mixer_blender
+    alternative:
+      needs: [stove]
+      method: "Squeeze and rub the soft mango through a coarse sieve with the back of a spoon."
+      verified: false
+utensils: ["Large bowl", "Sieve"]
+ingredients:
+  - { ingredient: mango, quantity: 4, unit: piece, grams: 800, preparation: "ripe and sweet", role: essential }
+  - { ingredient: green-cardamom, quantity: 2, unit: piece, grams: 0.4, preparation: "seeds only, crushed", role: essential }
+  - { ingredient: sugar, quantity: 1, unit: tbsp, grams: 12, preparation: "only if the mangoes need it", role: optional }
+method:
+  - "Wash the mangoes and soak them in cool water for about 30 minutes while you get everything ready. Drain."
+  - "Peel the mangoes and cut the flesh away from the stones."
+  - "Blend the mango flesh until completely smooth. Rub it through a sieve if it is stringy."
+  - "Taste it. Blend in the cardamom, and sugar only if it needs it."
+  - "Thin it with a little cold water if you like. Cover and chill for about 1 hour before serving."
+tips:
+  - "Alphonso or Kesar mangoes work best, but any sweet mango with few strings is fine."
+  - "Leave out the water for a thicker aamras."
+storage: "Keep covered in the fridge and eat within 2 days."
+variations:
+  - "Use a pinch of dry ginger powder in place of the cardamom."
+  - "Thin it with cold milk if everyone eating can have milk."
+serveWith: ["Puri", "Phulka", "Methi Thepla"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.mygingergarlickitchen.com/aamras-recipe", usedFor: "Amount of mango, blending and chilling" }
+    - { url: "https://www.yummytummyaarthi.com/aamras-recipe-how-to-make-aamras-at-home", usedFor: "Sieving, dry ginger and storage" }
+    - { url: "https://gulfnews.com/food/alphonso-or-kesar-why-aamras-puri-from-india-might-be-one-of-the-best-ways-to-eat-mangoes-this-summer-1.1654616368458", usedFor: "The Gujarati style without added milk, and soaking the mangoes" }
+  decisions:
+    - "Milk is a variation, so the dish is vegan as written."
+    - "Soaking is shortened from the 2 hours one source gives, because it is a custom and not needed for the result."
+    - "Rubbing the mango through a sieve by hand is not tested yet, so the app still asks for a blender."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

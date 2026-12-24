@@ -77,8 +77,8 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
         <Servings value={n} onChange={setN} />
         {n >= v.baseServings * 2 && <p className="mt-2 text-small">Larger batches may need a bigger pan and more time.</p>}
         <ul className="mt-3">{v.ingredients.map((l, i) => (
-          <Row key={i} className="items-start! py-3!">
-            <div className="min-w-0 flex-1">
+          <Row key={i} className="flex-wrap items-start! py-3!">
+            <div className="min-w-1/2 flex-1">
               <p><strong>{l.amounts[at]}</strong> {l.name}{l.preparation && `, ${l.preparation}`}</p>
               <p className="text-small text-muted">{[l.role !== "essential" && (l.role === "garnish" ? "Garnish" : "Optional"), l.status === "swap" ? `You have ${l.swap}, which also works` : l.status === "missing" && l.role !== "essential" ? "Not in your kitchen" : STATUS[l.status], l.needMore[at] && "You may need more"].filter(Boolean).join(" · ")}</p>
               {l.substitutes.length > 0 && <button type="button" aria-haspopup="dialog" className="min-h-11 text-small underline underline-offset-4" onClick={() => setOpen({ kind: "swap", line: l })}>What else works?<span className="sr-only"> For {l.name}</span></button>}
@@ -93,15 +93,15 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
       {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["Serve with", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1 pl-5">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
       {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card border border-line p-3"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">
-        <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex justify-between py-2"><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
-        <p className="mt-2 text-small text-muted">{!v.nutrition.reliable && `Incomplete: we don’t have figures for ${v.nutrition.notCounted.join(", ")}. `}Optional ingredients and garnishes are not counted.</p>
+        <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
+        <p className="mt-2 text-small text-muted">{!v.nutrition.reliable && `Incomplete: some figures are missing for ${v.nutrition.notCounted.join(", ")}. `}Optional ingredients and garnishes are not counted.</p>
       </Section>
       <Section title="Your view">
         <Button look="second" wide aria-haspopup="dialog" onClick={() => setOpen({ kind: "rate" })}>{v.rating ? `You said: ${RATINGS.find(([k]) => k === v.rating)![1]}` : "Rate this recipe"}</Button>
         <Button look="quiet" wide className="mt-2" busy={busy} onClick={() => void go(() => neverRecommendAction(v.id, !v.neverRecommend), v.neverRecommend ? { done: "This recipe can be suggested again" } : { done: "This recipe won’t be suggested again", undo: () => run(() => neverRecommendAction(v.id, false)) })}>{v.neverRecommend ? "Suggest this again" : "Never recommend this"}</Button>
       </Section>
 
-      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 flex gap-2 border-t border-line bg-surface px-4 py-3">
+      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 flex flex-wrap gap-2 border-t border-line bg-surface px-4 py-3">
         <Button look="second" className="flex-1" aria-haspopup="dialog" onClick={() => setOpen({ kind: "plan" })}>Add to plan</Button>
         <Button className="flex-1" busy={busy} onClick={() => void cooked()}>I cooked this</Button>
       </div>

@@ -1,0 +1,60 @@
+id: moong-dal-payasam
+status: draft
+name: "Moong Dal Payasam"
+otherNames: ["Pasi Paruppu Payasam", "Parippu Payasam"]
+description: "A South Indian pudding of toasted moong dal, jaggery and coconut milk. It has no dairy."
+cuisine: Indian
+region: Tamil Nadu
+photo: null
+meals: [dessert]
+dishType: dessert
+style: everyday
+mainIngredient: moong-dal
+servings: 4
+minutes: { prep: 10, cook: 50, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Heavy, deep pan", "Small pan", "Sieve"]
+ingredients:
+  - { ingredient: moong-dal, quantity: 0.5, unit: cup, grams: 100, role: essential }
+  - { ingredient: water, quantity: 2.5, unit: cup, grams: 600, preparation: "for the dal, plus more if needed", role: essential }
+  - { ingredient: jaggery, quantity: 0.75, unit: cup, grams: 150, preparation: "grated", role: essential }
+  - { ingredient: water, quantity: 0.5, unit: cup, grams: 120, preparation: "for the jaggery", role: essential }
+  - { ingredient: coconut-milk, quantity: 240, unit: ml, grams: 240, preparation: "thick", role: essential }
+  - { ingredient: green-cardamom, quantity: 4, unit: piece, grams: 0.8, preparation: "seeds only, crushed", role: essential }
+  - { ingredient: coconut-oil, quantity: 2, unit: tsp, grams: 9, role: optional }
+  - { ingredient: coconut, quantity: 2, unit: tbsp, grams: 12, preparation: "grated", role: optional }
+method:
+  - "Toast the dry moong dal in a heavy pan over low heat for 4 to 5 minutes, stirring, until it smells nutty and just turns golden. Rinse and drain."
+  - "Return the dal to the pan with its water. Boil, skim off the foam, then part-cover and simmer for 25 to 35 minutes until completely soft. Add hot water if it gets dry."
+  - "Mash the dal with the back of a spoon."
+  - "Meanwhile, warm the jaggery with its water in a small pan until melted. Pour it through a sieve into the soft dal."
+  - "Simmer for 5 to 7 minutes over medium-low heat, stirring often."
+  - "Turn the heat to its lowest. Stir in the coconut milk and cardamom and warm through without boiling, then turn off the heat."
+  - "If you like, fry the grated coconut in the coconut oil until golden and pour it over. Serve warm or chilled."
+tips:
+  - "Add the jaggery only once the dal is soft. Dal stops softening after that."
+  - "Coconut milk can split if it boils hard."
+  - "It thickens as it stands. Loosen it with hot water or more coconut milk."
+storage: "Cool, then refrigerate within 2 hours and eat within 2 days. Reheat gently without boiling."
+variations:
+  - "Fry cashews and raisins in ghee for the topping, as many families do, if everyone eating can have them."
+serveWith: ["On its own", "A banana leaf meal"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.mycookingjourney.com/?p=354", usedFor: "Amounts, toasting the dal and adding the coconut milk last" }
+    - { url: "https://www.sharmispassions.com/paruppu-payasam-moong-dal-payasam/", usedFor: "Straining the jaggery, simmering times and storage" }
+    - { url: "https://hebbarskitchen.com/moong-dal-payasam-recipe-paruppu-payasam/", usedFor: "Cross-check of amounts and heat" }
+  decisions:
+    - "All three sources use a pressure cooker. The open-pot time is our estimate, based on how long moong dal takes in our other recipes, and must be checked when cooking."
+    - "Ghee, cashews and cow’s milk are left out of the main recipe, so it is vegan and has no nuts."
+    - "The amount of jaggery is in the middle of what the sources use."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

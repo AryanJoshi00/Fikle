@@ -1,0 +1,65 @@
+id: sabudana-khichdi
+status: draft
+name: "Sabudana Khichdi"
+otherNames: ["Sago Khichdi", "Sabudana Khichadi"]
+description: "Chewy sago pearls with potato, crushed peanuts and lemon. A Maharashtrian breakfast, often made on fasting days."
+cuisine: Indian
+region: Maharashtra
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: sabudana
+servings: 3
+minutes: { prep: 15, cook: 25, waiting: 300 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Non-stick pan with a lid", "Sieve", "Small pan for the potato"]
+ingredients:
+  - { ingredient: sabudana, quantity: 1, unit: cup, grams: 180, role: essential }
+  - { ingredient: water, quantity: 0.75, unit: cup, grams: 180, preparation: "for soaking, plus more for rinsing", role: essential }
+  - { ingredient: potato, quantity: 1, unit: piece, grams: 150, preparation: "medium", role: essential }
+  - { ingredient: peanuts, quantity: 5, unit: tbsp, grams: 47, preparation: "raw", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential, substitutes: [{ ingredient: ghee, quantity: 2, unit: tbsp, grams: 28, effect: "Richer, and common on fasting days" }] }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, preparation: "finely chopped", role: essential }
+  - { ingredient: curry-leaves, quantity: 1, unit: sprig, grams: 1, role: optional }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: sugar, quantity: 0.5, unit: tsp, grams: 2, role: optional }
+  - { ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Rinse the sabudana in a sieve three or four times, rubbing gently, until the water runs clear. Put it in a bowl with the soaking water and leave for 5 to 6 hours, or overnight in the fridge."
+  - "Press a pearl between your fingers. It should squash with no hard centre. Drain off any water that is left and fluff the pearls with a fork."
+  - "Boil the potato until just tender, then peel and cut into small cubes."
+  - "Toast the peanuts in a dry pan over medium-low heat for 5 to 6 minutes until golden. Cool, then crush coarsely. Mix them through the sabudana with the salt and sugar."
+  - "Heat the oil in the non-stick pan over medium heat. Add the cumin seeds, and once they sizzle add the green chilli and curry leaves for a few seconds."
+  - "Add the potato and fry for 2 to 3 minutes."
+  - "Add the sabudana mixture. Cook for 3 to 5 minutes, turning gently, until most of the pearls are see-through."
+  - "Turn off the heat at once. Stir in the lemon juice, scatter with coriander and serve hot."
+tips:
+  - "Too much water or too much cooking makes it sticky."
+  - "The crushed peanuts soak up moisture and keep the pearls apart."
+  - "For a fasting day, use the salt and fat your family allows."
+storage: "Best straight away. Refrigerate within 2 hours, eat within 2 days, and reheat with a sprinkle of water under a lid."
+variations:
+  - "Scatter with grated coconut."
+serveWith: ["Curd", "Green chutney"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://ministryofcurry.com/sabudana-khichdi/", usedFor: "Ground peanuts, testing a pearl, and reheating" }
+    - { url: "https://indianhealthyrecipes.com/sabudana-khichdi-recipe", usedFor: "Rinsing, boiled potato and stopping in time" }
+    - { url: "https://www.cookwithmanali.com/sabudana-khichdi/", usedFor: "Weights and the amount of soaking water" }
+  decisions:
+    - "Peanuts are essential to the texture here, so people with a peanut allergy will not see this dish."
+    - "Sabudana is made from cassava, which is a root, so it does not fit the suggested Jain list."
+    - "Soaking overnight is in the fridge, as a precaution."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

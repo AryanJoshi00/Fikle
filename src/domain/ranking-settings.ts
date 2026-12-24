@@ -10,5 +10,5 @@ export const RANKING = {
   repeatedDinnerIngredient: -15, repeatedDinnerAfter: 2,
   restDays: 7,
   homeMinimum: 5,
-  collectionMax: 6, collectionMin: 2,
+  collectionMax: 6, treatsPerCollection: 1, collectionMin: 2,
 } as const;

@@ -66,6 +66,18 @@
       "firstName": "Fickle",
       "password": "local-internal",
       "role": "internal"
+    },
+    {
+      "username": "checker",
+      "firstName": "Check",
+      "password": "local-checker",
+      "role": "internal"
+    },
+    {
+      "username": "helper",
+      "firstName": "Hema",
+      "password": "local-helper",
+      "role": "internal"
     }
   ]
 }

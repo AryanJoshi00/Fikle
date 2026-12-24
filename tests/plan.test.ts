@@ -5,7 +5,7 @@ import { loadAllRecipes } from "../src/catalogue.ts";
 import { addDays, weekDays, weekStart } from "../src/domain/dates.ts";
 import { IngredientList } from "../src/domain/ingredients.ts";
 import { emptyKitchen, type Kitchen } from "../src/domain/person.ts";
-import { addDish, markCooked, moveDish, planSuggestions, planWeek, PlanError, profileChangeImpact, removeDish, replaceDish, setServings, undoRemove, type Plan, type PlanContext, type PlannedDish } from "../src/domain/plan.ts";
+import { addDish, markCooked, moveDish, planSuggestions, planWeek, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, type Plan, type PlanContext, type PlannedDish } from "../src/domain/plan.ts";
 import { addExtras, buildShoppingList, copyText, emptyShopping, moveTickedToKitchen, shoppingText, tick, type ShoppingList, type ShoppingState } from "../src/domain/shopping.ts";
 import { allergicTo, catalogue, mk, person, profile } from "./helpers.ts";
 
@@ -22,6 +22,37 @@ const x: PlanContext = { today: TODAY, safety: profile(), catalogue: c };
 const dish = (id: string, recipeId = "dal", over: Partial<PlannedDish> = {}): PlannedDish => ({ id, recipeId, date: TODAY, meal: "dinner", servings: 2, cooked: false, ...over });
 const plan = (...d: PlannedDish[]): Plan => d.reduce<Plan>((p, y) => addDish(p, y, x), []);
 const problem = (f: () => unknown) => { try { f(); } catch (e) { if (e instanceof PlanError) return e.problem; throw e; } return "none"; };
+
+describe("repeating last week (PLN-10)", () => {
+  // TODAY is a Thursday. Last week ran from the 14th to the 20th.
+  const ids = () => { let i = 0; return () => `new${++i}`; };
+  const last: Plan = [dish("a", "dal", { date: "2026-12-14" }), dish("b", "dal", { date: "2026-12-17", cooked: true, servings: 5 }), dish("c", "sabzi", { date: "2026-12-20", meal: "lunch" }), dish("old", "tofu", { date: "2026-12-13" })];
+  it("copies the same days from today on, with servings, and not yet cooked", () => {
+    const r = repeatWeek(last, TODAY, ids(), x);
+    expect(r.plan.slice(0, 4)).toEqual(last);
+    expect(r.plan.slice(4)).toEqual([dish("new1", "dal", { servings: 5 }), dish("new2", "sabzi", { date: "2026-12-27", meal: "lunch" })]);
+    expect(r).toMatchObject({ added: ["new1", "new2"], leftOut: [] });
+  });
+  it("copies every day into a later week", () => {
+    const now = last.map((d) => ({ ...d, date: addDays(d.date, 7) }));
+    expect(repeatWeek(now, "2026-12-30", ids(), x).added).toHaveLength(3);
+  });
+  it("does nothing the second time, and fills a meal only up to 4 dishes", () => {
+    const once = repeatWeek(last, TODAY, ids(), x).plan;
+    expect(repeatWeek(once, TODAY, ids(), x)).toMatchObject({ plan: once, added: [] });
+    const busy = [dish("a", "dal", { date: "2026-12-17" }), dish("b", "sabzi", { date: "2026-12-17" }), ...["salad", "dal-two", "dal-three"].map((r, i) => dish(`t${i}`, r))];
+    const r = repeatWeek(busy, TODAY, ids(), x);
+    expect(r.added).toHaveLength(1); expect(r.plan.filter((d) => d.date === TODAY)).toHaveLength(4);
+  });
+  it("leaves out recipes the profile now blocks, and recipes that are gone", () => {
+    const r = repeatWeek([dish("a", "tofu", { date: "2026-12-17" }), dish("b", "gone", { date: "2026-12-18" }), dish("c", "dal", { date: "2026-12-18" })], TODAY, ids(), { ...x, safety: allergicTo(["soy"]) });
+    expect(r.leftOut).toEqual(["tofu", "gone"]); expect(r.plan.filter((d) => r.added.includes(d.id)).map((d) => d.recipeId)).toEqual(["dal"]);
+  });
+  it("refuses past weeks and weeks too far ahead", () => {
+    expect(problem(() => repeatWeek(last, "2026-12-15", ids(), x))).toBe("past_week");
+    expect(problem(() => repeatWeek(last, "2027-02-01", ids(), x))).toBe("too_far_ahead");
+  });
+});
 
 describe("dates", () => {
   it("starts weeks on Monday", () => {

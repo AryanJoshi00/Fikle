@@ -135,7 +135,7 @@ f("kokum", "Kokum", "");
 f("raisins", "Raisins", "kishmish", { mayContain: ["sulphite"] });
 f("olives", "Olives", "", { mayContain: ["sulphite"] });
 f("mango", "Ripe mango", "mango, aam");
-f("mango-powder", "Amchur", "dry mango powder", { madeFrom: ["mango"] });
+f("banana", "Banana", "kela, plantain banana");
 
 const d = group("Dairy and eggs");
 d("milk", "Milk", "doodh, cow milk", { liquid: true, ...staple, contains: ["milk"], traits: ["dairy"] });
@@ -180,6 +180,7 @@ n("sesame-seeds", "Sesame seeds", "til", { contains: ["sesame"] });
 n("tahini", "Tahini", "", { madeFrom: ["sesame-seeds"] });
 n("poppy-seeds", "Poppy seeds", "khus khus, posto");
 n("melon-seeds", "Melon seeds", "magaz");
+n("makhana", "Makhana", "phool makhana, fox nuts, foxnuts, lotus seeds", { note: "The seed of a water lily, not a tree nut. Check the packet for shared equipment with nuts." });
 
 const o = group("Oils");
 o("neutral-oil", "Neutral cooking oil", "sunflower oil, rice bran oil, cooking oil, oil", { liquid: true, ...basic, note: "Means sunflower or rice bran oil. Soy, peanut and sesame oils are listed separately." });
@@ -192,6 +193,7 @@ o("olive-oil", "Olive oil", "extra virgin olive oil", { liquid: true });
 
 const s = group("Spices");
 s("salt", "Salt", "namak", basic);
+s("mango-powder", "Amchur", "dry mango powder", { madeFrom: ["mango"] });
 s("turmeric", "Turmeric powder", "turmeric, haldi", basic);
 s("chilli-powder", "Red chilli powder", "kashmiri chilli powder, lal mirch, chili powder", basic);
 s("cumin-seeds", "Cumin seeds", "jeera, cumin", basic);

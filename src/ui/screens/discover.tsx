@@ -59,7 +59,7 @@ function FilterForm({ browse }: { browse: Browse }) {
     <div className="space-y-7">
       {FILTER_GROUPS.map((g) => <Choices key={g.id} legend={g.title}>{g.options.map((o) => <Choice key={o.value} type="checkbox" checked={((filters[g.id] ?? []) as string[]).includes(o.value)} onChange={() => setFilters(toggleFilter(filters, g.id, o.value))}>{o.label}</Choice>)}</Choices>)}
       <p className="text-small text-muted">Filters only narrow what fits your profile. They never show hidden recipes.</p>
-      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-line bg-surface px-4 py-3">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-surface px-4 py-3">
         <Button look="second" onClick={() => setFilters({})}>Clear all</Button>
         <Button className="flex-1" onClick={() => close(() => router.push(`/discover?${query || "show=all"}`))}><span aria-live="polite">{count === null ? "Show recipes" : count === 0 ? "No recipes match" : `Show ${count} recipe${count === 1 ? "" : "s"}`}</span></Button>
       </div>

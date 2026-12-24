@@ -148,6 +148,22 @@ describe("plan and shopping", () => {
     await fails(s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "palak-paneer" }), /already has 4/);
     await fails(s.planDish(x, { date: "2026-12-10", meal: "dinner", recipeId: "palak-paneer" }), /Past weeks/);
   });
+  it("repeats last week, and Undo takes away only what was added and not cooked", async () => {
+    const x = await someone({ allergies: { answer: "some", allergens: ["peanut"], ingredients: [] } }), before = { ...x, clock: { now: NOW - 7 * 86_400_000, day: addDays(TODAY, -7), hour: 12 } };
+    await fails(s.repeatPlannedWeek(x, TODAY), /nothing from last week/);
+    await s.planDish(before, { date: before.clock.day, meal: "dinner", recipeId: "chole", servings: 4 }); await s.planDish(before, { date: addDays(TODAY, -5), meal: "lunch", recipeId: "sambar" });
+    await asAccount(db, x.accountId, (q) => q("insert into fickle.plan_entries (id, account_id, date, meal, recipe_id, servings, position) values (gen_random_uuid(), fickle.me(), $1::text::date, 'lunch', 'kanda-poha', 2, 2)", [addDays(TODAY, -6)]));
+    const r = await s.repeatPlannedWeek(x, TODAY);
+    expect(r).toMatchObject({ added: [expect.any(String), expect.any(String)], leftOut: 1 });
+    expect((await see(x)).plan.filter((d) => d.date >= TODAY).map((d) => [d.recipeId, d.servings, d.date, d.cooked])).toEqual([["chole", 4, TODAY, false], ["sambar", 2, addDays(TODAY, 2), false]]);
+    const planned = () => asAccount(db, x.accountId, (q) => q("select 1 from fickle.events where kind = 'planned'")).then((e) => e.length);
+    expect(await planned()).toBe(4);
+    await fails(s.repeatPlannedWeek(x, addDays(TODAY, -14)), /Past weeks/);
+    const other = await someone(); await s.undoRepeat(other, r.added); expect((await see(x)).plan).toHaveLength(5); // nobody else's
+    await s.cookPlanned(x, r.added[0]!, true); await s.undoRepeat(x, r.added);
+    expect((await see(x)).plan.map((d) => d.recipeId)).toEqual(["chole", "sambar", "kanda-poha", "chole"]);
+    expect(await planned()).toBe(3);
+  });
   it("links cooking on the recipe page with today's plan, and can undo it", async () => {
     const x = await someone();
     const id = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });

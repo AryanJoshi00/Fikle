@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0.8 |
+| Version | 1.0.9 |
 | Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. Design is in progress. A plain working app exists for testing; its final look waits for the design. |
@@ -98,10 +98,10 @@ The MVP is the complete version the 10 testers use.
 |---|---|---|
 | Accounts | 10 predefined tester accounts plus 1 internal account | Public sign-up, password reset, social login |
 | Profile | Diet, Jain exclusions, allergies, never-eat foods, likes, cuisines, equipment, default servings, nutrition preference | Separate profiles for household members |
-| Recipes | 54 curated recipes (40 is the launch minimum) with step-by-step cooking, scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
+| Recipes | 66 curated recipes (40 is the launch minimum) with step-by-step cooking, timers, scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
 | Discovery | Home suggestions, search, filters, Surprise me | Opaque machine learning |
 | Kitchen | Manual ingredient list, staples, one-time ingredient search, three match groups | Barcode scanning, expiry alerts |
-| Plan | Manual weekly plan, several dishes per meal, shopping list | Automatic full-week generation |
+| Plan | Manual weekly plan, several dishes per meal, repeating last week, shopping list | Automatic full-week generation |
 | Cookbook | Saved recipes and cooking history | Personal recipes, collections |
 | Learning | Ratings, hides and simple points-based ranking | Hidden or unexplained scoring |
 | Nutrition | Estimated values per serving | Medical advice, daily tracking |
@@ -113,7 +113,7 @@ The MVP is the complete version the 10 testers use.
 |---|---|
 | **V1.1** | Public sign-up and password reset, personal recipes with photos, collections, recipe sharing |
 | **V1.2** | Expiry dates, automatic plan suggestions, smarter substitutions, fasting and festival modes (for example Navratri or Paryushan), household member profiles |
-| **V2+** | Cooking timers, leftovers and budget tools, voice search, Hindi and other languages, AI assistance, tailored desktop layouts |
+| **V2+** | Leftovers and budget tools, voice search, Hindi and other languages, AI assistance, tailored desktop layouts |
 
 ---
 
@@ -313,7 +313,7 @@ Reviewers must check these explicitly:
 ### 7.1 Home
 
 - **HOM-01** Home shows, in order: greeting with the tester's first name, and avatar; search field; lead recommendation; two shortcuts ("What's in your kitchen?" and "Plan this week"); then collections.
-- **HOM-02** The lead is the highest-ranked recipe suited to the time of day: breakfast before 11:00, lunch from 11:00 to 15:59, dinner from 16:00. If none fits, use the highest-ranked recipe overall.
+- **HOM-02** The lead is the highest-ranked recipe suited to the time of day: breakfast before 11:00, lunch from 11:00 to 15:59, dinner from 16:00. A bread, rice dish or side is chosen for lunch or dinner, and a dessert or snack for breakfast, only when nothing more filling fits. If nothing suits the time of day, use the highest-ranked recipe overall.
 - **HOM-03** Collections:
 
 | Collection | Contents |
@@ -324,6 +324,7 @@ Reviewers must check these explicitly:
 | Try something new | Cuisines marked Explore, or cuisines not yet cooked |
 
 - **HOM-04** Each collection shows up to 6 recipes. A recipe appears only once on Home. A collection with fewer than 2 recipes is hidden.
+- **HOM-10** Each collection shows at most 1 snack or dessert, so that Home stays about meals.
 - **HOM-05** If fewer than 5 recipes are eligible, replace the collections with one list called "Recipes that fit you" and suggest reviewing optional preferences. Never suggest removing an allergy.
 - **HOM-06** The order is stable for the day. It updates at once after a profile change, hide or "Not now".
 - **HOM-07** A recipe card shows photo, name, total time, cuisine, up to 2 dietary tags, Save and one short reason.
@@ -430,6 +431,7 @@ Only eligible recipes are scored. The score is never shown.
 - **RCP-01** Every published recipe has a complete written method. A video supports it and never replaces it.
 - **RCP-02** Add to plan and I cooked this are always easy to reach while scrolling.
 - **RCP-09** R7 shows one step at a time in large text, with the ingredients for the chosen servings one tap away. It asks the phone to keep the screen on, says so only when the phone agrees, keeps working if the connection drops, and remembers the step for 4 hours. A recipe the profile blocks shows R2 instead.
+- **RCP-10** R7 offers a timer for each cooking time in a step, from 1 minute to 3 hours. "8 to 10 minutes" sets 8, so the food can be checked early. How often to stir, and limits such as "within 2 hours", get no timer. Timers start only with a tap, keep going across steps and after a reload, and end with a sound, a vibration where the phone allows it, and words that stay until stopped. They need the page to stay open, and the app says so.
 - **RCP-03** Missing ingredients can be added to the shopping list, one at a time or together.
 
 ### 9.2 Servings
@@ -476,6 +478,7 @@ Only eligible recipes are scored. The score is never shown.
 - **PLN-07** P2 shows suggestions suited to that meal, plus Saved and Search. All obey section 6.
 - **PLN-08** Moving works through "Move to…" with a day and meal. Dragging is not required.
 - **PLN-09** Past weeks are read-only, except that dishes can be marked cooked.
+- **PLN-10** An empty week offers "Repeat last week". It copies each dish to the same day and meal with its servings, and only adds. It skips days that have passed, full meals and recipes the profile blocks, and says how many were left out. Undo removes exactly what was added, except dishes already cooked. This is copying, not automatic planning (DEC-05).
 
 ### 10.2 Shopping list
 
@@ -523,7 +526,7 @@ Recipe content is the largest non-design task and can start now.
 
 ### 12.1 Launch collection
 
-The launch minimum is 40 recipes: **26 Indian and 14 international** (65:35). The collection now has 54: 38 Indian and 16 international (70:30). The extra 14 were added so that people with several restrictions together, such as Jain without milk or vegan without wheat, still have enough to choose from.
+The launch minimum is 40 recipes: **26 Indian and 14 international** (65:35). The collection now has 66: 47 Indian and 19 international (71:29). The first 14 extra were added so that people with several restrictions together, such as Jain without milk or vegan without wheat, still have enough to choose from. The next 12 are desserts and snacks, because those two meals can be switched on in Settings (`PLN-02`) and had almost nothing to offer.
 
 The figures below are minimums unless stated. One recipe can count in several rows.
 
@@ -535,6 +538,8 @@ The figures below are minimums unless stated. One recipe can count in several ro
 | Containing egg, without meat or fish | 4 |
 | Containing meat, fish or seafood | 8 (including at least 3 fish or seafood) |
 | Breakfast | 8 |
+| Dessert | 6 |
+| Snack | 10 |
 | Suitable for lunch or dinner | 28 |
 | No wheat/gluten | 15 |
 | No milk | 15 |
@@ -625,6 +630,8 @@ A recipe is published only when:
 - **TEC-06** The owner records test cooks, allergen checks and photos, and publishes, with `npm run recipe`. `npm run review` makes the reading page and a printable allergen sheet. `npm run pilot` makes a private report against 15.4. Photos are stored at 1200 and 480 px wide with hidden details removed.
 - **TEC-07** Every saved record is checked again just before it is written. A person can keep up to 100 kitchen notes and 100 shopping items of their own.
 - **TEC-08** Fickle can be added to a phone's home screen. Every icon size is made from `app/icon.svg` with `npm run icons`. It still needs a connection to open.
+- **TEC-09** `npm run ready` checks, without changing anything, what must be true before testers get the link: settings, database version, private records, tester accounts, no public test passwords, enough published recipes, and enough recipes for each tester who has set up a profile.
+- **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, for use in Figma.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -672,7 +679,7 @@ Recipe writing and testing runs alongside stages 1 to 5.
 
 ### 15.2 MVP acceptance checklist
 
-Ticked items are proven by automated tests, in Chrome and in the engine iPhone Safari uses, with the 54 draft recipes. They still need a check on real phones and on the online database.
+Ticked items are proven by automated tests, in Chrome and in the engine iPhone Safari uses, with the 66 draft recipes. They still need a check on real phones and on the online database.
 
 - [x] A new tester can sign in, consent and finish onboarding by answering only the required questions.
 - [x] For every allergen, diet and Jain exclusion, automated tests find no conflicting recipe on any screen or through a direct link.
@@ -747,6 +754,8 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-22 | Fickle writes its own recipes, each researched from at least 3 independent sources. Nutrition uses USDA FoodData Central (public domain). India's IFCT 2017 tables need written permission and are not used. A recipe stays a draft until it is cooked and its allergens are checked by a second person | Approved |
 | DEC-23 | 14 recipes added for strict profiles, making 54. The Indian share is now 70% | Made on 24 December 2026 while the owner had asked not to be consulted; open to change |
 | DEC-24 | Step-by-step cooking (R7), cooking history (C2) and the home screen icon (TEC-08) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
+| DEC-25 | 12 dessert and snack recipes added, making 66. The Indian share is now 71% | As DEC-23 |
+| DEC-26 | Cooking timers (RCP-10) and Repeat last week (PLN-10) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
 
@@ -784,6 +793,12 @@ The final look of the app waits for this section. A plain, working version of ev
 | Recipe cards | `src/ui/recipes.tsx` |
 | Pop-up sheets, messages, tabs and top bars | `src/ui/sheet.tsx`, `messages.tsx`, `navigation.tsx` |
 | Layout of one page | That page in `app/`, and its parts in `src/ui/screens/` |
+| Icons | `src/ui/icons.tsx` |
+| App icon, and the colour of the phone's own bars | `app/icon.svg` then `npm run icons`, and `src/ui/browser-colour.ts` |
+
+**How to check a design:** change the values, look at `/design`, then run `npm test`. It fails if text would be hard to read on its background, or if a screen uses a colour or size that is not in the style file. `npm run test:app` checks that every screen still fits a small phone, at double text size and with a bigger, rounder style. This was rehearsed in a separate copy with a very different look: 20 values changed, and every screen followed.
+
+**Fonts** must be files inside the project, because the app loads nothing from other companies. Share the font name or files with the design.
 
 Rules, safety checks and saved data live in `src/domain/` and `src/server/`. Applying a design never changes them.
 
@@ -824,6 +839,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.0.9 | 24 December 2026 | 12 desserts and snacks (DEC-25); cooking timers and Repeat last week (DEC-26); go-live check and design tools. New rules: HOM-10, RCP-10, PLN-10, TEC-09 and TEC-10. Made exact: HOM-02, so that a roti alone is never the idea for dinner while something more filling fits. 17.1 now explains how to check a design |
 | 1.0.8 | 24 December 2026 | 14 recipes for strict profiles (DEC-23); step-by-step cooking, cooking history and home screen icon (DEC-24). New rules: RCP-09, CKB-03, CNT-08, TEC-06, TEC-07 and TEC-08. Made exact: ACC-07, SAF-10, SET-06, CNT-01 and QLT-09. Section 15.2 now shows what automated tests have proven |
 | 1.0.7 | 24 December 2026 | Plain screens built before the design (DEC-21), with a guide to applying the design in 17.1. New rules: DIS-12, TEC-04 and TEC-05. Made exact: KIT-08, where an assumed basic used as a substitute is not counted as an ingredient the person has |
 | 1.0.6 | 24 December 2026 | Full check of the logic. New rules: PRO-10, PRO-11, SAF-11, SAF-12, DIS-11, KIT-15 and SHP-12. Made exact: DIS-09, REC-07, KIT-08, RCP-05 and PLN-05. Vegetable stock may contain milk, so Minestrone no longer counts as vegan |

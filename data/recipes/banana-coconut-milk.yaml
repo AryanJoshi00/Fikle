@@ -1,0 +1,53 @@
+id: banana-coconut-milk
+status: draft
+name: "Bananas in Coconut Milk"
+otherNames: ["Kluai Buat Chi", "Kluay Buat Chee"]
+description: "Tender bananas in warm, sweet and lightly salted coconut milk. A simple Thai pudding."
+cuisine: Thai
+photo: null
+meals: [dessert]
+dishType: dessert
+style: adventurous
+mainIngredient: banana
+servings: 4
+minutes: { prep: 5, cook: 25, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Medium pan", "Colander"]
+ingredients:
+  - { ingredient: banana, quantity: 5, unit: piece, grams: 600, preparation: "just ripe and still firm", role: essential }
+  - { ingredient: coconut-milk, quantity: 400, unit: ml, grams: 400, preparation: "full-fat", role: essential }
+  - { ingredient: water, quantity: 0.75, unit: cup, grams: 180, role: essential }
+  - { ingredient: jaggery, quantity: 5, unit: tbsp, grams: 65, preparation: "grated, or palm sugar", role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+method:
+  - "Put the whole, unpeeled bananas in a pan of simmering water for 8 to 10 minutes. Drain and leave until cool enough to touch."
+  - "Peel the bananas and cut each into four pieces."
+  - "Warm the coconut milk, water, jaggery and salt in the pan over medium heat, stirring, until the jaggery melts. Don’t let it boil hard."
+  - "Add the bananas and simmer gently for 3 to 5 minutes, until tender but still in shape. Serve warm or chilled."
+tips:
+  - "Very ripe bananas fall apart. Choose yellow ones with no brown spots."
+  - "Coconut milk splits if it boils hard."
+storage: "Refrigerate within 2 hours and eat within 2 days. Reheat gently without boiling."
+variations:
+  - "Scatter with toasted sesame seeds if everyone eating can have them."
+serveWith: ["On its own"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://hungryinthailand.com/recipe/thai-bananas-in-coconut-milk/", usedFor: "Boiling the bananas in their skins, salt and storage" }
+    - { url: "https://portail-asie.com/en/recipes/kluai-buat-chi/", usedFor: "Amounts, gentle heat and choosing the bananas" }
+    - { url: "https://www.sainsburysmagazine.co.uk/recipes/desserts/sweet-bananas-in-coconut-milk", usedFor: "Using ordinary bananas" }
+    - { url: "https://www.nyonyacooking.com/recipes/kluai-buat-chi-bananas-in-coconut-milk~oqvIG25O2J", usedFor: "Cross-check of sugar and simmering" }
+  decisions:
+    - "Ordinary bananas are softer than the Thai kind, so the last simmer is kept short."
+    - "Pandan leaf is left out because it is hard to find."
+    - "Our palm sugar and jaggery are one ingredient, because either works."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

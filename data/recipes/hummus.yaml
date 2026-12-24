@@ -1,0 +1,60 @@
+id: hummus
+status: draft
+name: "Hummus"
+otherNames: ["Houmous", "Chickpea Dip"]
+description: "Smooth chickpea and tahini dip with lemon, made from dried chickpeas."
+cuisine: Middle Eastern
+photo: null
+meals: [snack]
+dishType: snack
+style: everyday
+mainIngredient: chickpeas
+servings: 6
+minutes: { prep: 15, cook: 60, waiting: 480 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Large, deep pan", "Colander"]
+ingredients:
+  - { ingredient: chickpeas, quantity: 1, unit: cup, grams: 200, preparation: "dried", role: essential }
+  - { ingredient: baking-soda, quantity: 1, unit: tsp, grams: 5, role: essential }
+  - { ingredient: tahini, quantity: 0.5, unit: cup, grams: 120, role: essential }
+  - { ingredient: lemon, quantity: 3, unit: tbsp, grams: 45, preparation: "juice only", role: essential }
+  - { ingredient: cumin-powder, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: water, quantity: 5, unit: tbsp, grams: 75, preparation: "ice-cold", role: essential }
+  - { ingredient: olive-oil, quantity: 2, unit: tbsp, grams: 27, preparation: "to finish", role: essential }
+method:
+  - "Soak the chickpeas in plenty of cold water for at least 8 hours or overnight. Drain and rinse."
+  - "Put the chickpeas and baking soda in a deep pan and stir over medium heat for 2 to 3 minutes."
+  - "Cover with fresh water by a hand’s width and boil briskly for 30 to 60 minutes, skimming off the foam and loose skins, until the chickpeas crush to a paste between your fingers. Drain."
+  - "Blend the warm chickpeas to a thick paste."
+  - "Add the tahini, lemon juice, cumin powder and salt and blend again."
+  - "With the blender running, pour in the ice-cold water slowly. Blend for 2 to 3 minutes until pale and very smooth. Taste for salt and lemon."
+  - "Spread in a bowl and pour over the olive oil."
+tips:
+  - "Cook the chickpeas until they are falling apart. Firm ones make grainy hummus."
+  - "It thickens in the fridge. Blend in a spoonful of cold water to loosen it."
+storage: "Refrigerate within 2 hours in a closed box and eat within 4 days."
+variations:
+  - "Blend in a small clove of garlic, soaked in the lemon juice for 10 minutes first, if everyone eating has garlic."
+  - "Dust with chilli powder or smoked paprika."
+serveWith: ["Cucumber sticks", "Pita bread", "Falafel"]
+safetyNotes:
+  - "Use a deep pan and watch it. Baking soda makes the water foam up quickly."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.kqed.org/bayareabites/96378", usedFor: "Cooking with baking soda, boiling time and amounts" }
+    - { url: "https://www.myjewishlearning.com/the-nosher/michael-solomonovs-hummus-recipe/", usedFor: "Very soft chickpeas, cumin and iced water" }
+    - { url: "https://www.foodnetwork.com/recipes/creamy-homemade-hummus-5325318.amp", usedFor: "Cross-check of amounts, and garlic as optional" }
+  decisions:
+    - "Garlic is a variation, so the hummus fits the suggested Jain list. One of the sources also makes it optional."
+    - "One source keeps it for a week. We say 4 days."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

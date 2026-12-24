@@ -122,6 +122,6 @@ export function RecipeCard({ card, look = "row", children }: { card: CardData; l
 export const CardList = ({ cards }: { cards: CardData[] }) => <ul className="space-y-3">{cards.map((c) => <li key={c.id}><RecipeCard card={c} /></li>)}</ul>;
 /** A sideways row. Part of the next card shows, which hints that there is more. */
 export function CardStrip({ cards }: { cards: CardData[] }) {
-  return <ul className="no-bar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">{cards.map((c) => <li key={c.id} className="w-[15rem] max-w-[80%] shrink-0 snap-start"><RecipeCard card={c} look="tile" /></li>)}</ul>;
+  return <ul className="no-bar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">{cards.map((c) => <li key={c.id} className="w-(--tile-width) max-w-[80%] shrink-0 snap-start"><RecipeCard card={c} look="tile" /></li>)}</ul>;
 }
 

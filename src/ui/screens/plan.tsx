@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedAction, replacePlannedAction, servePlannedAction, undoRemovePlannedAction } from "@/actions/food";
+import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedAction, repeatWeekAction, replacePlannedAction, servePlannedAction, undoRemovePlannedAction, undoRepeatAction } from "@/actions/food";
 import type { Card } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { isRestoring, useAppInfo } from "@/ui/navigation";
@@ -47,8 +47,17 @@ function ButtonLinkIn({ href, children }: { href: string; children: string }) {
   return <Button look="second" wide role="link" onClick={() => close(() => router.push(href))}>{children}</Button>;
 }
 
+const dishes = (n: number) => `${n} dish${n === 1 ? "" : "es"}`;
+/** PLN-10 */
+function Repeat({ week, count }: { week: string; count: number }) {
+  const [go, busy] = useRun();
+  return <Button look="second" wide icon="again" busy={busy} className="mb-3" onClick={() => void go(() => repeatWeekAction(week), {
+    done: (r) => `${dishes(r.added.length)} added${r.leftOut ? `. ${dishes(r.leftOut)} left out, because ${r.leftOut === 1 ? "it doesn’t" : "they don’t"} fit your profile` : ""}`, undo: (r) => undoRepeatAction(r.added),
+  })}>Repeat last week ({dishes(count)})</Button>;
+}
+
 /** P1 */
-export function WeekPlan({ days, editable }: { days: Day[]; editable: boolean }) {
+export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable: boolean; repeat?: number }) {
   const [open, setOpen] = useState<{ id: string; move: boolean } | null>(null);
   const dish = open && days.flatMap((d) => d.meals.flatMap((m) => m.dishes)).find((d) => d.id === open.id);
   const start = days[0]!.date;
@@ -59,13 +68,14 @@ export function WeekPlan({ days, editable }: { days: Day[]; editable: boolean })
   }, [start]);
   return (
     <>
-      <nav aria-label="Days" className="sticky top-0 z-5 -mx-4 flex border-b border-line bg-surface px-1">{days.map((d) => <a key={d.date} href={`#day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center text-small", d.isToday && "font-semibold underline underline-offset-4")}><span className="text-[clamp(11px,0.75rem,3vw)]">{d.short}</span>{" "}<span className="text-[clamp(14px,1rem,4vw)]">{d.number}</span></a>)}</nav>
+      {repeat > 0 && <Repeat week={start} count={repeat} />}
+      <nav aria-label="Days" className="sticky top-0 z-5 -mx-4 flex border-b border-line bg-surface px-1">{days.map((d) => <a key={d.date} href={`#day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center text-small", d.isToday && "font-semibold underline underline-offset-4")}><span className="text-day">{d.short}</span>{" "}<span className="text-date">{d.number}</span></a>)}</nav>
       {days.map((d) => (
         <section key={d.date} id={`day-${d.date}`} aria-label={d.label} data-today={d.isToday || undefined} className="pt-6">
           <h2 className="text-title font-semibold">{d.isToday ? `Today, ${d.label}` : d.label}</h2>
           {d.meals.map((m) => (
             <div key={m.meal} className="mt-3 rounded-card border border-line p-3">
-              <div className="flex items-center justify-between"><h3 className="font-semibold">{m.label}</h3>
+              <div className="flex flex-wrap items-center justify-between"><h3 className="font-semibold">{m.label}</h3>
                 {editable && !m.full && <Link href={`/plan/choose?date=${d.date}&meal=${m.meal}`} aria-label={`Add to ${m.label.toLowerCase()}, ${d.label}`} className="inline-flex min-h-11 items-center gap-1 px-2 font-semibold"><Icon name="plus" className="size-5" />Add</Link>}
                 {editable && m.full && <span className="text-small text-muted">Full (4 dishes)</span>}</div>
               {m.dishes.length > 0 ? <ul>{m.dishes.map((x) => (

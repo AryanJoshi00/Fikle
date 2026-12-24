@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { addDays, weekStart } from "@/domain/dates";
-import { planWeek, WEEKS_EITHER_SIDE } from "@/domain/plan";
+import { planWeek, repeatWeek, WEEKS_EITHER_SIDE } from "@/domain/plan";
 import { me } from "@/server/app";
 import { dayName, dayNumber, dayText, shortDay, weekText } from "@/server/views";
 import { Icon } from "@/ui/icons";
@@ -16,6 +16,9 @@ export default async function Plan({ searchParams }: PageProps<"/plan">) {
   try { if (typeof asked === "string") start = weekStart(asked); } catch { /* not a date: show this week */ }
   if (start < addDays(now, -7 * WEEKS_EITHER_SIDE) || start > addDays(now, 7 * WEEKS_EITHER_SIDE)) start = now;
   const w = planWeek(d.plan, start, d.person.tastes.extraMeals, { today, safety: d.person.safety, catalogue: x.catalogue });
+  // Offered only while the week is empty, so it never gets in the way.
+  const empty = w.days.every((y) => y.meals.every((m) => !m.dishes.length));
+  const repeat = w.editable && empty ? repeatWeek(d.plan, start, () => "new", { today, safety: d.person.safety, catalogue: x.catalogue }).added.length : 0;
   const nameOf = new Map(x.catalogue.recipes.map((r) => [r.id, r.name]));
   const days: Day[] = w.days.map((y) => ({
     date: y.date, name: dayName(y.date), short: shortDay(y.date), number: dayNumber(y.date), label: dayText(y.date), isToday: y.isToday,
@@ -32,7 +35,7 @@ export default async function Plan({ searchParams }: PageProps<"/plan">) {
         </div>
       </header>
       {w.editable && <ButtonLink href={`/plan/shopping${start === now ? "" : `?week=${start}`}`} look="second" wide icon="list" className="my-3">Shopping list</ButtonLink>}
-      <WeekPlan key={start} days={days} editable={w.editable} />
+      <WeekPlan key={start} days={days} editable={w.editable} repeat={repeat} />
     </>
   );
 }

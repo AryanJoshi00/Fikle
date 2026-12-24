@@ -1,0 +1,57 @@
+id: shrikhand
+status: draft
+name: "Shrikhand"
+otherNames: ["Kesar Elaichi Shrikhand"]
+description: "Thick strained curd whisked with sugar, saffron and cardamom. There is no cooking, only waiting."
+cuisine: Indian
+region: Maharashtra
+photo: null
+meals: [dessert]
+dishType: dessert
+style: everyday
+mainIngredient: curd
+servings: 4
+minutes: { prep: 20, cook: 0, waiting: 510 }
+difficulty: easy
+spice: none
+equipment: []
+utensils: ["Muslin or thin cotton cloth", "Sieve and a deep bowl", "Whisk"]
+ingredients:
+  - { ingredient: curd, quantity: 3, unit: cup, grams: 720, preparation: "full-fat, fresh and not sour", role: essential }
+  - { ingredient: sugar, quantity: 5, unit: tbsp, grams: 62, preparation: "ground to a powder", role: essential }
+  - { ingredient: milk, quantity: 1, unit: tbsp, grams: 15, preparation: "warm", role: essential }
+  - { ingredient: saffron, quantity: 15, unit: piece, grams: 0.05, preparation: "strands", role: essential }
+  - { ingredient: green-cardamom, quantity: 4, unit: piece, grams: 0.8, preparation: "seeds only, crushed", role: essential }
+method:
+  - "Line a sieve with the cloth and set it over a deep bowl. Pour in the curd, fold the cloth over and put a small plate on top."
+  - "Leave it in the fridge for 8 hours or overnight, until the curd is as thick as soft cheese and no more whey drips."
+  - "Soak the saffron in the warm milk for 10 minutes."
+  - "Scrape the thick curd into a bowl. Whisk in the powdered sugar a little at a time until smooth."
+  - "Whisk in the saffron milk and cardamom. Taste, and add a little more sugar if the curd is sharp."
+  - "Chill for 30 minutes so the flavours come together. Serve cold."
+tips:
+  - "Grind the sugar yourself. Shop-bought icing sugar has starch and can taste chalky."
+  - "Thick Greek-style curd needs only about 3 hours of draining."
+  - "Use the drained whey to knead roti dough."
+  - "The nutrition figures count all the curd, including the part that drains away, so the real values are a little lower."
+storage: "Keep covered in the fridge and eat within 3 days."
+variations:
+  - "Scatter with chopped pistachios or almonds if everyone eating can have them."
+  - "Fold in thick mango pulp to make amrakhand."
+serveWith: ["Puri", "On its own"]
+safetyNotes:
+  - "Drain the curd in the fridge and not on the counter, so it stays fresh."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/?p=31396", usedFor: "Draining in the fridge, powdered sugar and what makes it runny" }
+    - { url: "https://www.sbs.com.au/food/recipe/sweet-saffron-yoghurt-shrikhand/rzmjosvbd", usedFor: "Weights, saffron milk and using Greek yogurt" }
+    - { url: "https://www.biggerbolderbaking.com/?p=43782", usedFor: "Weight of curd before and after draining, and resting" }
+  decisions:
+    - "The sources give 5 days to a week in the fridge. We say 3 days to be careful."
+    - "Nuts are a variation, so people with a nut allergy can have it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

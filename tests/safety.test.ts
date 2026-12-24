@@ -69,6 +69,18 @@ const EXPECTED: Record<string, { allergens: Allergen[]; diets: string[]; jain: b
   "kosambari": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
   "mango-sticky-rice": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
   "calabacitas": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
+  "rice-kheer": { allergens: ["milk"], diets: ["vegetarian", "eggetarian", "pescatarian", "non_vegetarian"], jain: true },
+  "moong-dal-payasam": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "aamras": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "shrikhand": { allergens: ["milk"], diets: ["vegetarian", "eggetarian", "pescatarian", "non_vegetarian"], jain: true },
+  "sooji-halwa": { allergens: ["milk", "wheat_gluten"], diets: ["vegetarian", "eggetarian", "pescatarian", "non_vegetarian"], jain: true },
+  "coconut-jaggery-ladoo": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "chickpea-sundal": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "masala-makhana": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "sabudana-khichdi": { allergens: ["peanut"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
+  "hummus": { allergens: ["sesame"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "guacamole": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
+  "banana-coconut-milk": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
 };
 
 describe("every recipe against every rule", () => {

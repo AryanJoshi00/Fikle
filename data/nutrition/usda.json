@@ -45,6 +45,28 @@
       "fibre": 3.5
     }
   },
+  "baking-soda": {
+    "fdcId": 175040,
+    "usdaName": "Leavening agents, baking soda",
+    "per100g": {
+      "calories": 0.0,
+      "protein": 0.0,
+      "carbohydrate": 0.0,
+      "fat": 0.0,
+      "fibre": 0.0
+    }
+  },
+  "banana": {
+    "fdcId": 173944,
+    "usdaName": "Bananas, raw",
+    "per100g": {
+      "calories": 89.0,
+      "protein": 1.09,
+      "carbohydrate": 22.84,
+      "fat": 0.33,
+      "fibre": 2.6
+    }
+  },
   "basil": {
     "fdcId": 172232,
     "usdaName": "Basil, fresh",
@@ -775,6 +797,18 @@
       "fibre": 0.4
     }
   },
+  "makhana": {
+    "fdcId": 170149,
+    "approximate": "Uses dried lotus seeds, before they are popped",
+    "usdaName": "Seeds, lotus seeds, dried",
+    "per100g": {
+      "calories": 332.0,
+      "protein": 15.41,
+      "carbohydrate": 64.47,
+      "fat": 1.97,
+      "fibre": null
+    }
+  },
   "mango": {
     "fdcId": 169910,
     "usdaName": "Mangos, raw",
@@ -1030,6 +1064,28 @@
       "carbohydrate": 0.0,
       "fat": 5.6,
       "fibre": 0.0
+    }
+  },
+  "sabudana": {
+    "fdcId": 169717,
+    "usdaName": "Tapioca, pearl, dry",
+    "per100g": {
+      "calories": 358.0,
+      "protein": 0.19,
+      "carbohydrate": 88.69,
+      "fat": 0.02,
+      "fibre": 0.9
+    }
+  },
+  "saffron": {
+    "fdcId": 170934,
+    "usdaName": "Spices, saffron",
+    "per100g": {
+      "calories": 310.0,
+      "protein": 11.43,
+      "carbohydrate": 65.37,
+      "fat": 5.85,
+      "fibre": 3.9
     }
   },
   "salt": {

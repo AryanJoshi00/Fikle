@@ -36,7 +36,7 @@ describe("pilot targets (PRD 15.4)", () => {
     const r = (at: number) => pilotResults([one([ev("shown", at, "kanda-poha"), ev("shown", at, "chole")], { safety: allergic, profileAt: NOW })], c, NOW).conflicts;
     expect(r(NOW + 1)).toEqual([{ username: "t", recipe: "Kanda Poha" }]);
     expect(r(NOW - 1)).toEqual([]);
-    const strict = profile({ diet: { pattern: "vegan" }, allergies: { answer: "some", allergens: ["wheat_gluten", "mustard"], ingredients: ["coriander-leaves"] } });
+    const strict = profile({ diet: { pattern: "vegan" }, allergies: { answer: "some", allergens: ["wheat_gluten", "mustard"], ingredients: ["coriander-leaves", "turmeric", "coconut", "jaggery"] } });
     expect(pilotResults([one([], { safety: strict })], c, NOW).tooFew).toHaveLength(1);
   });
 });

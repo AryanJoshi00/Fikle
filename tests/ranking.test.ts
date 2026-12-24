@@ -5,6 +5,7 @@ import { resetLearning, settleFavourites, tastesSchema } from "../src/domain/per
 import { rank, reasonFor, signals, suggestible } from "../src/domain/ranking.ts";
 import { assess } from "../src/domain/safety.ts";
 import { ingredients } from "../data/ingredients.ts";
+import { loadAllRecipes } from "../src/catalogue.ts";
 import { allergicTo, catalogue, DAY, have, mk, person, profile } from "./helpers.ts";
 
 const NOW = Date.UTC(2026, 11, 24, 14);
@@ -99,6 +100,20 @@ const shown = (h: ReturnType<typeof buildHome>) => [...(h.lead ? [h.lead] : []),
 
 describe("Home", () => {
   it.each([[0, "breakfast"], [10, "breakfast"], [11, "lunch"], [15, "lunch"], [16, "dinner"], [23, "dinner"]] as const)("at %i:00 suggests %s", (h, m) => { expect(mealForHour(h)).toBe(m); });
+  it("shows at most one snack or dessert in a collection, so meals are not crowded out (HOM-10)", () => {
+    const sweet = many(8).map((r, i) => ({ ...r, id: `a${i}`, dishType: i % 2 ? "dessert" as const : "snack" as const })), meals = many(8).map((r, i) => ({ ...r, id: `z${i}` }));
+    const h = buildHome(person(), catalogue([...sweet, ...meals]), clock());
+    expect(h.lead!.recipe.id).toMatch(/^z/); expect(h.collections.length).toBeGreaterThan(0);
+    for (const k of h.collections) expect(k.recipes.filter((x) => x.recipe.id.startsWith("a")).length, k.title).toBeLessThanOrEqual(1);
+    const real = buildHome(person(), catalogue(loadAllRecipes()), clock());
+    for (const k of real.collections) expect(k.recipes.filter((x) => ["dessert", "snack"].includes(x.recipe.dishType)).length, k.title).toBeLessThanOrEqual(1);
+  });
+  it("leads with something that can be the meal, not a roti or a side on its own (HOM-02)", () => {
+    const all = [["roti", "bread_or_rice", "dinner"], ["raita", "side", "dinner"], ["halwa", "dessert", "breakfast"], ["thepla", "bread_or_rice", "breakfast"], ["zz-curry", "main", "dinner"], ["zz-rice", "side", "lunch"]] as const;
+    const rs = all.map(([id, dishType, meal]) => mk(id, ["rice"], { dishType, meals: [meal] })), at = (list: typeof rs, h: number) => buildHome(person(), catalogue(list), clock(h)).lead!.recipe.id;
+    expect([at(rs, 8), at(rs, 12), at(rs, 20)]).toEqual(["thepla", "zz-rice", "zz-curry"]); // lunch has nothing better than a side
+    expect(["roti", "raita"]).toContain(at(rs.filter((r) => r.id !== "zz-curry"), 20));
+  });
   it("leads with a recipe for the time of day, or the best one overall", () => {
     const c = catalogue([...many(6), mk("idli", ["rice"], { meals: ["breakfast"] })]);
     expect(buildHome(person(), c, clock(8)).lead!.recipe.id).toBe("idli");

@@ -18,7 +18,9 @@
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/db-migrate.ts",
     "accounts:create": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/create-accounts.ts",
     "tester": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/tester.ts",
-    "pilot": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/pilot.ts"
+    "pilot": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/pilot.ts",
+    "ready": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/ready.ts",
+    "screens": "node --experimental-strip-types --no-warnings scripts/screens.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

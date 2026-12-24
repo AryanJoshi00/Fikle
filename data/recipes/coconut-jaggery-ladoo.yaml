@@ -1,0 +1,58 @@
+id: coconut-jaggery-ladoo
+status: draft
+name: "Coconut Jaggery Ladoo"
+otherNames: ["Kobbari Louz", "Narkel Naru", "Nariyal Ladoo"]
+description: "Soft little balls of fresh coconut and jaggery. Four ingredients and no dairy."
+cuisine: Indian
+region: Andhra Pradesh
+photo: null
+meals: [dessert, snack]
+dishType: dessert
+style: everyday
+mainIngredient: coconut
+servings: 6
+yield: "12 small ladoos"
+minutes: { prep: 10, cook: 20, waiting: 20 }
+difficulty: medium
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Non-stick or heavy pan", "Sieve", "Plate"]
+ingredients:
+  - { ingredient: coconut, quantity: 2, unit: cup, grams: 180, preparation: "finely grated, not packed", role: essential }
+  - { ingredient: jaggery, quantity: 0.75, unit: cup, grams: 150, preparation: "grated", role: essential }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: green-cardamom, quantity: 3, unit: piece, grams: 0.6, preparation: "seeds only, crushed", role: essential }
+  - { ingredient: coconut-oil, quantity: 2, unit: tsp, grams: 9, preparation: "divided", role: essential }
+method:
+  - "Melt the jaggery with the water in a pan over low heat. Pour it through a sieve into a bowl."
+  - "Wipe out the pan. Warm half the coconut oil over low heat, add the coconut and stir for 3 to 4 minutes until fragrant. Don’t let it brown."
+  - "Pour in the melted jaggery. Cook over medium-low heat for 6 to 10 minutes, stirring all the time, until it thickens and leaves the sides of the pan."
+  - "Test it. Cool a pinch on a plate and roll it. If it holds as a ball, turn off the heat. If not, cook for 1 minute more and test again."
+  - "Stir in the cardamom and leave for about 10 minutes, until you can touch it comfortably."
+  - "Rub the rest of the coconut oil on your palms and roll into 12 balls. Leave to cool and firm up."
+tips:
+  - "Stop as soon as the test ball holds. Cooked too long, the mixture turns crumbly."
+  - "If it is too dry to roll, warm it again with a spoonful of water."
+  - "Blocks of jaggery work better than jaggery powder, which is drier."
+storage: "Keep in a closed box in the fridge and eat within 5 days. Bring to room temperature before serving."
+variations:
+  - "Use ghee in place of coconut oil if everyone eating can have milk."
+  - "Add a little chopped cashew if nobody has a nut allergy."
+serveWith: ["On its own", "With tea"]
+safetyNotes:
+  - "The jaggery mixture is much hotter than it looks. Let it cool before you touch it."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/coconut-laddu-kobbari-louz-recipe/", usedFor: "Amounts, straining the jaggery and signs that it is ready" }
+    - { url: "https://www.cookshideout.com/?p=47392", usedFor: "Cooling time, shaping and rescuing a dry mixture" }
+    - { url: "https://cupofyum.com/recipes/narkel-naru-coconut-ladoo-with-jaggery", usedFor: "Roasting without browning and testing a small ball" }
+  decisions:
+    - "Coconut oil is used in place of ghee, so the ladoos are vegan."
+    - "Fresh coconut spoils quickly, so we say to keep them in the fridge although some sources leave them out."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

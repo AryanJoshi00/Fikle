@@ -90,7 +90,7 @@ export function recipeView(id: string, m: Me, onList: ReadonlySet<string>) {
   const used = new Set(r.ingredients.map((l) => l.ingredient));
   return {
     ...card(r, m, { note: equipmentNote(a) }), blocked: false as const, description: r.description, otherNames: r.otherNames,
-    region: r.region ? `${CUISINE_WORD[r.region]}, ${r.cuisine}` : r.cuisine, allTags: tagsFor(r, m), meals: r.meals, yields: r.yield,
+    region: r.region ? (CUISINE_WORD[r.region].endsWith(r.cuisine) ? CUISINE_WORD[r.region] : `${CUISINE_WORD[r.region]}, ${r.cuisine}`) : r.cuisine, allTags: tagsFor(r, m), meals: r.meals, yields: r.yield,
     prep: minutesText(r.minutes.prep), cook: minutesText(r.minutes.cook), waiting: r.minutes.waiting ? minutesText(r.minutes.waiting) : undefined,
     total: minutesText(r.minutes.prep + r.minutes.cook + r.minutes.waiting), difficulty: capital(r.difficulty), spice: { none: "Not spicy", mild: "Mild", medium: "Medium", hot: "Hot" }[r.spice],
     baseServings: r.servings, servings: person.tastes.servings, allergyNotice: allergyNotice(person.safety), ingredients,

@@ -52,6 +52,8 @@ export async function movePlannedAction(dish: string, date: string, m: string) {
 export async function servePlannedAction(dish: string, n: number) { return act((x) => s.servePlanned(x, id.parse(dish), servings.parse(n))); }
 export async function removePlannedAction(dish: string) { return act((x) => s.removePlanned(x, id.parse(dish))); }
 export async function undoRemovePlannedAction(removal: unknown) { return act((x) => s.undoRemovePlanned(x, removal)); }
+export async function repeatWeekAction(week: string) { return act((x) => s.repeatPlannedWeek(x, day.parse(week))); }
+export async function undoRepeatAction(list: string[]) { return act((x) => s.undoRepeat(x, z.array(z.uuid()).max(300).parse(list))); }
 export async function cookPlannedAction(dish: string, cooked: boolean) { return act((x) => s.cookPlanned(x, id.parse(dish), on.parse(cooked))); }
 
 export async function tickAction(week: string, food: string, ticked: boolean) { return act((x) => s.tickItem(x, day.parse(week), id.parse(food), on.parse(ticked))); }

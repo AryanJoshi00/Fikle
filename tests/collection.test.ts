@@ -27,6 +27,8 @@ const MINIMUM: [string, number, (r: Recipe) => boolean][] = [
   ["meat, fish or seafood", 8, flesh],
   ["fish or seafood main", 3, (r) => ["fish", "seafood"].some((t) => ingredients.get(r.mainIngredient)!.allTraits.has(t as Trait))],
   ["breakfast", 8, (r) => meal(r, "breakfast")],
+  ["dessert", 6, (r) => meal(r, "dessert")],
+  ["snack", 10, (r) => meal(r, "snack")],
   ["lunch or dinner", 28, (r) => meal(r, "lunch", "dinner")],
   ["no wheat or gluten", 15, (r) => free(r, "wheat_gluten")],
   ["no milk", 15, (r) => free(r, "milk")],

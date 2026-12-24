@@ -11,7 +11,7 @@ const BUTTON = {
 } as const;
 export type ButtonLook = keyof typeof BUTTON;
 const button = (look: ButtonLook, wide: boolean) =>
-  cx("inline-flex min-h-11 items-center justify-center gap-2 rounded-control border px-4 py-2 text-center font-semibold disabled:opacity-60", BUTTON[look], wide && "w-full");
+  cx("inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-control border px-4 py-2 text-center font-semibold disabled:opacity-60", BUTTON[look], wide && "w-full");
 
 export function Button({ look = "main", wide = false, busy = false, icon, className, children, disabled, ...rest }:
   ComponentProps<"button"> & { look?: ButtonLook; wide?: boolean; busy?: boolean; icon?: IconName }) {
@@ -34,15 +34,15 @@ export function IconButton({ icon, label, filled, className, ...rest }: Omit<Com
   );
 }
 
-const chip = "inline-flex min-h-11 items-center gap-2 rounded-round border border-edge bg-surface px-4 py-2";
+const chip = "inline-flex min-h-11 max-w-full items-center gap-2 rounded-round border border-edge bg-surface px-4 py-2";
 /** A choice that stays chosen. Uses a real checkbox or radio, so keyboards and screen readers work. */
 export function Choice({ children, hint, card = false, ...rest }: Omit<ComponentProps<"input">, "className"> & { type: "checkbox" | "radio"; hint?: string; card?: boolean }) {
   return (
-    <label className={cx("relative", card ? "block" : "inline-block")}>
+    <label className={cx("relative", card ? "block" : "inline-block max-w-full")}>
       <input {...rest} className="peer absolute inset-0 size-full opacity-0" />
       <span className={cx(chip, card && "w-full rounded-card! py-3", "peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent [&_svg]:invisible peer-checked:[&_svg]:visible")}>
-        <span className={cx("flex size-5 shrink-0 items-center justify-center border border-current", rest.type === "radio" ? "rounded-round" : "rounded-[0.25rem]")}><Icon name="check" className="size-4" /></span>
-        <span className={cx(!card && "pr-1")}><span className={cx(card && "font-semibold")}>{children}</span>{hint && <span className="block text-small">{hint}</span>}</span>
+        <span className={cx("flex size-5 shrink-0 items-center justify-center border border-current", rest.type === "radio" ? "rounded-round" : "rounded-small")}><Icon name="check" className="size-4" /></span>
+        <span className={cx("min-w-0 wrap-anywhere", !card && "pr-1")}><span className={cx(card && "font-semibold")}>{children}</span>{hint && <span className="block text-small">{hint}</span>}</span>
       </span>
     </label>
   );

@@ -98,6 +98,28 @@ export function undoRemove(plan: Plan, { removed, index }: Removal, today: strin
   return [...plan.slice(0, index), removed, ...plan.slice(index)];
 }
 
+export interface Repeat { plan: Plan; added: string[]; leftOut: string[] }
+/**
+ * PLN-10: copies the week before into this one, day for day. It only ever adds. Days that have passed, full meals and
+ * dishes already there are left alone, and recipes that no longer fit the profile are left out.
+ */
+export function repeatWeek(plan: Plan, week: string, newId: () => string, x: PlanContext): Repeat {
+  const start = weekStart(week), before = addDays(start, -7), blocked = blockedRecipes(x.safety, x.catalogue);
+  checkEditable(start, x.today);
+  const out: Repeat = { plan, added: [], leftOut: [] };
+  for (const d of plan) {
+    const date = addDays(d.date, 7);
+    if (weekStart(d.date) !== before || date < x.today) continue;
+    if (blocked.has(d.recipeId)) { out.leftOut.push(d.recipeId); continue; }
+    const there = dishesFor(out.plan, date, d.meal);
+    if (there.length >= MAX_DISHES || there.some((e) => e.recipeId === d.recipeId)) continue;
+    const id = newId();
+    out.plan = [...out.plan, { ...d, id, date, cooked: false }];
+    out.added.push(id);
+  }
+  return out;
+}
+
 /** Allowed in past weeks too (PLN-09). */
 export function markCooked(plan: Plan, id: string, cooked = true): Plan {
   find(plan, id);

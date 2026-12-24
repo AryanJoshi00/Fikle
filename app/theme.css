@@ -5,6 +5,9 @@
   Tailwind's own colours, text sizes and corners are switched off ("initial"), so a screen cannot use a style
   that is not listed here. Plain greys on purpose: the look is decided in Figma (PRD 17.1).
 
+  See every piece on one page at /design (test copy only). Check the values with: npm test
+  A phone's own bars take their colour from src/ui/browser-colour.ts, and the app icon from app/icon.svg.
+
   Contrast to keep (QLT-03): ink, muted, danger and on-accent text 4.5:1 or more; edge 3:1 or more.
 */
 @theme {
@@ -22,14 +25,21 @@
 
   --font-*: initial;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+  --font-heading: var(--font-sans);   /* h1 to h3. Give it a second font if the design has one */
+  --font-weight-semibold: 600;        /* headings, buttons and names */
 
   --text-*: initial;
   --text-small: 0.875rem;   --text-small--line-height: 1.4;
   --text-body: 1rem;        --text-body--line-height: 1.5;
   --text-title: 1.125rem;   --text-title--line-height: 1.35;
   --text-heading: 1.5rem;   --text-heading--line-height: 1.25;
+  /* Very small places. Capped so that everything still fits when someone enlarges their text. */
+  --text-tab: clamp(11px, 0.75rem, 3.5vw);
+  --text-day: clamp(11px, 0.75rem, 3vw);
+  --text-date: clamp(14px, 1rem, 4vw);
 
   --radius-*: initial;
+  --radius-small: 0.25rem;     /* tick boxes */
   --radius-control: 0.625rem;
   --radius-card: 0.875rem;
   --radius-sheet: 1.25rem;
@@ -39,4 +49,4 @@
   --shadow-raised: 0 -1px 12px rgb(0 0 0 / 0.12);
 }
 
-:root { --app-width: 480px; --tabs-height: 4rem; }
+:root { --app-width: 480px; --tabs-height: 4rem; --tile-width: 15rem; }

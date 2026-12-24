@@ -5,7 +5,7 @@ import type { Clock } from "../domain/home.ts";
 import { amountSchema, kitchenItemSchema, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, useUp, type KitchenAmount } from "../domain/kitchen.ts";
 import { answer, finish, OPTIONAL_STEPS, SAFETY_STEPS, toDraft, type Draft, type Step } from "../domain/onboarding.ts";
 import { addToKitchen, type Catalogue, type Kitchen, type KitchenItem, type Rating, type Tastes } from "../domain/person.ts";
-import { addDish, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
+import { addDish, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
 import type { Recipe } from "../domain/recipe.ts";
 import { assess } from "../domain/safety.ts";
 import { checkServings } from "../domain/servings.ts";
@@ -215,6 +215,22 @@ export const undoRemovePlanned = (x: Ctx, input: unknown) => changePlan(x, (p) =
   const r = removalSchema.parse(input);
   known(x, r.removed.recipeId);
   return { plan: undoRemove(p, r, x.clock.day), result: undefined };
+});
+/** PLN-10. Returns the new dishes, so that Undo can take away exactly those. */
+export const repeatPlannedWeek = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
+  try {
+    const r = repeatWeek(d.plan, week, randomUUID, planContext(x, d));
+    if (!r.added.length) throw new UserError("There’s nothing from last week to add.");
+    await savePlan(q, d.plan, r.plan);
+    for (const e of r.plan.filter((p) => r.added.includes(p.id))) await record(q, "planned", { recipeId: e.recipeId, planEntry: e.id, at: x.clock.now });
+    return { added: r.added, leftOut: r.leftOut.length };
+  } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+});
+/** Dishes that were cooked in the meantime stay. */
+export const undoRepeat = (x: Ctx, ids: string[]) => changeLoaded(x, async (q, d) => {
+  const gone = d.plan.filter((p) => ids.includes(p.id) && !p.cooked).map((p) => p.id);
+  await savePlan(q, d.plan, d.plan.filter((p) => !gone.includes(p.id)));
+  await q("delete from fickle.events where account_id = fickle.me() and kind = 'planned' and plan_entry = any($1::text[]::uuid[])", [gone]);
 });
 /** Marking a planned dish as cooked counts as cooking it, on the day it was planned for if that has passed. */
 export const cookPlanned = (x: Ctx, id: string, cooked: boolean) => changeLoaded(x, async (q, d) => {

@@ -1,0 +1,55 @@
+id: rice-kheer
+status: draft
+name: "Rice Kheer"
+otherNames: ["Chawal ki Kheer", "Rice Payasam"]
+description: "Basmati rice simmered slowly in milk until thick and creamy, scented with cardamom."
+cuisine: Indian
+region: North India
+photo: null
+meals: [dessert]
+dishType: dessert
+style: everyday
+mainIngredient: milk
+servings: 4
+minutes: { prep: 5, cook: 45, waiting: 0 }
+difficulty: easy
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Heavy, deep pan", "Wooden spoon"]
+ingredients:
+  - { ingredient: milk, quantity: 1000, unit: ml, grams: 1030, preparation: "full-fat", role: essential }
+  - { ingredient: basmati-rice, quantity: 0.25, unit: cup, grams: 50, role: essential }
+  - { ingredient: sugar, quantity: 5, unit: tbsp, grams: 62, role: essential }
+  - { ingredient: green-cardamom, quantity: 4, unit: piece, grams: 0.8, preparation: "seeds only, crushed", role: essential }
+method:
+  - "Rinse the rice until the water runs clear, then drain well."
+  - "Rinse a heavy pan with water and leave it wet, which helps stop the milk sticking. Pour in the milk and bring it to a boil over medium heat, stirring now and then."
+  - "Add the rice and lower the heat to medium-low. Cook for 25 to 30 minutes, stirring every 2 to 3 minutes and scraping the sides back into the pan, until a grain crushes easily."
+  - "Stir in the sugar and cardamom. Cook for about 10 minutes more, stirring often, until it is creamy but still flows."
+  - "Take it off the heat while it looks a little thin, because it thickens as it cools. Serve warm or chilled."
+tips:
+  - "Stay close and keep stirring. Milk burns quickly at the bottom."
+  - "If it turns too thick, loosen it with a little hot milk."
+storage: "Cool, then refrigerate within 2 hours and eat within 2 days. Reheat gently on the stove with a splash of milk."
+variations:
+  - "Fry cashews, almonds or raisins in ghee and scatter them over, if everyone eating can have them."
+  - "Add a few saffron strands with the milk."
+serveWith: ["Puri", "On its own"]
+safetyNotes:
+  - "Cooked rice left out for hours can make you ill, even after reheating. Put leftovers in the fridge within 2 hours."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.indianhealthyrecipes.com/rice-kheer-recipe/", usedFor: "Rice to milk, stirring, timing and how it should look" }
+    - { url: "https://www.cookwithmanali.com/rice-kheer/", usedFor: "Cross-check of amounts, simmering time and storage" }
+    - { url: "https://www.arlafoods.co.uk/recipes/kheer/", usedFor: "Weights, and serving it cold" }
+  decisions:
+    - "Nuts and raisins are a variation, so people with a nut allergy can have it."
+    - "We use the thinner end of the rice range because kheer thickens a lot as it cools."
+    - "Two of the sources say 2 days in the fridge, so we follow that."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

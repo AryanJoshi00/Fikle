@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { stepTimers } from "@/domain/timers";
 import { BackButton, useBack } from "@/ui/navigation";
 import { Button, Notice, Row } from "@/ui/parts";
 import { Sheet } from "@/ui/sheet";
+import { RunningTimers, StartTimers, useTimers } from "@/ui/timers";
 
 export interface CookView { id: string; name: string; serves: number; draft: boolean; method: string[]; safetyNotes: string[]; ingredients: { amount: string; name: string; note: string }[] }
 
@@ -32,7 +34,7 @@ function useScreenOn(): boolean {
 /** R7: one step at a time. It needs no connection once open, and remembers the step if the phone reloads the page. */
 export function CookScreen({ v }: { v: CookView }) {
   const key = `fickle-step-${v.id}`, last = v.method.length - 1;
-  const [step, setStep] = useState(0), [list, setList] = useState(false), on = useScreenOn(), text = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0), [list, setList] = useState(false), on = useScreenOn(), timers = useTimers(`fickle-timers-${v.id}`), text = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try { const [n, at] = (sessionStorage.getItem(key) ?? "").split(" ").map(Number); if (n && at && Number.isInteger(n) && n > 0 && n <= last && Date.now() - at < KEEP) setStep(n); } catch { /* storage switched off */ }
   }, [key, last]);
@@ -54,14 +56,16 @@ export function CookScreen({ v }: { v: CookView }) {
           <h2 className="text-muted">Step {step + 1} of {last + 1}</h2>
           <p className="mt-2 text-heading">{v.method[step]}</p>
         </div>
+        <StartTimers of={stepTimers(v.method[step]!)} step={step + 1} use={timers} />
         {/* The words above already say which step it is, so screen readers skip the bar. */}
         <div aria-hidden="true" className="h-2 overflow-hidden rounded-round bg-soft"><div className="h-full bg-accent" style={{ width: `${((step + 1) / (last + 1)) * 100}%` }} /></div>
         {on && <p className="text-small text-muted">Your screen will stay on.</p>}
       </div>
-      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 flex gap-2 border-t border-line bg-surface px-4 py-3">
-        <Button look="second" className="flex-1" disabled={step === 0} onClick={() => go(step - 1)}>Back a step</Button>
+      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 border-t border-line bg-surface px-4 py-3">
+        <RunningTimers use={timers} />
+        <div className="flex flex-wrap gap-2"><Button look="second" className="flex-1" disabled={step === 0} onClick={() => go(step - 1)}>Back a step</Button>
         {step < last ? <Button className="flex-1" onClick={() => go(step + 1)}>Next step</Button>
-          : <Button className="flex-1" onClick={() => { save(0); leave(); }}>Finish</Button>}
+          : <Button className="flex-1" onClick={() => { save(0); timers.clear(); leave(); }}>Finish</Button>}</div>
       </div>
       <Sheet open={list} onClose={() => setList(false)} title={`Ingredients for ${v.serves}`}>
         <ul>{v.ingredients.map((l, i) => <Row key={i}><p className="py-2"><strong>{l.amount}</strong> {l.name}{l.note && <span className="text-muted">, {l.note}</span>}</p></Row>)}</ul>

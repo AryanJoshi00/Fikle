@@ -12,6 +12,13 @@ export interface Home { lead: Ranked | null; collections: Collection[]; suggestR
 
 export const mealForHour = (h: number): Meal => (h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner");
 
+/** HOM-02: what can be the main thing on the plate. A roti or a raita alone is not an idea for dinner. */
+const CENTRE: Partial<Record<Meal, readonly string[]>> = { breakfast: ["breakfast", "bread_or_rice", "main"], lunch: ["main", "breakfast"], dinner: ["main", "breakfast"] };
+const bestFor = (meal: Meal, xs: readonly Ranked[]): Ranked | undefined => {
+  const fits = xs.filter((x) => x.recipe.meals.includes(meal));
+  return fits.find((x) => CENTRE[meal]?.includes(x.recipe.dishType)) ?? fits[0] ?? xs[0];
+};
+
 /** Changing the profile, or hiding something, refreshes the order at once. */
 const settingsKey = (p: Person) => JSON.stringify([p.safety, p.tastes, [...p.activity.neverRecommend].sort(), Object.entries(p.activity.notNow).sort()]);
 
@@ -48,12 +55,15 @@ export function buildHome(p: Person, c: Catalogue, clock: Clock, previous?: DayO
 
   const cooked = new Set(c.recipes.filter((r) => p.activity.cooked[r.id] !== undefined).map(cuisineKey));
   const isLiked = (x: Ranked) => cuisinePreference(x.recipe, p.tastes) === "like";
+  const isTreat = (x: Ranked) => x.recipe.dishType === "dessert" || x.recipe.dishType === "snack";
   const isNew = (x: Ranked) => !cooked.has(cuisineKey(x.recipe));
 
   const arrange = (lead: Ranked): Collection[] => {
     const used = new Set([lead.recipe.id]);
     const pick = (id: Collection["id"], title: string, from: Ranked[]): Collection[] => {
-      const recipes = from.filter((x) => !used.has(x.recipe.id)).slice(0, S.collectionMax);
+      // HOM-10. They need few ingredients, so without this they would crowd out real meals.
+      let treats = 0;
+      const recipes = from.filter((x) => !used.has(x.recipe.id) && (!isTreat(x) || treats++ < S.treatsPerCollection)).slice(0, S.collectionMax);
       if (recipes.length < S.collectionMin) return [];
       for (const x of recipes) used.add(x.recipe.id);
       return [{ id, title, recipes }];
@@ -69,14 +79,14 @@ export function buildHome(p: Person, c: Catalogue, clock: Clock, previous?: DayO
   };
 
   const meal = mealForHour(clock.hour);
-  let lead = ranked.find((x) => x.recipe.meals.includes(meal)) ?? ranked[0]!;
+  let lead = bestFor(meal, ranked)!;
   let collections = arrange(lead);
   // REC-05: if a liked or new cuisine is available but appears nowhere, it takes the lead place.
   for (const wanted of [isLiked, isNew]) {
     const shown = [lead, ...collections.flatMap((x) => x.recipes)];
     const candidates = ranked.filter(wanted);
     if (!candidates.length || shown.some(wanted)) continue;
-    const next = candidates.find((x) => x.recipe.meals.includes(meal)) ?? candidates[0]!;
+    const next = bestFor(meal, candidates)!;
     if (wanted === isNew && isLiked(lead) && !collections.some((x) => x.recipes.some(isLiked)) && !isLiked(next)) continue;
     lead = next;
     collections = arrange(lead);

@@ -266,12 +266,14 @@ test("10. every screen: accessible, fits 360 px, and works at 200% text size", a
   const check = async (name: string, axe = true) => {
     await page.evaluate(() => window.scrollTo(0, 0)); // nothing half-hidden behind a bar
     if (axe) { const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze(); expect.soft(violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.html.slice(0, 160)).join(" | ")}`), name).toEqual([]); }
-    for (const size of ["100%", "200%"]) {
-      await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
+    // The last round stands in for a design with bigger, rounder pieces, so that restyling cannot break a layout.
+    const bigger = { "--text-body": "1.0625rem", "--text-title": "1.25rem", "--text-heading": "1.875rem", "--font-weight-semibold": "700", "--font-heading": "Georgia, serif", "--radius-control": "999px", "--radius-card": "1.75rem" };
+    for (const [size, look] of [["100%", {}], ["200%", {}], ["200% in a bigger design", bigger]] as const) {
+      await page.evaluate(([s, l]) => { const e = document.documentElement.style; e.fontSize = s; for (const [k, v] of Object.entries(l as Record<string, string>)) e.setProperty(k, v); }, [size.split(" ")[0]!, look] as const);
       const wide = await page.evaluate(() => { const w = document.documentElement.clientWidth; return document.documentElement.scrollWidth > w ? [...document.querySelectorAll("main *, dialog[open] *, nav *")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > w + 1 && !e.closest(".overflow-x-auto"); }).slice(0, 3).map((e) => e.outerHTML.slice(0, 160)) : []; });
       expect.soft(wide, `${name} at ${size} is too wide`).toEqual([]);
     }
-    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.evaluate(() => { document.documentElement.removeAttribute("style"); });
     const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("button, a[href], input, select, summary")].filter((e) => e.checkVisibility() && !e.closest("dialog:not([open])")).map((e) => {
       const box = (e.matches("input") && e.closest("label")) || e, r = box.getBoundingClientRect(), after = getComputedStyle(e, "::after"); return { e, h: after.position === "absolute" ? 99 : r.height, w: after.position === "absolute" ? 99 : r.width };
     }).filter((x) => x.h && (x.h < 43.5 || x.w < 43.5)).map((x) => `${x.w.toFixed(0)}x${x.h.toFixed(0)} ${x.e.outerHTML.slice(0, 120)}`)); // QLT-04
@@ -285,7 +287,7 @@ test("10. every screen: accessible, fits 360 px, and works at 200% text size", a
   await page.goto("/kitchen"); await page.waitForURL(/staples/); await page.waitForLoadState("networkidle"); await check("staples"); await choose(page, "Rice"); await page.getByRole("button", { name: "Continue to my kitchen" }).click(); await expect(page).toHaveURL(/kitchen$/);
   await page.goto(`/plan/choose?date=${today}&meal=lunch`); await page.getByRole("button", { name: /^Add / }).first().click(); await expect(page).toHaveURL(/week=/);
   await page.goto("/recipe/moong-dal-khichdi"); await page.getByRole("button", { name: /^Save / }).click(); await says(page, "Saved");
-  for (const u of ["/", "/discover", "/discover/search?q=dal", "/discover?meal=breakfast&difficulty=easy", "/discover?q=zzzz", "/discover/surprise", "/kitchen", "/kitchen/matches", "/kitchen/quick?with=besan,curd", "/recipe/moong-dal-khichdi", "/recipe/chole", "/plan", `/plan?week=${daysFrom(-10)}`, "/plan/shopping", `/plan/choose?date=${today}&meal=dinner&tab=search`, "/cookbook", "/cookbook/cooked", "/recipe/chole/cook", "/profile", "/profile/edit/tastes", "/profile/hidden", "/profile/settings", "/profile/feedback", "/profile/privacy", "/nowhere"]) { await page.goto(u); if (u === "/discover/surprise") await page.waitForURL(/pick=/); await page.waitForLoadState("networkidle"); await check(u); }
+  for (const u of ["/", "/discover", "/discover/search?q=dal", "/discover?meal=breakfast&difficulty=easy", "/discover?q=zzzz", "/discover/surprise", "/kitchen", "/kitchen/matches", "/kitchen/quick?with=besan,curd", "/recipe/moong-dal-khichdi", "/recipe/chole", "/plan", `/plan?week=${daysFrom(-10)}`, "/plan/shopping", `/plan/choose?date=${today}&meal=dinner&tab=search`, "/design", "/cookbook", "/cookbook/cooked", "/recipe/chole/cook", "/profile", "/profile/edit/tastes", "/profile/hidden", "/profile/settings", "/profile/feedback", "/profile/privacy", "/nowhere"]) { await page.goto(u); if (u === "/discover/surprise") await page.waitForURL(/pick=/); await page.waitForLoadState("networkidle"); await check(u); }
   await page.goto("/recipe/moong-dal-khichdi"); for (const b of ["Add to plan", "Rate this recipe"]) { await page.getByRole("button", { name: b }).click(); await check(b); await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toBeHidden(); }
   await page.goto("/discover"); await page.getByRole("button", { name: "Filters" }).click(); await expect(page.getByRole("button", { name: /^Show \d+/ })).toBeVisible(); await check("filters");
   expect(errors.filter((e) => !/404/.test(e))).toEqual([]);

@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { TIME_ZONE_COOKIE } from "@/server/app";
+import { BROWSER_COLOUR } from "@/ui/browser-colour";
 import { Messages } from "@/ui/messages";
 import { OfflineBar, TimeZone } from "@/ui/navigation";
 import "./globals.css";
 
 export const metadata: Metadata = { title: { default: "Fickle", template: "%s | Fickle" }, description: "Your personal cooking companion", robots: { index: false } };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: BROWSER_COLOUR };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (

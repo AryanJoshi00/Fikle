@@ -1,0 +1,58 @@
+id: masala-makhana
+status: draft
+name: "Masala Makhana"
+otherNames: ["Roasted Makhana", "Phool Makhana", "Roasted Fox Nuts"]
+description: "Light, crunchy popped lotus seeds with cumin, chilli and a sour touch of amchur. Ready in 15 minutes."
+cuisine: Indian
+region: North India
+photo: null
+meals: [snack]
+dishType: snack
+style: everyday
+mainIngredient: makhana
+servings: 4
+minutes: { prep: 3, cook: 14, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Wide, heavy pan"]
+ingredients:
+  - { ingredient: makhana, quantity: 3, unit: cup, grams: 50, role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 14, preparation: "divided", role: essential, substitutes: [{ ingredient: ghee, quantity: 1, unit: tbsp, grams: 14, effect: "Richer, and the usual choice in North India" }] }
+  - { ingredient: turmeric, quantity: 0.25, unit: tsp, grams: 0.7, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.5, unit: tsp, grams: 1.3, role: essential }
+  - { ingredient: cumin-powder, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: mango-powder, quantity: 0.5, unit: tsp, grams: 1.3, role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+method:
+  - "Warm half the oil in a wide pan over low heat. Add the makhana and stir to coat."
+  - "Roast over low heat for 10 to 12 minutes, stirring often. Cool one and bite it. It should snap. If it is chewy, keep going."
+  - "Tip the makhana into a bowl."
+  - "Turn off the heat. Add the rest of the oil to the warm pan and stir in the turmeric, chilli powder, cumin powder, amchur and salt."
+  - "Put the makhana back straight away and toss until evenly coated. Cool completely so they stay crisp."
+tips:
+  - "Keep the heat low. On high heat they brown outside and stay chewy inside."
+  - "Mix the spices in with the heat off, because they burn in seconds."
+storage: "Cool completely and keep in a dry, airtight box for up to 1 week."
+variations:
+  - "Use black pepper in place of chilli powder for a milder version."
+serveWith: ["Tea", "On its own"]
+safetyNotes:
+  - "Dry, crunchy snacks can choke small children. Don’t give them to children under 5."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://pipingpotcurry.com/roasted-makhana/", usedFor: "Amounts, roasting time and testing one" }
+    - { url: "https://foodviva.com/snacks-recipes/roasted-makhana-masala", usedFor: "Adding the spices with the heat off" }
+    - { url: "https://www.sharmispassions.com/roasted-makhana-recipe/", usedFor: "Cumin in the spice mix, and storage" }
+  decisions:
+    - "The sources use chaat masala. Many brands contain hing, which can contain wheat, so we use cumin and amchur."
+    - "Oil is the main choice so the snack is vegan. Ghee is given as a substitute."
+    - "The sources allow 2 weeks to a month. We say 1 week."
+    - "The choking advice is our own, as a precaution."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

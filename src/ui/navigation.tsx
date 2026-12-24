@@ -71,7 +71,7 @@ function Tabs() {
               className={cx("flex h-full flex-col items-center justify-center gap-0.5", active === t.href ? "font-semibold text-ink" : "text-muted")}>
               <Icon name={t.icon} filled={active === t.href && t.icon !== "search"} />
               {/* Capped so five names still fit when text is enlarged. */}
-              <span className={cx("text-[clamp(11px,0.75rem,3.5vw)] leading-tight", active === t.href && "underline underline-offset-4")}>{t.name}</span>
+              <span className={cx("text-tab leading-tight", active === t.href && "underline underline-offset-4")}>{t.name}</span>
             </Link>
           </li>
         ))}
