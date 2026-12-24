@@ -32,17 +32,22 @@ function Tabs() {
     memory.last = url;
     if (!path.startsWith("/profile")) memory.screen = path;
     const y = memory.restore;
+    let giveUp = () => {};
     memory.restore = undefined;
     if (y !== undefined) {
-      // The page may still be loading, so keep trying for a moment.
-      const until = memory.quietUntil = Date.now() + 1500;
-      const go = () => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(go); };
+      // On a slow phone the page may still be loading, so keep trying until it is long enough, or until the person moves it.
+      const until = memory.quietUntil = Date.now() + 15_000, moves = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
+      const done = () => { if (stop) return; stop = true; memory.quietUntil = Math.min(until, Date.now() + 1500); for (const m of moves) window.removeEventListener(m, done); };
+      let stop = false;
+      const go = () => { if (stop) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(go); else done(); };
+      for (const m of moves) window.addEventListener(m, done, { passive: true });
       go();
+      giveUp = done;
     }
     const remember = () => memory.places.set(memory.tab, { url, y: window.scrollY });
     if (y === undefined) remember(); else memory.places.set(memory.tab, { url, y });
     window.addEventListener("scroll", remember, { passive: true });
-    return () => window.removeEventListener("scroll", remember);
+    return () => { giveUp(); window.removeEventListener("scroll", remember); };
   }, [path, url]);
 
   useEffect(() => {

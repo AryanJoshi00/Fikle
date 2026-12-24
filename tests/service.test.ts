@@ -203,6 +203,13 @@ describe("plan and shopping", () => {
     await fails(s.tickItem(x, TODAY, "saffron", true), /no longer on the list/);
     await fails(s.saveOwn(x, TODAY, undefined, { name: "  " }), /Type an item/);
   });
+  it("brings back a removed item with its tick, and refuses anything that is not one", async () => {
+    const x = await someone();
+    await s.restoreOwn(x, TODAY, { id: "ignored", name: "Foil", amount: "1 roll", ticked: true });
+    expect((await list(x)).own).toMatchObject([{ name: "Foil", amount: "1 roll", ticked: true }]);
+    for (const bad of [{ name: "Soap", ticked: "yes" }, { name: "Soap", ticked: 1 }, { name: "Soap" }, { name: " ", ticked: true }, null]) await expect(s.restoreOwn(x, TODAY, bad)).rejects.toThrow();
+    expect((await list(x)).own).toHaveLength(1);
+  });
   it("keeps shopping weeks within what can be planned", () => {
     const x = { clock: { now: NOW, day: TODAY, hour: 1 } }, now = weekStart(TODAY);
     expect(["2026-12-30", "2020-01-01", "2030-01-01", "rubbish", undefined].map((w) => s.shoppingWeek(x, w))).toEqual([addDays(now, 7), now, now, now, now]);

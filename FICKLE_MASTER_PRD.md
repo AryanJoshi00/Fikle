@@ -124,7 +124,7 @@ The MVP is the complete version the 10 testers use.
 Bottom navigation has five tabs: **Home, Discover, Kitchen, Plan, Cookbook**. Profile opens from the avatar at the top of each tab's main screen.
 
 - **NAV-01** Tapping the active tab returns to its first screen and scrolls to the top.
-- **NAV-02** Each tab remembers its position when the person switches away.
+- **NAV-02** Each tab remembers its position when the person switches away, also when a slow connection makes the page arrive late.
 - **NAV-03** The browser and phone Back action closes an open sheet first, then goes to the previous screen.
 - **NAV-04** Bottom navigation is hidden during sign-in and onboarding.
 - **NAV-05** Every recipe has its own web address, which works only after sign-in and applies that person's safety rules.
@@ -693,7 +693,7 @@ Ticked items are proven by automated tests, in Chrome and in the engine iPhone S
 - [x] Data is still there after signing in on another phone.
 - [x] One account cannot read another account's data.
 - [x] Every screen works at 360 px and at 200% text size.
-- [ ] Every loading, empty, error and no-connection state has been checked.
+- [x] Every loading, empty, error and no-connection state has been checked.
 - [ ] At least 40 recipes pass the publishing checklist, and `CNT-01` is met.
 
 ### 15.3 Pilot plan

@@ -31,12 +31,14 @@ describe("npm run recipe", () => {
   const dir = mkdtempSync(join(tmpdir(), "fickle-recipe-")), file = join(dir, "data", "recipes", "chole.yaml");
   const run = (...args: string[]) => new Promise<{ ok: boolean; text: string }>((ok) => execFile(process.execPath, ["--experimental-strip-types", "--no-warnings", resolve("scripts/recipe.ts"), ...args], { cwd: dir }, (e, out, err) => ok({ ok: !e, text: out + err })));
   beforeAll(async () => {
+    sharp.cache(false); // otherwise it keeps the pictures open
     mkdirSync(join(dir, "data", "recipes"), { recursive: true }); copyFileSync("data/recipes/chole.yaml", file);
     await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#a40" } }).withExif({ IFD0: { Copyright: "secret-place" } }).jpeg().toFile(join(dir, "in.jpg"));
     await sharp({ create: { width: 300, height: 300, channels: 3, background: "#a40" } }).png().toFile(join(dir, "tiny.png"));
     writeFileSync(join(dir, "notes.txt"), "not a photo");
   });
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  // Windows can keep a folder locked for a moment after a program in it ends.
+  afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }), 90_000);
 
   it("publishes only when every step is done, and takes back a recipe that stops qualifying", async () => {
     expect((await run("publish", "chole")).text).toMatch(/isn't ready:[\s\S]*Not cooked[\s\S]*second person[\s\S]*No photo/);

@@ -223,6 +223,9 @@ test("8. Home, hiding, tabs, Back, settings and feedback", async ({ page }) => {
   // NAV-01 and NAV-02
   await page.goto("/discover?sort=az"); await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(100); await tab(page, "Cookbook"); await expect(page.getByRole("heading", { name: "Cookbook" })).toBeVisible();
   await tab(page, "Discover"); await expect(page).toHaveURL(/sort=az/); await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+  // The same on a slow connection, where the page takes a few seconds to arrive.
+  await tab(page, "Cookbook"); await expect(page.getByRole("heading", { name: "Cookbook" })).toBeVisible(); await page.route("**/discover*", async (r) => { await new Promise((ok) => setTimeout(ok, 3000)); await r.continue(); });
+  await tab(page, "Discover"); await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 12_000 }).toBe(900); await page.unrouteAll({ behavior: "ignoreErrors" });
   await tab(page, "Discover"); await expect(page).toHaveURL(/\/discover$/);
   // Search, filters and Back
   await page.getByRole("link", { name: /Search recipes/ }).click(); await page.getByRole("searchbox").fill("panner"); await page.getByRole("searchbox").press("Enter"); await expect(page.getByRole("heading", { name: "Results for “panner”" })).toBeVisible(); expect(await listed(page)).toContain("paneer-bhurji");
