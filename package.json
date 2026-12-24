@@ -9,12 +9,15 @@
     "start": "next start",
     "test": "vitest run",
     "test:app": "playwright test",
+    "test:iphone": "playwright test -c playwright.iphone.config.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm test",
+    "recipe": "node --experimental-strip-types --no-warnings scripts/recipe.ts",
     "review": "node --experimental-strip-types --no-warnings scripts/review-page.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/db-migrate.ts",
     "accounts:create": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/create-accounts.ts",
-    "tester": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/tester.ts"
+    "tester": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/tester.ts",
+    "pilot": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/pilot.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -35,6 +38,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "fast-check": "^5.0.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

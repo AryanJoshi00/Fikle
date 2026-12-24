@@ -1,0 +1,59 @@
+id: akki-roti
+status: draft
+name: "Akki Roti"
+otherNames: ["Akki Rotti", "Rice Flour Roti"]
+description: "Crisp-edged rice flour rotis from Karnataka with coconut, cumin and green chilli. A quick breakfast with nothing to ferment."
+cuisine: Indian
+region: Karnataka
+photo: null
+meals: [breakfast, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: rice-flour
+servings: 4
+yield: "8 small rotis"
+minutes: { prep: 15, cook: 30, waiting: 5 }
+difficulty: medium
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Tawa or non-stick frying pan", "Banana leaf or baking paper", "Flat spatula"]
+ingredients:
+  - { ingredient: rice-flour, quantity: 1.5, unit: cup, grams: 250, preparation: "fine", role: essential }
+  - { ingredient: coconut, quantity: 0.25, unit: cup, grams: 25, preparation: "grated", role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "very finely chopped", role: essential }
+  - { ingredient: coriander-leaves, quantity: 0.25, unit: cup, grams: 8, preparation: "finely chopped", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: water, quantity: 300, unit: ml, grams: 300, preparation: "warm", role: essential }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, preparation: "for the paper and the tawa", role: essential }
+method:
+  - "Mix the rice flour, coconut, cumin seeds, green chilli, coriander and salt in a bowl."
+  - "Add most of the warm water and mix with your hand for 2 minutes. Add the rest a little at a time until you have a soft, moist dough that holds together. Cover and rest for 5 minutes."
+  - "Divide into 8 balls and keep them covered. Lightly oil a piece of baking paper and pat one ball into a thin round with damp fingers. Patch any cracks."
+  - "Heat a tawa over medium heat. Turn the paper over onto it, press for a few seconds, then peel the paper away."
+  - "Drizzle a few drops of oil around the edge. Cook for 2 minutes until brown spots appear underneath."
+  - "Flip and cook for 1 to 2 minutes more until the middle is set and the edges are crisp. Serve at once and repeat with the rest."
+tips:
+  - "Use fine rice flour. Sieve it if it feels grainy."
+  - "Cracked edges mean the dough is too dry. Wet your hands and work in a little more warm water."
+storage: "Best hot. Refrigerate within 2 hours, eat within 1 day and reheat on the tawa."
+variations:
+  - "Add chopped dill, which is very traditional."
+  - "If you eat onion and carrot, add a finely chopped onion and a little grated carrot to the dough."
+serveWith: ["Coconut chutney", "Chilli chutney"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://organicmandya.com/blogs/recipes/akki-rotti", usedFor: "Weights, warm water, resting and cooking times" }
+    - { url: "https://hebbarskitchen.com/akki-rotti/", usedFor: "Shaping on greased paper and fine flour" }
+    - { url: "https://indianhealthyrecipes.com/akki-roti-recipe-akki-rotti", usedFor: "Dough texture and fixing cracks" }
+  decisions:
+    - "Onion is in most versions and carrot in some. They are variations here so the dish fits the suggested Jain list."
+    - "Ginger is left out because some Jain cooks avoid it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

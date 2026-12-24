@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { currentAccount, getDb } from "@/server/app";
+import { currentAccount, getDb, pilotContact } from "@/server/app";
 import { SignInForm } from "./form";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -16,7 +16,7 @@ export default async function SignIn({ searchParams }: PageProps<"/signin">) {
       <p className="mt-2 text-title">Your personal cooking companion</p>
       <p className="mt-1 text-muted">Find meals that fit your taste, kitchen and day.</p>
       <SignInForm next={typeof next === "string" ? next : ""} />
-      <details className="mt-6"><summary className="min-h-11 py-2 underline underline-offset-4">Trouble signing in?</summary><p className="mt-1 text-muted">Message the person who gave you your username and password. They can give you a new one.</p></details>
+      <details className="mt-6"><summary className="min-h-11 py-2 underline underline-offset-4">Trouble signing in?</summary><p className="mt-1 text-muted">Message {pilotContact()} to get a new password.</p></details>
     </main>
   );
 }

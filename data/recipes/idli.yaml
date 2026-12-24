@@ -1,0 +1,63 @@
+id: idli
+status: draft
+name: "Idli"
+otherNames: ["Steamed Rice Cakes", "Idly"]
+description: "Soft steamed cakes made from rice and urad dal batter that ferments overnight. Light, plain and good with almost any chutney."
+cuisine: Indian
+region: South India
+photo: null
+meals: [breakfast, dinner, snack]
+dishType: breakfast
+style: everyday
+mainIngredient: idli-rice
+servings: 4
+yield: "About 16 idlis"
+minutes: { prep: 30, cook: 20, waiting: 960 }
+difficulty: medium
+spice: none
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+  - needs: steamer
+utensils: ["Idli moulds", "Large bowl with a loose lid", "Spoon"]
+ingredients:
+  - { ingredient: idli-rice, quantity: 1, unit: cup, grams: 200, role: essential }
+  - { ingredient: urad-dal, quantity: 0.5, unit: cup, grams: 100, preparation: "whole or split, skin removed", role: essential }
+  - { ingredient: fenugreek-seeds, quantity: 0.5, unit: tsp, grams: 2, role: essential }
+  - { ingredient: water, quantity: 1, unit: cup, grams: 240, preparation: "cold, for grinding, plus more for soaking", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, preparation: "not iodised, if you have it", role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tsp, grams: 4.5, preparation: "for the moulds", role: essential }
+method:
+  - "Rinse the idli rice and soak it in plenty of water for 6 hours. Rinse the urad dal and soak it with the fenugreek seeds in a separate bowl for the same time."
+  - "Drain the dal and fenugreek. Grind them with about half the measured water, added a little at a time, until white, smooth and fluffy. Stop if the mixer feels hot and let it cool."
+  - "Drain the rice and grind it with the remaining water until it feels like fine semolina."
+  - "Mix the two and the salt in a large bowl with your hand. The batter should be thick but still pour. Leave plenty of room for it to rise."
+  - "Cover loosely and leave in a warm place for 8 to 12 hours, until it has roughly doubled and is full of small bubbles."
+  - "Bring a little water to a boil in the steamer. Oil the moulds. Stir the batter once, gently, and fill the moulds."
+  - "Steam over high heat for 10 to 12 minutes, until a wet knife comes out clean."
+  - "Rest off the heat for 3 minutes, then ease the idlis out with a wet spoon."
+tips:
+  - "In cold weather, leave the batter in a switched-off oven with only the light on. It can take up to 18 hours."
+  - "Fresh urad dal and cold water make the softest idlis. Old dal and a hot mixer make them dense."
+  - "Steaming too long makes them dry."
+storage: "Refrigerate the fermented batter for up to 2 days. Cooked idlis keep for 1 day in the fridge. Steam again to serve."
+variations:
+  - "Soak a spoonful of thick poha with the dal for extra softness."
+  - "Use batter that has lost its fluffiness for dosas."
+serveWith: ["Coconut chutney", "Sambar"]
+safetyNotes:
+  - "Throw the batter away if it smells rotten or shows any mould or pink or black spots. It should smell pleasantly sour."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://indianhealthyrecipes.com/soft-idli-recipe-using-idli-rava", usedFor: "Mixer-grinder amounts, fermenting, steaming and when to throw batter away" }
+    - { url: "https://hebbarskitchen.com/idli-recipe-soft-idli-idli-rava/", usedFor: "Cross-check of the dal and rice amounts and the toothpick test" }
+    - { url: "https://en.wikibooks.org/wiki/Cookbook:Idli", usedFor: "Fermenting temperature, salt and not stirring in the moulds" }
+    - { url: "https://www.jeyashriskitchen.com/idli-recipe/", usedFor: "Fenugreek, keeping the batter cool and signs of over-fermenting" }
+  decisions:
+    - "Uses 1 part dal to 2 parts rice, which suits a mixer-grinder. Stone grinders manage with less dal."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

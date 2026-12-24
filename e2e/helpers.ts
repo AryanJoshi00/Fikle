@@ -31,3 +31,11 @@ export async function onboard(page: Page, username: string, a: Answers = {}) {
 /** The visible label sits over a real checkbox or radio, exactly as a finger would find it. */
 export const choose = (page: Page, name: string) => page.getByRole("dialog").or(page.locator("main")).locator("label").filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }).first().click();
 export const tab = (page: Page, name: string) => page.getByRole("navigation", { name: "Main" }).getByRole("link", { name }).click();
+/** Opens a page whose text has arrived but whose code has not, as on a slow phone. `ready` lets the code through. */
+export async function halfLoaded(page: Page, url: string) {
+  let open: () => void = () => {};
+  const gate = new Promise<void>((ok) => { open = ok; });
+  await page.route("**/_next/static/**/*.js*", async (r) => { await gate; await r.continue(); });
+  await page.goto(url, { waitUntil: "commit" });
+  return async () => { open(); await page.waitForLoadState("load"); await page.waitForLoadState("networkidle"); await page.unrouteAll({ behavior: "ignoreErrors" }); };
+}

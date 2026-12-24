@@ -5,6 +5,7 @@ import { foodOptions } from "@/server/views";
 import { Top } from "@/ui/navigation";
 import { QuickPick } from "@/ui/screens/kitchen";
 import { Matches } from "@/ui/screens/matches";
+import { CatchUp } from "@/ui/catch-up";
 
 export const metadata: Metadata = { title: "Use a few ingredients" };
 /** K6 */
@@ -16,6 +17,7 @@ export default async function Quick({ searchParams }: PageProps<"/kitchen/quick"
       <Top title="Use a few ingredients" back="/kitchen" />
       <QuickPick foods={foodOptions(m)} chosen={chosen} staples={staples} />
       {chosen.length > 0 ? <Matches m={m} person={{ ...person, kitchen: oneTimeKitchen(chosen, person.kitchen, staples) }} /> : <p className="mt-6 text-muted">Add one or more ingredients. This won’t change your saved kitchen.</p>}
+      <CatchUp />
     </>
   );
 }

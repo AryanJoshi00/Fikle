@@ -1,0 +1,60 @@
+id: calabacitas
+status: draft
+name: "Calabacitas"
+otherNames: ["Mexican Zucchini and Corn", "Calabacitas con Elote"]
+description: "Zucchini, sweetcorn and tomato cooked quickly with green chilli and oregano. A light side, or a filling for tacos."
+cuisine: Mexican
+photo: null
+meals: [lunch, dinner]
+dishType: side
+style: everyday
+mainIngredient: zucchini
+servings: 3
+minutes: { prep: 10, cook: 20, waiting: 0 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Wide frying pan with a lid"]
+ingredients:
+  - { ingredient: olive-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential, substitutes: [{ ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, effect: "Milder flavour" }] }
+  - { ingredient: onion, quantity: 0.5, unit: piece, grams: 60, preparation: "finely chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "finely chopped", role: essential }
+  - { ingredient: garlic, quantity: 2, unit: clove, grams: 6, preparation: "finely chopped", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 200, preparation: "chopped", role: essential }
+  - { ingredient: corn, quantity: 1, unit: cup, grams: 150, preparation: "fresh, or frozen and thawed", role: essential }
+  - { ingredient: zucchini, quantity: 2, unit: piece, grams: 400, preparation: "cut into small cubes", role: essential }
+  - { ingredient: cumin-powder, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: dried-oregano, quantity: 0.5, unit: tsp, grams: 0.5, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: lime, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential, substitutes: [{ ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, effect: "Works just as well" }] }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Heat the olive oil in a wide frying pan over medium heat. Cook the onion and green chilli for 4 to 5 minutes until soft and just turning golden. Add the garlic and stir for 30 seconds."
+  - "Add the tomatoes and salt. Cook for 2 minutes until they start to soften."
+  - "Stir in the corn, zucchini, cumin powder and oregano."
+  - "Cover and cook for 6 to 8 minutes, stirring once or twice, until the zucchini is tender but still holds its shape."
+  - "If there is a lot of liquid, cook uncovered for a minute or two. Turn off the heat, stir in the lime juice and top with the coriander."
+tips:
+  - "Take it off the heat a little early. Zucchini keeps softening in its own heat."
+  - "Chop everything before you start, as it cooks fast."
+storage: "Refrigerate for up to 3 days. Reheat in a pan. It is best not frozen, as the zucchini turns watery."
+variations:
+  - "Stir in cooked black beans to make it a main dish."
+  - "Top with crumbled cheese if everyone eating can have milk."
+serveWith: ["Corn tortillas", "Rice and beans", "Sliced avocado"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://mexicanmademeatless.com/calabacitas-con-maiz-or-mexican-zucchini-with-corn-2/", usedFor: "Amounts, order, covered cooking time and storage" }
+    - { url: "https://averiecooks.com/skillet-zucchini-corn-and-peppers-calabacitas", usedFor: "Cumin, oregano and lime at the end" }
+    - { url: "https://www.brandnewvegan.com/?p=26253", usedFor: "Cross-check of the vegetables and not overcooking" }
+    - { url: "https://extension.illinois.edu/diabetes/recipes/calabacitas-sauteed-zucchini", usedFor: "Cross-check of a simple version without cheese" }
+  decisions:
+    - "Cheese is common. It is a variation here so the dish has no milk."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

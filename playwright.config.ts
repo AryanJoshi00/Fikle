@@ -1,12 +1,15 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 
-/** Drives the real built app in Chrome, on a throwaway database. Run `npm run build` first. */
-const PORT = 3210;
-export default defineConfig({
-  testDir: "e2e", outputDir: "test-results", fullyParallel: true, workers: 4, retries: 0, timeout: 45_000, reporter: "line",
-  use: { baseURL: `http://localhost:${PORT}`, channel: "chrome", viewport: { width: 360, height: 740 }, hasTouch: true, timezoneId: "Asia/Kolkata", locale: "en-IN", trace: "retain-on-failure", actionTimeout: 10_000 },
-  webServer: {
-    command: `node e2e/clean.mjs && npx next start -p ${PORT} -H localhost`, url: `http://localhost:${PORT}/api/ping`, timeout: 60_000, reuseExistingServer: false,
-    env: { FICKLE_DATA_DIR: ".data/e2e", DATABASE_URL: "" },
-  },
-});
+/** Drives the real built app on a throwaway database. Run `npm run build` first. */
+export function appTests(port: number, data: string, browser: PlaywrightTestConfig["use"]): PlaywrightTestConfig {
+  return defineConfig({
+    testDir: "e2e", outputDir: `test-results/${data}`, fullyParallel: true, workers: 4, retries: 0, timeout: 45_000, reporter: "line",
+    use: { baseURL: `http://localhost:${port}`, viewport: { width: 360, height: 740 }, hasTouch: true, timezoneId: "Asia/Kolkata", locale: "en-IN", trace: "retain-on-failure", actionTimeout: 10_000, ...browser },
+    webServer: {
+      command: `node e2e/clean.mjs && npx next start -p ${port} -H localhost`, url: `http://localhost:${port}/api/ping`, timeout: 60_000, reuseExistingServer: false,
+      env: { FICKLE_DATA_DIR: `.data/${data}`, DATABASE_URL: "" },
+    },
+  });
+}
+export { devices };
+export default appTests(3210, "e2e", { channel: "chrome" });

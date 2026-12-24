@@ -7,6 +7,7 @@ import { QUESTION, questionLists } from "@/server/questions";
 import { loadDraft } from "@/server/store";
 import { SafetyBadge, StartQuestion } from "@/ui/questions";
 import { StepTop } from "@/ui/step-top";
+import { CatchUp } from "@/ui/catch-up";
 
 export async function generateMetadata({ params }: PageProps<"/start/[step]">): Promise<Metadata> {
   const { step } = await params;
@@ -28,6 +29,7 @@ export default async function Question({ params }: PageProps<"/start/[step]">) {
       <h1 className="mt-6 text-heading font-semibold">{q.title}</h1>
       {q.help && <p className="mt-2 text-muted">{q.help}</p>}
       <div className="mt-6 space-y-6">{safety ? <SafetyBadge /> : <p className="text-small text-muted">Optional. You can change this at any time.</p>}<StartQuestion key={step} step={step} draft={draft} lists={questionLists(x)} optional={optional} /></div>
+      <CatchUp />
     </main>
   );
 }

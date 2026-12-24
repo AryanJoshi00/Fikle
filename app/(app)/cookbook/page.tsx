@@ -4,6 +4,7 @@ import { me } from "@/server/app";
 import { card } from "@/server/views";
 import { ButtonLink, Empty } from "@/ui/parts";
 import { Cookbook, type Saved } from "@/ui/screens/cookbook";
+import { CatchUp } from "@/ui/catch-up";
 
 export const metadata: Metadata = { title: "Cookbook" };
 export default async function CookbookPage() {
@@ -18,6 +19,7 @@ export default async function CookbookPage() {
     <>
       <header className="pt-4"><h1 className="text-heading font-semibold">Cookbook</h1></header>
       {saved.length ? <Cookbook saved={saved} /> : <Empty title="No saved recipes yet" action={<ButtonLink href="/discover">Find something to cook</ButtonLink>}>Tap the bookmark on any recipe to keep it here.</Empty>}
+      <CatchUp />
     </>
   );
 }

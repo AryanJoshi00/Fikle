@@ -5,6 +5,7 @@ import { me } from "@/server/app";
 import { QUESTION, questionLists } from "@/server/questions";
 import { Top } from "@/ui/navigation";
 import { EditQuestion, SafetyBadge } from "@/ui/questions";
+import { CatchUp } from "@/ui/catch-up";
 
 export const metadata: Metadata = { title: "Edit profile" };
 /** M2 */
@@ -17,6 +18,7 @@ export default async function Edit({ params }: PageProps<"/profile/edit/[step]">
       <Top title={q.title} back="/profile" />
       {q.help && <p className="mt-4 text-muted">{q.help}</p>}
       <div className="mt-6 space-y-6">{SAFETY_STEPS.includes(step) && <SafetyBadge />}<EditQuestion key={step} step={step} draft={toDraft(d.person.safety, d.person.tastes)} lists={lists} foodNames={Object.fromEntries(d.person.tastes.favourites.map((id) => [id, x.catalogue.ingredients.get(id)?.name ?? id]))} /></div>
+      <CatchUp />
     </>
   );
 }

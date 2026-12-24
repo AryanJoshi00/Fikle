@@ -10,7 +10,7 @@ import type { Recipe } from "../domain/recipe.ts";
 import { assess } from "../domain/safety.ts";
 import { checkServings } from "../domain/servings.ts";
 import {
-  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type OwnItem, type ShoppingState,
+  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type ShoppingState,
 } from "../domain/shopping.ts";
 import type { Meal } from "../domain/vocabulary.ts";
 import { asAccount, type Db, type Query } from "./db.ts";
@@ -152,6 +152,7 @@ const changeKitchen = <T>(x: Ctx, work: (k: Kitchen) => { kitchen: Kitchen; resu
 export const addIngredient = (x: Ctx, name: string, amount?: KitchenAmount) => changeKitchen(x, (k) => {
   if (name.trim().length > 60) throw new UserError("Use up to 60 characters.");
   const r = addToKitchen(k, name, x.catalogue.ingredients, amount);
+  if (r.result === "kept_as_note" && k.notes.length >= 100) throw new UserError("You already have 100 notes. Remove one first.");
   return { kitchen: r.kitchen, result: { result: r.result, ingredient: x.catalogue.ingredients.findByName(name)?.id } };
 });
 export const addManyToKitchen = (x: Ctx, ids: string[]) => changeKitchen(x, (k) => {
@@ -246,16 +247,21 @@ export const tickItem = (x: Ctx, week: string, ingredient: string, on: boolean) 
   try { return tick(s, l, ingredient, on); } catch { throw new UserError("That item is no longer on the list."); }
 });
 export const tickOwn = (x: Ctx, week: string, id: string, on: boolean) => changeShopping(x, week, (s) => tickOwnItem(s, id, on));
+const checkOwnRoom = (s: ShoppingState) => { if (s.own.length >= 100) throw new UserError("This list already has 100 of your own items."); };
 export const saveOwn = (x: Ctx, week: string, id: string | undefined, input: unknown) => changeShopping(x, week, (s) => {
   const parsed = ownItemInput.safeParse(input);
   if (!parsed.success) throw new UserError(parsed.error.issues[0]!.message);
-  if (!id && s.own.length >= 100) throw new UserError("This list already has 100 of your own items.");
-  return saveOwnItem(s, id && s.own.some((o) => o.id === id) ? id : randomUUID(), parsed.data);
+  const known = id !== undefined && s.own.some((o) => o.id === id);
+  if (!known) checkOwnRoom(s);
+  return saveOwnItem(s, known ? id : randomUUID(), parsed.data);
 });
 export const removeOwn = (x: Ctx, week: string, id: string) => changeShopping(x, week, (s) => removeOwnItem(s, id));
-export const restoreOwn = (x: Ctx, week: string, item: Pick<OwnItem, "name" | "amount" | "ticked">) => changeShopping(x, week, (s) => {
-  const id = randomUUID();
-  return tickOwnItem(saveOwnItem(s, id, ownItemInput.parse({ name: item.name, ...(item.amount ? { amount: item.amount } : {}) })), id, item.ticked);
+/** The screen sends the whole item back. Only these parts are kept. */
+const restoredItem = z.object({ ...ownItemInput.shape, ticked: z.boolean() });
+export const restoreOwn = (x: Ctx, week: string, input: unknown) => changeShopping(x, week, (s) => {
+  const { ticked, ...item } = restoredItem.parse(input), id = randomUUID();
+  checkOwnRoom(s);
+  return tickOwnItem(saveOwnItem(s, id, item), id, ticked);
 });
 export const removeAdded = (x: Ctx, week: string, ingredient: string) => changeShopping(x, week, (s) => removeExtra(s, ingredient));
 /** SHP-10: missing ingredients from a recipe join this week's list. */

@@ -60,6 +60,9 @@ export const getCatalogue = (): Catalogue =>
 export const sessionCookie = () => (isOnline() ? "__Host-fickle" : "fickle");
 export const TIME_ZONE_COOKIE = "fickle-tz";
 
+/** Who testers ask for help (ACC-07), such as "Asha on WhatsApp". Set PILOT_CONTACT; anyone who opens the sign-in page can read it. */
+export const pilotContact = () => process.env["PILOT_CONTACT"]?.trim().slice(0, 100) || "the person who gave you your username and password";
+
 /** Who is signed in. Looked up once per request, and always checked again on the server. */
 export const currentAccount = cache(async (): Promise<Account | undefined> => {
   const token = (await cookies()).get(sessionCookie())?.value;

@@ -11,6 +11,7 @@ import { Icon } from "@/ui/icons";
 import { Seen, Top } from "@/ui/navigation";
 import { ButtonLink, Empty } from "@/ui/parts";
 import { ShoppingScreen, type Line } from "@/ui/screens/shopping";
+import { CatchUp } from "@/ui/catch-up";
 
 export const metadata: Metadata = { title: "Shopping list" };
 /** P4 */
@@ -37,6 +38,7 @@ export default async function Shopping({ searchParams }: PageProps<"/plan/shoppi
         week, main: list.main.map((g) => ({ category: g.category, items: g.items.map(line) })), check: list.pleaseCheck.map(line), basics: list.makeSureYouHave.map(line),
         covered: list.covered.map((id) => nameOf(m, id).toLowerCase()), own: list.own.map(({ id, name, amount, ticked }) => ({ id, name, ticked, ...(amount ? { amount } : {}) })), text: copyText(list),
       }} />
+      <CatchUp />
       <Seen kind="shopping_opened" />
     </>
   );

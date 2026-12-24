@@ -45,7 +45,7 @@ export function FeedbackForm() {
     <div className="mt-6 space-y-6">
       <Choices legend="What is it about?">{[["problem", "Problem"], ["idea", "Idea"], ["recipe_issue", "Recipe issue"], ["other", "Other"]].map(([v, l]) => <Choice key={v} type="radio" name="type" checked={type === v} onChange={() => setType(v!)}>{l}</Choice>)}</Choices>
       <Field label="Your message"><textarea className={input} rows={6} maxLength={4000} value={message} onChange={(e) => { setMessage(e.target.value); setError(""); }} /></Field>
-      <Choices legend="How is Fickle so far? (optional)" hint="1 is poor, 5 is great.">{[1, 2, 3, 4, 5].map((v) => <Choice key={v} type="radio" name="score" checked={score === v} onChange={() => setScore(v)}>{v}</Choice>)}</Choices>
+      <Choices legend="How well do the suggestions suit you? (optional)" hint="1 is not at all, 5 is very well.">{[1, 2, 3, 4, 5].map((v) => <Choice key={v} type="radio" name="score" checked={score === v} onChange={() => setScore(v)}>{v}</Choice>)}</Choices>
       <p className="text-small text-muted">We’ll attach the screen you were on ({screen}) and the app version ({APP_VERSION}).</p>
       <FieldError>{error}</FieldError>
       <Button wide busy={busy} onClick={() => void send()}>Send feedback</Button>

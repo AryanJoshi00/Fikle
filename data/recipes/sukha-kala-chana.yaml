@@ -1,0 +1,68 @@
+id: sukha-kala-chana
+status: draft
+name: "Sukha Kala Chana"
+otherNames: ["Dry Black Chickpeas", "Ashtami Chana", "Sookhe Kale Chane"]
+description: "Small, nutty black chickpeas tossed in dry spices with a sour finish. The festival dish that goes with poori, and good on its own too."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: black-chickpeas
+servings: 4
+minutes: { prep: 10, cook: 45, waiting: 480 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+  - needs: pressure_cooker
+    alternative:
+      needs: [stove]
+      method: "Simmer the soaked chickpeas in a covered pot for 1 to 1.5 hours, topping up with hot water, until one crushes easily between two fingers."
+      verified: false
+utensils: ["Kadhai or wide pan"]
+ingredients:
+  - { ingredient: black-chickpeas, quantity: 1, unit: cup, grams: 200, role: essential }
+  - { ingredient: water, quantity: 3, unit: cup, grams: 720, preparation: "for cooking, plus more for soaking", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 2, unit: piece, grams: 10, preparation: "slit", role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tbsp, grams: 6, role: essential }
+  - { ingredient: chilli-powder, quantity: 1, unit: tsp, grams: 3, role: essential }
+  - { ingredient: mango-powder, quantity: 2, unit: tsp, grams: 5, role: essential, substitutes: [{ ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, effect: "Fresher and lighter. Squeeze it in after turning off the heat" }] }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Rinse the black chickpeas and soak them in plenty of water for 8 hours or overnight. Drain and rinse."
+  - "Put them in a pressure cooker with the measured water, half the salt and half the turmeric. After the first whistle, turn the heat to low and cook for 20 minutes. Let the pressure drop by itself."
+  - "Press a chickpea between two fingers. It should crush easily. If not, cook under pressure for 8 to 10 minutes more. Drain, but keep the cooking water."
+  - "Heat the oil in a kadhai over medium heat. Add the cumin seeds. When they crackle, add the green chillies and stir for a few seconds."
+  - "Turn the heat to low. Stir in the coriander powder, chilli powder and remaining turmeric and salt, then straight away add a ladle of the cooking water so the spices don't burn."
+  - "Add the chickpeas and another ladle of the cooking water. Cook over medium heat for 10 to 12 minutes, stirring now and then, until the liquid dries up and the spices coat them."
+  - "Stir in the amchur, taste for salt and top with the coriander."
+tips:
+  - "Old chickpeas can stay hard however long they soak. Buy them from a shop that sells a lot of them."
+  - "Leftover cooking water is full of flavour. Use it in dal or to knead roti dough."
+storage: "Refrigerate for up to 3 days. Reheat with a splash of water."
+variations:
+  - "Fry a spoonful of grated ginger with the chillies if everyone eating has it."
+  - "Toss with chopped tomato and cucumber for a quick chaat."
+serveWith: ["Poori", "Roti", "Sooji halwa"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://myfoodstory.com/kala-chana/", usedFor: "Amounts for one cup of chickpeas and reducing the cooking liquid" }
+    - { url: "https://kalimirchbysmita.com/sukhe-kaale-chane/", usedFor: "Weights, whistles and the dry spice finish" }
+    - { url: "https://www.ruchiskitchen.com/?p=8464", usedFor: "Soaking, the finger test and open pot time" }
+    - { url: "https://pipingpotcurry.com/instant-pot-kala-chana-black-chickpeas/", usedFor: "Low-heat pressure time and what to do if they stay hard" }
+  decisions:
+    - "Hing is common here. It is left out because many brands contain wheat."
+    - "Ginger is in some versions. It is only a variation here, because some Jain cooks avoid it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

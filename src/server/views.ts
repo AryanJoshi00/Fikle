@@ -6,7 +6,7 @@ import { atHome, matchRecipe, substituteAtHome } from "../domain/matching.ts";
 import { DIET_NAME } from "../domain/onboarding.ts";
 import { cuisineKey, isAtHome } from "../domain/person.ts";
 import type { Ranked } from "../domain/ranking.ts";
-import type { Recipe } from "../domain/recipe.ts";
+import { smallPhoto, type Recipe } from "../domain/recipe.ts";
 import { allergyNotice, allowedSubstitutes, allowedVideos, assess, equipmentNote } from "../domain/safety.ts";
 import { fitsDiet } from "../domain/search.ts";
 import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
@@ -33,9 +33,11 @@ export function tagsFor(r: Recipe, m: Me): string[] {
 
 export interface Card {
   id: string; name: string; time: string; cuisine: string; tags: string[]; saved: boolean; draft: boolean;
-  photo: { src: string; alt: string } | null; reason?: string; note?: string; planMeal: string;
+  photo: PhotoView | null; reason?: string; note?: string; planMeal: string;
 }
-export const photoOf = (r: Recipe) => (r.photo ? { src: `/photos/${r.photo.file}`, alt: r.photo.description } : null);
+export interface PhotoView { src: string; small: string; alt: string }
+/** Each photo is stored large and small (see scripts/recipe.ts), so lists stay quick on a phone. */
+export const photoOf = (r: Recipe): PhotoView | null => (r.photo ? { src: `/photos/${r.photo.file}`, small: `/photos/${smallPhoto(r.photo.file)}`, alt: r.photo.description } : null);
 /** HOM-07. The time includes any soaking, so nobody is caught out. */
 export function card(r: Recipe, m: Me, more: { reason?: string | undefined; note?: string | undefined } = {}): Card {
   const wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";

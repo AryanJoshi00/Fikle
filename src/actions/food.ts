@@ -56,9 +56,9 @@ export async function cookPlannedAction(dish: string, cooked: boolean) { return 
 
 export async function tickAction(week: string, food: string, ticked: boolean) { return act((x) => s.tickItem(x, day.parse(week), id.parse(food), on.parse(ticked))); }
 export async function tickOwnAction(week: string, item: string, ticked: boolean) { return act((x) => s.tickOwn(x, day.parse(week), id.parse(item), on.parse(ticked))); }
-export async function saveOwnAction(week: string, item: string | undefined, input: unknown) { return act((x) => s.saveOwn(x, day.parse(week), item, input)); }
+export async function saveOwnAction(week: string, item: string | undefined, input: unknown) { return act((x) => s.saveOwn(x, day.parse(week), id.optional().parse(item), input)); }
 export async function removeOwnAction(week: string, item: string) { return act((x) => s.removeOwn(x, day.parse(week), id.parse(item))); }
-export async function restoreOwnAction(week: string, item: { name: string; amount?: string; ticked: boolean }) { return act((x) => s.restoreOwn(x, day.parse(week), item)); }
+export async function restoreOwnAction(week: string, item: { name: string; amount?: string | undefined; ticked: boolean }) { return act((x) => s.restoreOwn(x, day.parse(week), item)); }
 export async function removeAddedAction(week: string, food: string) { return act((x) => s.removeAdded(x, day.parse(week), id.parse(food))); }
 export async function addMissingAction(recipe: string, list: string[], n: number) { return act((x) => s.addMissing(x, id.parse(recipe), ids.parse(list), servings.parse(n))); }
 export async function boughtAction(week: string) { return act((x) => s.boughtToKitchen(x, day.parse(week))); }

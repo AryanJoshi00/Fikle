@@ -28,6 +28,8 @@ g("basmati-rice", "Basmati rice", "basmati", { ...staple, varietyOf: "rice", mad
 g("jasmine-rice", "Jasmine rice", "thai rice", { varietyOf: "rice", madeFrom: ["rice"] });
 g("arborio-rice", "Risotto rice", "arborio rice, carnaroli rice", { madeFrom: ["rice"] });
 g("japanese-rice", "Japanese short-grain rice", "sushi rice", { madeFrom: ["rice"] });
+g("glutinous-rice", "Thai sticky rice", "glutinous rice, sticky rice, sweet rice", { madeFrom: ["rice"], note: "Has no gluten, despite its other name." });
+g("idli-rice", "Idli rice", "parboiled rice, ukda chawal", { madeFrom: ["rice"] });
 g("poha", "Thick poha", "poha, flattened rice, beaten rice, aval, chivda, jada poha", { madeFrom: ["rice"] });
 g("rice-flour", "Rice flour", "chawal ka atta", { madeFrom: ["rice"] });
 g("besan", "Besan", "gram flour, chickpea flour", { ...staple, madeFrom: ["chickpeas"] });
@@ -132,7 +134,8 @@ f("tamarind", "Tamarind", "imli");
 f("kokum", "Kokum", "");
 f("raisins", "Raisins", "kishmish", { mayContain: ["sulphite"] });
 f("olives", "Olives", "", { mayContain: ["sulphite"] });
-f("mango-powder", "Amchur", "dry mango powder");
+f("mango", "Ripe mango", "mango, aam");
+f("mango-powder", "Amchur", "dry mango powder", { madeFrom: ["mango"] });
 
 const d = group("Dairy and eggs");
 d("milk", "Milk", "doodh, cow milk", { liquid: true, ...staple, contains: ["milk"], traits: ["dairy"] });

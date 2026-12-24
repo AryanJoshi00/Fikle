@@ -73,10 +73,27 @@ export const recipeSchema = z.strictObject({
     cookedOn: date.nullable(),
     allergenReviewer: text.nullable(),
     reviewedOn: date.nullable(),
+    /** What the reviewer checked, from `allergenFingerprint`. If the ingredients change later, the check no longer counts. */
+    reviewedVersion: text.nullable().default(null),
   }),
 });
 export type Recipe = z.infer<typeof recipeSchema>;
+/** `chole.webp` is 1200 pixels wide and `chole-small.webp` 480. */
+export const smallPhoto = (file: string): string => file.replace(/(\.[a-z]+)$/, "-small$1");
 export type RecipeLine = Recipe["ingredients"][number];
+
+/**
+ * A short code for everything the allergen check covers: the ingredients, optional ones and substitutes included,
+ * and what Fickle has recorded about each. It changes if any of those change.
+ */
+export function allergenFingerprint(r: Recipe, list: IngredientList): string {
+  const ids = [...new Set([...r.ingredients.flatMap((l) => [l.ingredient, ...l.substitutes.map((s) => s.ingredient)]), ...r.videos.flatMap((v) => v.alsoUses)])].sort();
+  const text = JSON.stringify(ids.map((id) => { const i = list.get(id); return i ? [id, [...i.allergens].sort(), [...i.allTraits].sort(), [...i.sources].sort(), [...i.possibleSources].sort()] : [id]; }));
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) { const ch = text.charCodeAt(i); a = Math.imul(a ^ ch, 2654435761); b = Math.imul(b ^ ch, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return `v1-${(4294967296 * (2097151 & b) + (a >>> 0)).toString(36)}`;
+}
 
 /** Every reason a recipe cannot be published yet (CNT-02 to CNT-07). Empty means ready. */
 export function publishingProblems(r: Recipe, list: IngredientList): string[] {
@@ -84,6 +101,7 @@ export function publishingProblems(r: Recipe, list: IngredientList): string[] {
   if (!r.record.cookedOn) out.push("Not cooked from these instructions yet");
   if (!r.record.allergenReviewer || !r.record.reviewedOn) out.push("Allergens not checked by a second person");
   else if (r.record.allergenReviewer.trim().toLowerCase() === r.record.author.trim().toLowerCase()) out.push("Reviewer must not be the author");
+  else if (r.record.reviewedVersion !== allergenFingerprint(r, list)) out.push("Ingredients changed since the allergen check, so it needs checking again");
   if (!r.photo) out.push("No photo");
   if (r.equipment.some((e) => e.alternative && !e.alternative.verified)) out.push("Alternative method not tested");
   for (const l of r.ingredients) {

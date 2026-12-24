@@ -1,0 +1,58 @@
+id: kosambari
+status: draft
+name: "Kosambari"
+otherNames: ["Moong Dal Salad", "Southekayi Kosambari", "Koshimbir"]
+description: "A fresh Karnataka salad of soaked moong dal, cucumber, coconut and lemon. There is no cooking at all."
+cuisine: Indian
+region: Karnataka
+photo: null
+meals: [lunch, dinner, snack]
+dishType: side
+style: everyday
+mainIngredient: moong-dal
+servings: 4
+minutes: { prep: 15, cook: 0, waiting: 180 }
+difficulty: easy
+spice: mild
+equipment: []
+utensils: ["Mixing bowl", "Sieve"]
+ingredients:
+  - { ingredient: moong-dal, quantity: 0.5, unit: cup, grams: 100, role: essential }
+  - { ingredient: cucumber, quantity: 1, unit: piece, grams: 200, preparation: "seeds removed, finely chopped", role: essential }
+  - { ingredient: coconut, quantity: 0.25, unit: cup, grams: 25, preparation: "grated", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "very finely chopped", role: essential }
+  - { ingredient: coriander-leaves, quantity: 0.25, unit: cup, grams: 8, preparation: "chopped", role: essential }
+  - { ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+method:
+  - "Rinse the moong dal until the water runs clear. Cover with plenty of fresh drinking water and soak in the fridge for 3 hours."
+  - "Bite a grain. It should be tender with no chalky middle. If it is still hard, soak for 30 to 60 minutes more."
+  - "Drain in a sieve for 10 minutes, shaking off as much water as you can."
+  - "Mix the dal with the cucumber, coconut, green chilli and coriander."
+  - "Just before serving, stir in the lemon juice and salt."
+tips:
+  - "Salt draws water out of the cucumber, so add it only at the last moment."
+  - "Slit the chilli instead of chopping it, and take it out before serving, for a milder salad."
+storage: "Keep the drained dal and vegetables apart in the fridge and use them the same day. Refrigerate leftovers at once and eat within 1 day."
+variations:
+  - "Pour over hot oil with popped mustard seeds and curry leaves if everyone eating can have mustard. This is the traditional finish."
+  - "If you eat carrot, add a grated one."
+  - "Add a little grated raw mango."
+serveWith: ["Lemon rice", "Dal and rice", "Any South Indian meal"]
+safetyNotes:
+  - "The dal is eaten raw after soaking. Use clean water, keep it in the fridge while it soaks, and throw it away if it smells sour or feels slimy. If you are pregnant, very young, elderly or have a weak immune system, cook the soaked dal first: simmer it until just tender, then cool it."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://organicmandya.com/blogs/recipes/kosambari", usedFor: "Weights, soaking in the fridge, testing a grain and storage" }
+    - { url: "https://www.sailusfood.com/kosambari-recipe-moong-dal-salad", usedFor: "Amounts, and mustard seasoning as optional" }
+    - { url: "https://rachnacooks.com/kosambari/", usedFor: "Cross-check of lemon, coconut and when to add salt" }
+  decisions:
+    - "The mustard seed seasoning is a variation, so people with a mustard allergy can have it."
+    - "Carrot is in some versions. It is a variation here so the dish fits the suggested Jain list."
+    - "The advice to cook the dal for people at higher risk is our own, as a precaution."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

@@ -109,5 +109,13 @@
   "jaggery": { "fdcId": 168833, "approximate": "Uses brown sugar" },
   "fish-sauce": { "fdcId": 174531 },
   "vinegar": { "fdcId": 172237 },
-  "vegetable-stock": { "fdcId": 171583 }
+  "vegetable-stock": { "fdcId": 171583 },
+  "bajra-flour": { "fdcId": 172023, "approximate": "Uses general millet flour" },
+  "black-chickpeas": { "fdcId": 173756, "approximate": "Uses ordinary chickpeas, so fibre reads a little low" },
+  "bottle-gourd": { "fdcId": 169232 },
+  "masoor-dal": { "fdcId": 174284 },
+  "mango": { "fdcId": 169910 },
+  "glutinous-rice": { "fdcId": 168883 },
+  "idli-rice": { "fdcId": 169758, "approximate": "Uses parboiled long-grain rice" },
+  "cauliflower": { "fdcId": 169986 }
 }

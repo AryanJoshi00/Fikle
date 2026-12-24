@@ -1,0 +1,58 @@
+id: neer-dosa
+status: draft
+name: "Neer Dosa"
+otherNames: ["Neer Dose", "Mangalorean Rice Crepes"]
+description: "Soft, lacy white crepes made from a thin rice and coconut batter. You soak and grind, but there is no fermenting."
+cuisine: Indian
+region: Karnataka
+photo: null
+meals: [breakfast, dinner]
+dishType: breakfast
+style: everyday
+mainIngredient: rice
+servings: 4
+yield: "About 10 dosas"
+minutes: { prep: 15, cook: 25, waiting: 240 }
+difficulty: medium
+spice: none
+equipment:
+  - needs: stove
+  - needs: mixer_blender
+utensils: ["Non-stick or well-seasoned pan with a lid", "Ladle"]
+ingredients:
+  - { ingredient: rice, quantity: 1.25, unit: cup, grams: 250, preparation: "uncooked, such as sona masuri", role: essential }
+  - { ingredient: coconut, quantity: 0.25, unit: cup, grams: 25, preparation: "grated", role: essential }
+  - { ingredient: water, quantity: 2, unit: cup, grams: 480, preparation: "for the batter, plus more for soaking", role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: neutral-oil, quantity: 1, unit: tbsp, grams: 13.5, preparation: "for the pan", role: essential }
+method:
+  - "Rinse the rice well and soak it in plenty of water for 4 hours or overnight. Drain."
+  - "Grind the rice and coconut with about a third of the measured water until completely smooth. Rub a little between your fingers. It should not feel gritty."
+  - "Pour into a bowl and stir in the salt and the remaining water. The batter should be as thin as buttermilk."
+  - "Heat the pan over medium-high heat until a drop of water sizzles at once. Wipe it with a little oil."
+  - "Stir the batter from the bottom. Pour a ladleful from the edge of the pan inwards, tilting to fill the gaps. Little holes should form straight away."
+  - "Cover and cook for about 1 minute, until the top is set and the edges lift. Don't brown it or flip it."
+  - "Fold into a triangle and lift out. Oil the pan lightly and stir the batter before each one. Keep the cooked dosas apart until they cool a little."
+tips:
+  - "No holes means the pan is too cool or the batter too thick."
+  - "If they tear, the batter is too thin or not smooth enough. Stir in a spoonful of rice flour."
+storage: "Refrigerate leftover batter and use it the next day, stirred well. Cooked dosas are best the same day."
+variations:
+  - "Use coconut milk in place of the grated coconut and a little of the water."
+  - "Fill with grated coconut and jaggery for a sweet version."
+serveWith: ["Coconut chutney", "Sambar", "Vegetable or fish curry"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.sanjanafeasts.co.uk/2020/05/neer-dosa/", usedFor: "Weights, total water and fixing problems" }
+    - { url: "https://indianhealthyrecipes.com/neer-dosa-recipe/", usedFor: "Soaking, smooth grinding and pouring" }
+    - { url: "https://www.sailusfood.com/neer-dosa-recipe", usedFor: "Coconut amount, cooking covered and keeping batter" }
+    - { url: "https://www.archanaskitchen.com/magalorean-neer-dosa-recipe-savory-rice-coconut-crepe", usedFor: "Rice type and keeping dosas apart" }
+  decisions:
+    - "Sources use anything from no coconut to one part for every two of rice. A small amount is used here for flavour and softness."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

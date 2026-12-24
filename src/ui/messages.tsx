@@ -44,6 +44,13 @@ export function Messages({ children }: { children: ReactNode }) {
     return r;
   }, [say]);
 
+  // Safari does not focus a button when it is tapped, so a closing sheet would not know where to return to (QLT-05).
+  useEffect(() => {
+    const focus = (e: MouseEvent) => { const b = (e.target as Element | null)?.closest?.("button"); if (b && !b.contains(document.activeElement)) b.focus({ preventScroll: true }); };
+    document.addEventListener("click", focus, true);
+    return () => document.removeEventListener("click", focus, true);
+  }, []);
+
   // Five seconds, but never while someone is reaching for the button.
   useEffect(() => {
     if (!message || held) return;

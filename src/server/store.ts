@@ -57,12 +57,15 @@ export async function loadDraft(q: Query): Promise<Draft> {
   return draftSchema.parse(row?.draft ?? {});
 }
 export const saveDraft = (q: Query, d: Draft) => q("update fickle.profiles set draft = $1::text::jsonb, updated_at = now() where account_id = fickle.me()", [JSON.stringify(d)]);
+// Each record is checked again just before it is written, so nothing unreadable can ever be stored.
 export const saveProfile = (q: Query, p: Pick<Person, "safety" | "tastes">) =>
-  q("update fickle.profiles set safety = $1::text::jsonb, tastes = $2::text::jsonb, updated_at = now() where account_id = fickle.me()", [JSON.stringify(p.safety), JSON.stringify(p.tastes)]);
+  q("update fickle.profiles set safety = $1::text::jsonb, tastes = $2::text::jsonb, updated_at = now() where account_id = fickle.me()", [JSON.stringify(p.safety), JSON.stringify(tastesSchema.parse(p.tastes))]);
 export const saveHomeOrder = (q: Query, o: DayOrder) => q("update fickle.profiles set home_order = $1::text::jsonb where account_id = fickle.me()", [JSON.stringify(o)]);
-export const saveKitchen = (q: Query, k: Kitchen) =>
-  q("update fickle.kitchens set items = $1::text::jsonb, staples = $2::text::jsonb, notes = $3::text::jsonb, updated_at = now() where account_id = fickle.me()",
+export const saveKitchen = async (q: Query, kitchen: Kitchen) => {
+  const k = kitchenSchema.parse(kitchen);
+  await q("update fickle.kitchens set items = $1::text::jsonb, staples = $2::text::jsonb, notes = $3::text::jsonb, updated_at = now() where account_id = fickle.me()",
     [JSON.stringify(k.items), JSON.stringify(k.staples), JSON.stringify(k.notes)]);
+};
 
 /** Writes only the dishes that changed. */
 export async function savePlan(q: Query, before: Plan, after: Plan): Promise<void> {
@@ -83,7 +86,7 @@ export async function loadShopping(q: Query, week: string): Promise<ShoppingStat
 }
 export const saveShopping = (q: Query, week: string, s: ShoppingState) =>
   q(`insert into fickle.shopping_weeks (account_id, week, state) values (fickle.me(), $1::text::date, $2::text::jsonb)
-    on conflict (account_id, week) do update set state = excluded.state, updated_at = now()`, [weekStart(week), JSON.stringify(s)]);
+    on conflict (account_id, week) do update set state = excluded.state, updated_at = now()`, [weekStart(week), JSON.stringify(shoppingStateSchema.parse(s))]);
 
 export type EventKind = "onboarded" | "shown" | "opened" | "saved" | "planned" | "cooked" | "rated" | "hidden" | "search_empty" | "kitchen_match" | "shopping_opened" | "feedback_sent";
 export async function record(q: Query, kind: EventKind, x: { recipeId?: string; planEntry?: string; at?: number } = {}): Promise<string> {

@@ -55,6 +55,20 @@ const EXPECTED: Record<string, { allergens: Allergen[]; diets: string[]; jain: b
   "chicken-teriyaki-bowl": { allergens: ["soy", "wheat_gluten"], diets: ["non_vegetarian"], jain: false },
   "baked-lemon-fish": { allergens: ["fish"], diets: ["pescatarian", "non_vegetarian"], jain: false },
   "garlic-prawn-pasta": { allergens: ["wheat_gluten", "crustacean", "sulphite"], diets: ["pescatarian", "non_vegetarian"], jain: false },
+  "sukha-kala-chana": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "sabut-moong-dal": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "lauki-chana-dal": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "khatta-meetha-kaddu": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "panchmel-dal": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "gobi-matar": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "matar-pulao": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "bajra-rotla": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "akki-roti": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "neer-dosa": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "idli": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "kosambari": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "mango-sticky-rice": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: true },
+  "calabacitas": { allergens: [], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
 };
 
 describe("every recipe against every rule", () => {
@@ -98,6 +112,7 @@ describe("safety rules", () => {
     expect(statusOf(["chickpeas"], allergicTo([], ["besan"]))).toBe("blocked");
     expect(statusOf(["coconut-milk"], allergicTo([], ["coconut-oil"]))).toBe("blocked");
     expect(statusOf(["rice"], allergicTo([], ["besan"]))).toBe("eligible");
+    expect(statusOf(["mango-powder"], allergicTo([], ["mango"]))).toBe("blocked");
   });
   it("blocks vague 'may contain' foods for a specific allergy", () => {
     expect(statusOf(["green-curry-paste"], allergicTo([], ["prawns"]))).toBe("blocked");

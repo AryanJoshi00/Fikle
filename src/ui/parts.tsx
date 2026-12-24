@@ -90,11 +90,11 @@ export function Empty({ title, children, action }: { title: string; children?: R
 }
 
 /** A fixed shape, so the page never jumps while a photo loads (QLT-08). */
-export function Photo({ photo, className, eager = false }: { photo: { src: string; alt: string } | null; className?: string; eager?: boolean }) {
+export function Photo({ photo, className, eager = false, width = "min(100vw, 480px)" }: { photo: { src: string; small: string; alt: string } | null; className?: string; eager?: boolean; width?: string }) {
   return (
     <div className={cx("relative flex items-center justify-center overflow-hidden bg-soft text-edge", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {photo ? <img src={photo.src} alt={photo.alt} loading={eager ? "eager" : "lazy"} className="absolute inset-0 size-full object-cover" /> : <Icon name="photo" className="size-8" />}
+      {photo ? <img src={photo.src} srcSet={`${photo.small} 480w, ${photo.src} 1200w`} sizes={width} alt={photo.alt} loading={eager ? "eager" : "lazy"} className="absolute inset-0 size-full object-cover" /> : <Icon name="photo" className="size-8" />}
     </div>
   );
 }

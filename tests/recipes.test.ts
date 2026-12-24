@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes, nutritionTable, publishedRecipes } from "../src/catalogue.ts";
 import { estimateNutrition, nutritionTags } from "../src/domain/nutrition.ts";
-import { publishingProblems, readRecipe } from "../src/domain/recipe.ts";
+import { allergenFingerprint, publishingProblems, readRecipe } from "../src/domain/recipe.ts";
 
 const recipes = loadAllRecipes();
 const table = nutritionTable();
@@ -47,7 +47,7 @@ describe("drafts and publishing", () => {
     const r = structuredClone(recipes.find((x) => x.id === "kanda-poha")!);
     r.status = "published";
     r.photo = { file: "a.jpg", description: "A bowl of poha", rights: "Own photo" };
-    r.record = { ...r.record, cookedOn: "2026-12-25", allergenReviewer: "Someone else", reviewedOn: "2026-12-26" };
+    r.record = { ...r.record, cookedOn: "2026-12-25", allergenReviewer: "Someone else", reviewedOn: "2026-12-26", reviewedVersion: allergenFingerprint(r, ingredients) };
     return r;
   };
   it("accepts a finished recipe", () => { expect(readRecipe(ready(), ingredients).status).toBe("published"); });
@@ -59,6 +59,14 @@ describe("drafts and publishing", () => {
     }
     const r = ready();
     expect(() => readRecipe({ ...r, record: { ...r.record, allergenReviewer: r.record.author } }, ingredients)).toThrow(/must not be the author/);
+  });
+  it("needs a new allergen check when an ingredient, a substitute or what we know about one changes", () => {
+    const r = ready(), line = r.ingredients.findIndex((l) => l.ingredient !== r.mainIngredient);
+    const swapped = structuredClone(r); swapped.ingredients[line]!.ingredient = "paneer";
+    const extra = structuredClone(r); extra.ingredients[line]!.substitutes.push({ ingredient: "cashews", quantity: 1, unit: "g", grams: 1, effect: "Nutty" });
+    for (const x of [swapped, extra]) expect(() => readRecipe(x, ingredients)).toThrow(/needs checking again/);
+    const amount = structuredClone(r); amount.ingredients[line]!.grams += 5; amount.method.push("Serve.");
+    expect(readRecipe(amount, ingredients).status).toBe("published");
   });
   it("lists what each draft still needs", () => {
     for (const r of recipes) expect(publishingProblems(r, ingredients).length).toBeGreaterThanOrEqual(3);

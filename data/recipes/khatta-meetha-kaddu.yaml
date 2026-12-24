@@ -1,0 +1,66 @@
+id: khatta-meetha-kaddu
+status: draft
+name: "Khatta Meetha Kaddu"
+otherNames: ["Sweet and Sour Pumpkin", "Kaddu ki Sabzi", "Bhandare wali Kaddu"]
+description: "Pumpkin cooked soft with fenugreek and fennel seeds, then balanced with jaggery and amchur. Ready in about half an hour."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: side
+style: everyday
+mainIngredient: pumpkin
+servings: 3
+minutes: { prep: 10, cook: 20, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Kadhai or heavy pan with a lid"]
+ingredients:
+  - { ingredient: pumpkin, quantity: 500, unit: g, grams: 500, preparation: "peeled, seeds removed, cut into 2 cm cubes", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: fenugreek-seeds, quantity: 0.5, unit: tsp, grams: 2, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: fennel-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: dried-red-chilli, quantity: 2, unit: piece, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: salt, quantity: 0.75, unit: tsp, grams: 4.5, role: essential }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, role: essential }
+  - { ingredient: jaggery, quantity: 1, unit: tbsp, grams: 15, preparation: "crumbled", role: essential, substitutes: [{ ingredient: sugar, quantity: 1, unit: tbsp, grams: 12, effect: "Cleaner sweetness without the caramel taste" }] }
+  - { ingredient: mango-powder, quantity: 1.5, unit: tsp, grams: 4, role: essential, substitutes: [{ ingredient: lemon, quantity: 2, unit: tsp, grams: 10, effect: "Lighter sourness. Add it after turning off the heat" }] }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Heat the oil in a kadhai over medium heat. Add the fenugreek seeds, cumin seeds and fennel seeds. Stir for about 20 seconds, until the fenugreek turns golden but not dark."
+  - "Add the dried red chillies and green chilli and stir for a few seconds."
+  - "Add the pumpkin, turmeric, chilli powder, coriander powder and salt. Stir for 2 minutes until every piece is coated."
+  - "Add the water, cover and cook over low heat for 12 to 15 minutes, stirring gently once or twice, until a knife slides through the pumpkin. Add a splash more water if it sticks."
+  - "Stir in the jaggery and amchur. Cook uncovered for 2 to 3 minutes until glossy."
+  - "Crush a few pieces with the back of the spoon to thicken it, and top with the coriander."
+tips:
+  - "Add the sour and sweet only once the pumpkin is tender. Added early, they slow the cooking."
+  - "Burnt fenugreek tastes bitter. If it turns dark brown, start again with fresh oil."
+storage: "Refrigerate for up to 3 days. Reheat in a pan."
+variations:
+  - "Use mustard oil for the traditional flavour if everyone eating can have mustard. Heat it until it just smokes, then let it cool slightly before adding the seeds."
+  - "Stir in a pinch of kasuri methi at the end."
+serveWith: ["Poori", "Roti", "Dal and rice"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.funfoodfrolic.com/khatta-meetha-kaddu/", usedFor: "Weights, slow covered cooking and when to add the sour and sweet" }
+    - { url: "https://rachnacooks.com/khatta-meetha-kaddu-pumpkin-curry-recipe", usedFor: "A lighter amount of oil and lemon as an option" }
+    - { url: "https://www.nishamadhulika.com/en/2364-kaddu_ki_khatti_meethi_sabji.html", usedFor: "Seed seasoning and covered cooking times" }
+    - { url: "https://www.sbs.com.au/food/the-cook-up-with-adam-liaw/recipe/sweet-and-sour-pumpkin-with-puri/smlu6cikj", usedFor: "Cross-check of the sweet and sour balance" }
+  decisions:
+    - "Mustard oil and mustard seeds are traditional. They are left out so people with a mustard allergy can have it, and mustard oil is a variation."
+    - "Hing is common here. It is left out because many brands contain wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

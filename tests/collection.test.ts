@@ -3,8 +3,9 @@ import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes } from "../src/catalogue.ts";
 import type { Recipe } from "../src/domain/recipe.ts";
 import { fitsDiet } from "../src/domain/search.ts";
-import type { Allergen, Trait } from "../src/domain/vocabulary.ts";
-import { catalogue } from "./helpers.ts";
+import { assess } from "../src/domain/safety.ts";
+import { JAIN_SUGGESTED, type Allergen, type Trait } from "../src/domain/vocabulary.ts";
+import { catalogue, profile } from "./helpers.ts";
 
 /** PRD 12.1: what the launch collection must contain. Optional ingredients count, as they do for safety. */
 const recipes = loadAllRecipes();
@@ -36,8 +37,33 @@ const MINIMUM: [string, number, (r: Recipe) => boolean][] = [
 it.each(MINIMUM)("has enough recipes: %s (at least %i)", (_name, min, test) => {
   expect(recipes.filter(test).length).toBeGreaterThanOrEqual(min);
 });
-it("has 26 Indian and 14 international recipes from at least 6 regions", () => {
-  expect(recipes.filter((r) => r.cuisine === "Indian")).toHaveLength(26);
-  expect(recipes).toHaveLength(40);
+it("has at least 26 Indian and 14 international recipes from at least 6 regions, mostly Indian", () => {
+  const indian = recipes.filter((r) => r.cuisine === "Indian").length;
+  expect(indian).toBeGreaterThanOrEqual(26);
+  expect(recipes.length - indian).toBeGreaterThanOrEqual(14);
+  expect(indian / recipes.length).toBeLessThanOrEqual(0.75);
   expect(new Set(recipes.flatMap((r) => r.region ?? [])).size).toBeGreaterThanOrEqual(6);
+});
+
+/** CNT-01 needs 12 recipes for each real tester. These are the strictest likely profiles, checked with the same rules the app uses. */
+const count = (diet: object, allergens: string[], equipment: string[] | null = null) => {
+  const p = profile({ diet, equipment, allergies: allergens.length ? { answer: "some", allergens, ingredients: [] } : { answer: "none" } });
+  const ok = recipes.filter((r) => assess(r, p, ingredients).status === "eligible");
+  return { all: ok.length, breakfast: ok.filter((r) => meal(r, "breakfast")).length, dinner: ok.filter((r) => meal(r, "dinner")).length };
+};
+const jainDiet = { pattern: "jain", confirmed: true, exclusions: JAIN_SUGGESTED.map((trait) => ({ trait })) };
+it.each([
+  ["Jain without milk", jainDiet, ["milk"]], ["Jain without wheat", jainDiet, ["wheat_gluten"]], ["Jain without mustard", jainDiet, ["mustard"]],
+  ["Jain without milk or wheat", jainDiet, ["milk", "wheat_gluten"]], ["Jain without nuts", jainDiet, ["peanut", "tree_nut"]],
+  ["vegan", { pattern: "vegan" }, []], ["vegan without wheat", { pattern: "vegan" }, ["wheat_gluten"]], ["vegan without soy or wheat", { pattern: "vegan" }, ["soy", "wheat_gluten"]],
+  ["vegetarian without milk or wheat", { pattern: "vegetarian" }, ["milk", "wheat_gluten"]],
+] as [string, object, string[]][])("%s: at least 12 recipes, with 3 breakfasts and 6 dinners", (_name, diet, allergens) => {
+  const n = count(diet, allergens);
+  expect(n.all, JSON.stringify(n)).toBeGreaterThanOrEqual(12);
+  expect(n.breakfast, JSON.stringify(n)).toBeGreaterThanOrEqual(3);
+  expect(n.dinner, JSON.stringify(n)).toBeGreaterThanOrEqual(6);
+});
+it("someone Jain, or vegan without wheat, who owns only a stove and avoids milk still has 12 recipes", () => {
+  expect(count(jainDiet, ["milk"], ["stove"]).all).toBeGreaterThanOrEqual(12);
+  expect(count({ pattern: "vegan" }, ["wheat_gluten"], ["stove"]).all).toBeGreaterThanOrEqual(12);
 });

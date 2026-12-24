@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { agreeAction, signOutAction } from "@/actions/account";
-import { hasAgreed, requireAccount } from "@/server/app";
+import { hasAgreed, pilotContact, requireAccount } from "@/server/app";
 import { ConsentText } from "@/ui/consent-text";
 import { Button, Notice } from "@/ui/parts";
 
@@ -14,7 +14,7 @@ export default async function Consent({ searchParams }: PageProps<"/consent">) {
     <main className="px-4 py-10">
       <h1 className="mb-6 text-heading font-semibold">Before you start</h1>
       {(await searchParams)["problem"] && <Notice role="alert"><p>Something went wrong. Please try again.</p></Notice>}
-      <ConsentText />
+      <ConsentText contact={pilotContact()} />
       <form action={agreeAction} className="mt-8"><Button type="submit" wide>I agree</Button></form>
       <form action={signOutAction} className="mt-2"><Button type="submit" look="second" wide>No thanks, sign me out</Button></form>
     </main>

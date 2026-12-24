@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes } from "../src/catalogue.ts";
-import { choose, onboard, signIn, tab } from "./helpers";
+import { halfLoaded, choose, onboard, signIn, tab } from "./helpers";
 
 const recipes = loadAllRecipes();
 const daysFrom = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -171,8 +171,9 @@ test("6. recipe: servings, substitutes, cooking, rating and what was used up", a
   await page.goto("/recipe/nope"); await expect(page.getByText("We can’t find that page")).toBeVisible();
 });
 
-test("7. plan and shopping: four dishes, moving, replacing, undo, ticking and buying", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("7. plan and shopping: four dishes, moving, replacing, undo, ticking and buying", async ({ page, context, browserName }) => {
+  const canRead = browserName === "chromium"; // only Chrome lets a test read what was copied
+  if (canRead) await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await onboard(page, "tester7");
   await tab(page, "Plan"); await expect(page.getByRole("heading", { name: /^Today/ })).toBeInViewport();
   const dinner = page.locator("[data-today]").locator("div").filter({ has: page.getByRole("heading", { name: "Dinner" }) }).last().locator("..");
@@ -193,7 +194,9 @@ test("7. plan and shopping: four dishes, moving, replacing, undo, ticking and bu
   await row(/Toor dal/).getByRole("checkbox").check(); await page.reload(); await expect(row(/Toor dal/).getByRole("checkbox")).toBeChecked();
   await page.getByRole("button", { name: "Add an item" }).click(); await d.getByRole("button", { name: "Add to list" }).click(); await expect(d).toContainText("Type an item"); await d.getByLabel("Item").fill("Foil"); await d.getByLabel("Amount (optional)").fill("1 roll"); await d.getByRole("button", { name: "Add to list" }).click(); await expect(row(/Foil/)).toContainText("1 roll");
   await page.getByRole("button", { name: "Edit Foil" }).click(); await d.getByRole("button", { name: "Remove" }).click(); await expect(row(/Foil/)).toHaveCount(0); await undo(page); await expect(row(/Foil/)).toBeVisible();
-  await page.getByRole("button", { name: "Copy list" }).click(); await says(page, "List copied"); const copied = await page.evaluate(() => navigator.clipboard.readText()); expect(copied).toContain("Foil"); expect(copied).not.toContain("Toor dal");
+  await page.getByRole("button", { name: "Copy list" }).click(); await says(page, "List copied"); if (canRead) { const copied = await page.evaluate(() => navigator.clipboard.readText()); expect(copied).toContain("Foil"); expect(copied).not.toContain("Toor dal"); }
+  // A tick made before the page is ready is still saved.
+  const ready = await halfLoaded(page, "/plan/shopping"); await row(/Foil/).locator("label").click(); await ready(); await expect(row(/Foil/).getByRole("checkbox")).toBeChecked(); await page.waitForLoadState("networkidle"); await page.reload(); await expect(row(/Foil/).getByRole("checkbox")).toBeChecked();
   // SHP-07: needing more after ticking unticks the item.
   await page.goto("/plan"); await dinner.getByRole("button", { name: /Dal Tadka/ }).click(); for (let i = 0; i < 4; i++) await d.getByRole("button", { name: "More servings" }).click(); await d.getByRole("button", { name: "Save servings" }).click(); await expect(dinner.getByRole("button", { name: /Dal Tadka/ })).toContainText("Serves 6");
   await page.goto("/plan/shopping"); await expect(row(/Toor dal/)).toContainText("Amount changed"); await expect(row(/Toor dal/).getByRole("checkbox")).not.toBeChecked();

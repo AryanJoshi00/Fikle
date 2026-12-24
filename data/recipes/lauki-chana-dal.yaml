@@ -1,0 +1,68 @@
+id: lauki-chana-dal
+status: draft
+name: "Lauki Chana Dal"
+otherNames: ["Doodhi Chana Dal", "Bottle Gourd with Chana Dal", "Ghiya Chana Dal"]
+description: "Soft bottle gourd with chana dal that still holds its shape, in a light tomato gravy. Cooked in one ordinary pot at a time, with no pressure cooker."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: bottle-gourd
+servings: 3
+minutes: { prep: 15, cook: 55, waiting: 180 }
+difficulty: easy
+spice: mild
+equipment:
+  - needs: stove
+utensils: ["Saucepan with a lid", "Kadhai or wide pan with a lid"]
+ingredients:
+  - { ingredient: chana-dal, quantity: 0.5, unit: cup, grams: 100, role: essential }
+  - { ingredient: water, quantity: 3, unit: cup, grams: 720, preparation: "for cooking, plus more for soaking", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: bottle-gourd, quantity: 500, unit: g, grams: 500, preparation: "peeled and cut into large cubes", role: essential }
+  - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential, substitutes: [{ ingredient: ghee, quantity: 1.5, unit: tbsp, grams: 21, effect: "Richer" }] }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: dried-red-chilli, quantity: 1, unit: piece, grams: 1, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: tomato, quantity: 1, unit: piece, grams: 100, preparation: "finely chopped", role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: garam-masala, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: lemon, quantity: 1, unit: tbsp, grams: 15, preparation: "juice only", role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Rinse the chana dal and soak it in plenty of water for 3 hours. Drain."
+  - "Simmer the dal with the measured water and half the turmeric in a part-covered saucepan for 30 to 35 minutes, skimming off any foam. It should crush when pressed but not fall apart. Keep the water."
+  - "Heat the oil in a kadhai over medium heat. Add the cumin seeds. When they crackle, add the dried red chilli and green chilli and stir for a few seconds."
+  - "Add the tomato, coriander powder, chilli powder, salt and remaining turmeric. Cook for 3 to 4 minutes until soft."
+  - "Add the bottle gourd and stir for 2 minutes. Add the dal with enough of its water to come halfway up the vegetables. Cover and cook over medium-low heat for 12 to 15 minutes, until the gourd is tender but still in cubes."
+  - "If there is too much liquid, cook uncovered for a few minutes. Stir in the garam masala, turn off the heat and add the lemon juice and coriander."
+tips:
+  - "Cut the gourd into large pieces. Small ones turn to mush."
+  - "Gourds hold different amounts of water, so add the dal water a little at a time."
+storage: "Refrigerate for up to 3 days. Reheat gently with a splash of water. It can be frozen for a month, but the gourd turns softer."
+variations:
+  - "If you eat onion, garlic and ginger, fry them after the cumin seeds until golden."
+  - "Use pumpkin or ridge gourd in place of the bottle gourd."
+serveWith: ["Roti", "Steamed rice"]
+safetyNotes:
+  - "Taste a small piece of the raw bottle gourd first. If it is bitter, spit it out and throw the whole gourd away. A bitter bottle gourd can make you seriously ill, even when cooked."
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://foodviva.com/curry-recipes/lauki-chana-dal-sabzi", usedFor: "Spice amounts and a covered pan method" }
+    - { url: "https://www.indianveggiedelight.com/lauki-chana-dal-pressure-cooker/", usedFor: "Weights, open pot times for the dal, and storage" }
+    - { url: "https://manjulaskitchen.com/?p=1753", usedFor: "Cooking dal and gourd in an open pan" }
+    - { url: "https://archanaskitchen.com/doodhi-lauki-channa-dal-bottle-gourd-cooked-in-a-lentil-curry", usedFor: "Cooking the dal and gourd separately" }
+  decisions:
+    - "Cooked without a pressure cooker, so people with only a stove can make it."
+    - "Hing is common here. It is left out because many brands contain wheat."
+    - "Ginger is in most versions. It is only a variation here, because some Jain cooks avoid it."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

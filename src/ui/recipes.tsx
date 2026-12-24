@@ -101,7 +101,7 @@ export function RecipeCard({ card, look = "row", children }: { card: CardData; l
   return (
     <article className={cx("relative overflow-hidden rounded-card border border-line bg-surface", look === "tile" && "h-full")}>
       <div className={cx(row && "flex")}>
-        <Photo photo={card.photo} eager={look === "lead"} className={row ? "w-24 shrink-0" : look === "lead" ? "aspect-[16/10] w-full" : "aspect-[4/3] w-full"} />
+        <Photo photo={card.photo} eager={look === "lead"} {...(look === "lead" ? {} : { width: row ? "6rem" : "15rem" })} className={row ? "w-24 shrink-0" : look === "lead" ? "aspect-[16/10] w-full" : "aspect-[4/3] w-full"} />
         <div className="min-w-0 flex-1 p-3">
           <div className="flex items-start gap-1">
             <h3 className={cx("min-w-0 flex-1 font-semibold", look === "lead" && "text-heading")}>

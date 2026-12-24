@@ -1,0 +1,68 @@
+id: sabut-moong-dal
+status: draft
+name: "Sabut Moong Dal"
+otherNames: ["Whole Green Moong Dal", "Green Gram Curry", "Hare Moong ki Dal"]
+description: "Whole green moong simmered until creamy with tomato, ginger and cumin. A filling everyday dal without onion or garlic."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: whole-moong
+servings: 4
+minutes: { prep: 10, cook: 40, waiting: 180 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+  - needs: pressure_cooker
+    alternative:
+      needs: [stove]
+      method: "Simmer the soaked moong in a covered pot for 40 to 50 minutes, topping up with hot water, until the grains split and turn creamy."
+      verified: false
+utensils: ["Kadhai or deep pan"]
+ingredients:
+  - { ingredient: whole-moong, quantity: 1, unit: cup, grams: 200, role: essential }
+  - { ingredient: water, quantity: 4, unit: cup, grams: 960, preparation: "for cooking, plus more for soaking", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: ginger, quantity: 2, unit: tsp, grams: 10, preparation: "finely chopped", role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential, substitutes: [{ ingredient: ghee, quantity: 2, unit: tbsp, grams: 28, effect: "Richer and more traditional" }] }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: dried-red-chilli, quantity: 2, unit: piece, grams: 2, role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 200, preparation: "finely chopped", role: essential }
+  - { ingredient: coriander-powder, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: garam-masala, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Rinse the moong and soak it in plenty of water for 3 hours. Drain."
+  - "Pressure cook the moong with the turmeric, salt, ginger and three-quarters of the measured water for 3 to 4 whistles over medium heat. Let the pressure drop by itself. The grains should be split and soft."
+  - "Heat the oil in a kadhai over medium heat. Add the cumin seeds. When they crackle, add the dried red chillies and green chilli and stir for a few seconds."
+  - "Add the tomatoes and coriander powder. Cook for 5 to 6 minutes until completely soft and the oil shows at the edges."
+  - "Pour in the moong and the remaining water. Bring to a boil, then simmer for 5 minutes, crushing some of the grains against the side to thicken it."
+  - "Stir in the garam masala, turn off the heat and top with the coriander."
+tips:
+  - "It thickens as it stands. Loosen it with hot water and check the salt again."
+storage: "Refrigerate for up to 3 days. Add hot water and boil again before serving."
+variations:
+  - "If you eat onion and garlic, fry some after the cumin seeds until golden, before adding the tomatoes."
+  - "Finish with a squeeze of lemon."
+serveWith: ["Steamed rice", "Roti", "Cucumber salad"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.subbuskitchen.com/no-onion-no-garlic-sabut-moong-dal-green-moong-dal-recipe/", usedFor: "Soaking time, water and a version without onion or garlic" }
+    - { url: "https://www.ruchiskitchen.com/?p=4814", usedFor: "Whistles, tomato base and simmering at the end" }
+    - { url: "https://www.slurrp.com/recipes/whole-green-mung-dal-1620019736", usedFor: "Cross-check of spices, and storage" }
+  decisions:
+    - "Hing is common here. It is left out because many brands contain wheat."
+    - "Oil is used instead of ghee so the dish has no milk. Ghee is offered as a substitute."
+    - "The open pot time is our own estimate from similar soaked beans, so it is marked as not tested."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

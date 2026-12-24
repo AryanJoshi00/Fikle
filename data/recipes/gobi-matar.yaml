@@ -1,0 +1,65 @@
+id: gobi-matar
+status: draft
+name: "Gobi Matar"
+otherNames: ["Cauliflower and Peas", "Phool Gobi Matar", "Gobi Vatana"]
+description: "Cauliflower and peas in a light, spiced tomato coating. An everyday sabzi without onion or garlic, cooked in one pan."
+cuisine: Indian
+region: North India
+photo: null
+meals: [lunch, dinner]
+dishType: main
+style: everyday
+mainIngredient: cauliflower
+servings: 3
+minutes: { prep: 15, cook: 25, waiting: 0 }
+difficulty: easy
+spice: medium
+equipment:
+  - needs: stove
+utensils: ["Kadhai or wide pan with a lid", "Large bowl"]
+ingredients:
+  - { ingredient: cauliflower, quantity: 400, unit: g, grams: 400, preparation: "cut into medium florets", role: essential }
+  - { ingredient: salt, quantity: 1, unit: tsp, grams: 6, role: essential }
+  - { ingredient: neutral-oil, quantity: 2, unit: tbsp, grams: 27, role: essential }
+  - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
+  - { ingredient: ginger, quantity: 1, unit: tsp, grams: 5, preparation: "finely chopped", role: essential }
+  - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
+  - { ingredient: tomato, quantity: 2, unit: piece, grams: 200, preparation: "finely chopped", role: essential }
+  - { ingredient: turmeric, quantity: 0.5, unit: tsp, grams: 1.5, role: essential }
+  - { ingredient: coriander-powder, quantity: 2, unit: tsp, grams: 4, role: essential }
+  - { ingredient: chilli-powder, quantity: 0.75, unit: tsp, grams: 2, role: essential }
+  - { ingredient: peas, quantity: 1, unit: cup, grams: 140, preparation: "fresh, or frozen and thawed", role: essential }
+  - { ingredient: water, quantity: 0.25, unit: cup, grams: 60, preparation: "plus hot water for soaking", role: essential }
+  - { ingredient: garam-masala, quantity: 0.5, unit: tsp, grams: 1, role: essential }
+  - { ingredient: coriander-leaves, quantity: 2, unit: tbsp, grams: 4, preparation: "chopped", role: garnish }
+method:
+  - "Put the cauliflower in a large bowl with half the salt and cover with hot water. Leave for 10 minutes, then drain well and check between the florets."
+  - "Heat the oil in a kadhai over medium heat. Add the cumin seeds. When they crackle, add the ginger and green chilli and stir for 30 seconds."
+  - "Add the tomatoes, turmeric, coriander powder, chilli powder and remaining salt. Cook for 5 to 6 minutes until soft and the oil shows at the edges."
+  - "Add the cauliflower and peas and turn them gently until coated."
+  - "Add the water, cover and cook over medium-low heat for 8 to 10 minutes, stirring once or twice, until a knife slides into a stem."
+  - "Uncover and cook for 3 to 4 minutes until the liquid dries up. Stir in the garam masala and top with the coriander."
+tips:
+  - "Drain the cauliflower well, or the sabzi turns watery."
+  - "Stop while the florets still hold their shape. They keep softening off the heat."
+storage: "Refrigerate for up to 3 days. Reheat in a pan."
+variations:
+  - "Grind a few soaked cashews with the tomatoes for a creamy version if everyone eating can have nuts."
+  - "Crush in a little kasuri methi at the end."
+serveWith: ["Roti", "Dal and rice"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://www.slurrp.com/recipes/sukhi-gobhi-matar-ki-sabji-without-onion-and-garlic-1687253153266", usedFor: "A dry version without onion or garlic, and the hot water soak" }
+    - { url: "https://www.vidhyashomecooking.com/gobi-matar-cauliflower-and-peas-curry/", usedFor: "Weights and covered cooking times" }
+    - { url: "https://www.spicingyourlife.com/?p=36258", usedFor: "Cumin and ginger base, and the tomato and spice amounts" }
+  decisions:
+    - "Two sources thicken the sauce with nuts or seeds. They are a variation here so more people can eat it."
+    - "Some Jain cooks also avoid cauliflower. It isn't on the suggested list, so anyone who avoids it can add it to their own."
+    - "Hing is common here. It is left out because many brands contain wheat."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null

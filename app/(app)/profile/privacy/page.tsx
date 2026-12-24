@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { me } from "@/server/app";
+import { me, pilotContact } from "@/server/app";
 import { ConsentText } from "@/ui/consent-text";
 import { Top } from "@/ui/navigation";
 import { Section } from "@/ui/parts";
@@ -12,7 +12,7 @@ export default async function Privacy() {
   return (
     <>
       <Top title="Privacy and about" back="/profile" />
-      <div className="mt-6"><ConsentText /></div>
+      <div className="mt-6"><ConsentText contact={pilotContact()} /></div>
       <Section title="About"><p>Fickle helps you find meals that fit your taste, kitchen and day. Version {APP_VERSION}.</p><p className="mt-2 text-small text-muted">Nutrition is estimated from US Department of Agriculture FoodData Central figures.</p></Section>
     </>
   );

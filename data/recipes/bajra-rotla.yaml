@@ -1,0 +1,55 @@
+id: bajra-rotla
+status: draft
+name: "Bajra Rotla"
+otherNames: ["Bajra Roti", "Bajre ki Roti", "Sajje Rotti", "Pearl Millet Flatbread"]
+description: "Thick, earthy millet flatbreads patted out by hand and cooked on a hot tawa. Best eaten straight away."
+cuisine: Indian
+region: Gujarat
+photo: null
+meals: [lunch, dinner]
+dishType: bread_or_rice
+style: everyday
+mainIngredient: bajra-flour
+servings: 3
+yield: "6 rotla"
+minutes: { prep: 20, cook: 20, waiting: 0 }
+difficulty: medium
+spice: none
+equipment:
+  - needs: stove
+utensils: ["Tawa or heavy frying pan", "Baking paper or a clean plastic sheet", "Flat spatula"]
+ingredients:
+  - { ingredient: bajra-flour, quantity: 2, unit: cup, grams: 250, role: essential }
+  - { ingredient: salt, quantity: 0.5, unit: tsp, grams: 3, role: essential }
+  - { ingredient: water, quantity: 225, unit: ml, grams: 225, preparation: "plus a little more if needed", role: essential }
+method:
+  - "Bring the water and salt almost to a boil. Take it off the heat, add the bajra flour and stir with a spoon. Leave for 2 minutes, until cool enough to touch."
+  - "Knead while still warm for 4 to 5 minutes, pressing with the heel of your hand, until smooth. If it cracks when pressed, work in warm water a teaspoon at a time."
+  - "Divide into 6 balls and keep them under a damp cloth."
+  - "Heat a tawa over medium heat. With damp fingers, pat one ball on baking paper into a round a little thicker than a chapati. Pinch any cracks shut."
+  - "Turn it onto the tawa and peel off the paper. Brush the top with a little water and cook for about 1 minute, until the top looks dry."
+  - "Flip and cook for 1 to 2 minutes until brown spots appear, then flip again and press the edges gently with a cloth until cooked through. Repeat with the rest."
+tips:
+  - "Use fresh flour. Old bajra flour tastes bitter and cracks."
+  - "Kneading is what holds it together, as there is no gluten. If it keeps breaking, knead longer."
+  - "Your first few may crack. They taste just as good."
+storage: "Best at once, as they turn hard when cool. Refrigerate within 2 hours, eat within 1 day and reheat on the tawa with a sprinkle of water."
+variations:
+  - "Add a little cumin or chopped green chilli to the dough."
+  - "Spread with ghee or white butter if everyone eating can have milk."
+serveWith: ["Jaggery", "Baingan bharta", "Kadhi", "Garlic chutney"]
+safetyNotes: []
+videos: []
+record:
+  author: researched draft
+  researchedOn: 2026-12-24
+  sources:
+    - { url: "https://organicmandya.com/blogs/recipes/sajje-rotti", usedFor: "Weights, near-boiling water, times and storage" }
+    - { url: "https://hebbarskitchen.com/bajra-roti-recipe-bajre-ki-roti/", usedFor: "Long kneading and brushing with water" }
+    - { url: "https://www.archanaskitchen.com/bajra-na-rotla-roti-a-traditional-gujarati-pearl-millet-bread", usedFor: "The Gujarati way of shaping, and eating them hot" }
+  decisions:
+    - "Some cooks dust with wheat flour. This version uses damp hands and paper so it stays free of wheat."
+    - "Ghee is only a suggestion for serving, so the recipe has no milk."
+  cookedOn: null
+  allergenReviewer: null
+  reviewedOn: null
