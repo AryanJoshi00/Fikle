@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { TIME_ZONE_COOKIE } from "@/server/app";
 import { BROWSER_COLOUR } from "@/ui/browser-colour";
 import { Messages } from "@/ui/messages";
-import { OfflineBar, TimeZone } from "@/ui/navigation";
+import { OfflineBar, TimeZone, WatchBack } from "@/ui/navigation";
 import { Dabba } from "@/ui/parts";
 import "./globals.css";
 
@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Dabba className="absolute top-1/2 right-[calc(50%+var(--app-width)/2+3rem)] w-(--app-width) -translate-y-1/2" />
         </div>
         <div className="relative mx-auto min-h-dvh max-w-(--app-width) bg-surface">
+          <WatchBack />
           <TimeZone known={(await cookies()).get(TIME_ZONE_COOKIE)?.value} />
           <Messages><OfflineBar />{children}</Messages>
         </div>

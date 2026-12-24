@@ -10,7 +10,7 @@ import type { Recipe } from "../domain/recipe.ts";
 import { assess } from "../domain/safety.ts";
 import { checkServings } from "../domain/servings.ts";
 import {
-  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type ShoppingState,
+  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type Extra, type ShoppingState,
 } from "../domain/shopping.ts";
 import type { Meal } from "../domain/vocabulary.ts";
 import { asAccount, type Db, type Query } from "./db.ts";
@@ -49,6 +49,8 @@ export const answerStep = (x: Ctx, step: Step, input: unknown) => change(x, asyn
 });
 
 export const finishOnboarding = (x: Ctx) => change(x, async (q) => {
+  // The answer to a first tap can get lost on the way back. A second tap then simply carries on.
+  if ((await q("select 1 from fickle.accounts where id = fickle.me() and onboarded_at is not null")).length) return [];
   const f = finish(await loadDraft(q), x.catalogue.ingredients);
   await saveProfile(q, f);
   await saveDraft(q, {});
@@ -139,8 +141,9 @@ export const cookedRecipe = (x: Ctx, id: string) => changeLoaded(x, async (q, d)
   return record(q, "cooked", { recipeId: id, at: x.clock.now, ...(entry ? { planEntry: entry.id } : {}) });
 });
 export const undoCooked = (x: Ctx, eventId: string) => changeLoaded(x, async (q, d) => {
-  const [e] = await q<{ plan_entry: string | null }>("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and id = $1::text::uuid returning plan_entry", [eventId]);
-  if (e?.plan_entry && d.plan.some((p) => p.id === e.plan_entry)) await savePlan(q, d.plan, markCooked(d.plan, e.plan_entry, false));
+  const [e] = await q<{ plan_entry: string | null; recipe_id: string }>("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and id = $1::text::uuid returning plan_entry, recipe_id", [eventId]);
+  // Only if the plan still holds the same recipe: the dish may have been replaced since.
+  if (e?.plan_entry && d.plan.some((p) => p.id === e.plan_entry && p.recipeId === e.recipe_id)) await savePlan(q, d.plan, markCooked(d.plan, e.plan_entry, false));
 });
 
 // ---- Kitchen ----
@@ -239,7 +242,7 @@ export const cookPlanned = (x: Ctx, id: string, cooked: boolean) => changeLoaded
   if (e.cooked === cooked) return;
   await savePlan(q, d.plan, markCooked(d.plan, id, cooked));
   if (cooked) await record(q, "cooked", { recipeId: e.recipeId, planEntry: id, at: e.date < x.clock.day ? Math.min(x.clock.now, Date.parse(`${e.date}T12:00:00Z`)) : x.clock.now });
-  else await q("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and plan_entry = $1::text::uuid", [id]);
+  else await q("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and plan_entry = $1::text::uuid and recipe_id = $2", [id, e.recipeId]);
 });
 
 // ---- Shopping ----
@@ -252,7 +255,13 @@ export function shoppingWeek(x: Pick<Ctx, "clock">, week: string | undefined): s
 }
 export async function shoppingList(q: Query, x: Ctx, d: Loaded, week: string) {
   const state = await loadShopping(q, week);
-  return { state, list: buildShoppingList({ week, today: x.clock.day, plan: d.plan, kitchen: d.person.kitchen, safety: d.person.safety, state }, x.catalogue) };
+  return { state, list: buildShoppingList({ week, today: x.clock.day, plan: d.plan, kitchen: d.person.kitchen, safety: d.person.safety, state, cooked: d.person.activity.cooked }, x.catalogue) };
+}
+/** What a recipe already has on this week's list, so nobody is asked to add it twice. */
+export type OnList = (recipeName: string) => ReadonlySet<string>;
+export async function onThisWeeksList(q: Query, x: Ctx, d: Loaded): Promise<OnList> {
+  const { list } = await shoppingList(q, x, d, weekStart(x.clock.day)), items = [...list.main.flatMap((g) => g.items), ...list.pleaseCheck];
+  return (name) => new Set(items.filter((i) => i.recipes.includes(name)).map((i) => i.ingredient));
 }
 const changeShopping = (x: Ctx, week: string, work: (s: ShoppingState, list: Awaited<ReturnType<typeof shoppingList>>["list"]) => ShoppingState) => changeLoaded(x, async (q, d) => {
   const w = shoppingWeek(x, week);
@@ -279,13 +288,23 @@ export const restoreOwn = (x: Ctx, week: string, input: unknown) => changeShoppi
   checkOwnRoom(s);
   return tickOwnItem(saveOwnItem(s, id, item), id, ticked);
 });
-export const removeAdded = (x: Ctx, week: string, ingredient: string) => changeShopping(x, week, (s) => removeExtra(s, ingredient));
+/** Returns what was taken off, so that Undo can put back exactly that. */
+export const removeAdded = (x: Ctx, week: string, ingredient: string): Promise<Extra[]> => change(x, async (q) => {
+  const w = shoppingWeek(x, week), state = await loadShopping(q, w);
+  await saveShopping(q, w, removeExtra(state, ingredient));
+  return state.extras.filter((e) => e.ingredient === ingredient);
+});
+const removedExtras = z.array(z.strictObject({ recipeId: z.string(), ingredient: z.string(), servings: z.int().min(1).max(12), at: z.number().optional() })).max(100);
+export const restoreAdded = (x: Ctx, week: string, input: unknown) => changeShopping(x, week, (s) => {
+  const back = removedExtras.parse(input).filter((e) => x.catalogue.recipes.find((r) => r.id === e.recipeId)?.ingredients.some((l) => l.ingredient === e.ingredient));
+  return { ...s, extras: [...s.extras.filter((e) => !back.some((b) => b.recipeId === e.recipeId && b.ingredient === e.ingredient)), ...back.map(({ at, ...e }) => ({ ...e, at: Math.min(at ?? 0, x.clock.now) }))] };
+});
 /** SHP-10: missing ingredients from a recipe join this week's list. */
 export const addMissing = (x: Ctx, recipeId: string, ids: string[], servings: number) => changeLoaded(x, async (q, d) => {
   const r = usable(x, d, recipeId);
   checkServings(servings);
   const wanted = [...new Set(ids)].filter((id) => r.ingredients.some((l) => l.ingredient === id));
-  await saveShopping(q, x.clock.day, addExtras(await loadShopping(q, x.clock.day), recipeId, wanted, servings));
+  await saveShopping(q, x.clock.day, addExtras(await loadShopping(q, x.clock.day), recipeId, wanted, servings, x.clock.now));
   return wanted.length;
 });
 /** SHP-09 */

@@ -31,7 +31,7 @@ ${r.safetyNotes.map((s) => `<p class="warn"><b>Important:</b> ${esc(s)}</p>`).jo
 <h3>Ingredients</h3><ul>${r.ingredients.map(line).join("")}</ul>
 <h3>Method</h3>${list(r.method, "ol")}
 <h3>Tips</h3>${list(r.tips)}<h3>Storage</h3><p>${esc(r.storage)}</p>
-<h3>Variations</h3>${list(r.variations)}<h3>Serve with</h3><p>${esc(r.serveWith.join(", "))}</p>
+<h3>Variations</h3>${list(r.variations)}<h3>How to serve</h3><p>${esc(r.serveWith.join(", "))}</p>
 <h3>Estimated nutrition per serving</h3><p>${n.perServing.calories} kcal · protein ${n.perServing.protein} g · carbohydrate ${n.perServing.carbohydrate} g · fat ${n.perServing.fat} g · fibre ${n.perServing.fibre} g</p>
 <p><small>${esc([`Counts essential ingredients only.`, ...n.approximations.map((a) => `${a}.`), n.notCounted.length ? `No data for: ${n.notCounted.map(name).join(", ")}.` : "", n.reliable ? "" : "Treat as incomplete."].filter(Boolean).join(" "))}</small></p>
 <details><summary>Research and what is left to do</summary><h4>Choices made</h4>${list(r.record.decisions)}

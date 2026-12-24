@@ -6,6 +6,7 @@ import { FILTER_GROUPS, toggleFilter, writeBrowse, type Browse } from "@/domain/
 import type { Filters } from "@/domain/search";
 import { Icon, type IconName } from "@/ui/icons";
 import { Button, ChipButton, Choice, Choices, IconButton, input, Photo, type Picture } from "@/ui/parts";
+import { useBack } from "@/ui/navigation";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 
 interface Suggestions { recipes: ({ id: string; name: string } & Picture)[]; foods: string[]; search: string[]; cuisines: { id: string; name: string }[] }
@@ -16,7 +17,7 @@ const Spot = ({ icon }: { icon: IconName }) => <span className="flex size-10 shr
 export function SearchBox({ start }: { start: string }) {
   const router = useRouter();
   const [text, setText] = useState(start), [found, setFound] = useState(NONE);
-  const box = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLInputElement>(null), back = useBack("/discover");
   useEffect(() => { box.current?.focus(); }, []);
   useEffect(() => {
     if (!text.trim()) return;
@@ -32,7 +33,7 @@ export function SearchBox({ start }: { start: string }) {
   return (
     <>
       <form role="search" className="sticky top-0 z-10 -mx-4 flex items-center gap-1 bg-surface px-2 py-2.5" onSubmit={(e) => { e.preventDefault(); go(text.trim()); }}>
-        <IconButton icon="back" label="Back" onClick={() => (window.history.length > 1 ? router.back() : router.push("/discover"))} />
+        <IconButton icon="back" label="Back" onClick={back} />
         <input ref={box} type="search" enterKeyHint="search" autoComplete="off" aria-label="Search recipes, ingredients or cuisines" placeholder="Recipes, ingredients or cuisines" className={input} value={text} maxLength={100} onChange={(e) => setText(e.target.value)} />
         <IconButton icon="search" label="Search" type="submit" />
       </form>

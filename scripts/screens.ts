@@ -65,6 +65,7 @@ try {
   await go("/recipe/paneer-bhurji"); await page.waitForLoadState("networkidle"); await tap("Rate this recipe"); await shot("R4", "Rate this recipe", false); await closeSheet(); await tap("Add to plan"); await shot("R5", "Add to plan", false); await closeSheet();
   await tap(/^Save Paneer/); await tap("I cooked this"); await page.getByRole("dialog").locator("label").filter({ hasText: "Loved it" }).click(); await tap("Save rating"); await page.getByRole("heading", { name: "What did you use up?" }).waitFor(); await shot("R6", "What did you use up", false); await closeSheet();
   await go("/recipe/paneer-bhurji/cook"); await page.waitForLoadState("networkidle"); while (!(await page.getByRole("button", { name: /^Start .* timer$/ }).count())) await tap("Next step"); await tap(/^Start .* timer$/); await shot("R7", "Cook step by step", false);
+  while (await page.getByRole("button", { name: "Next step" }).count()) await tap("Next step"); await tap("Finish"); await shot("R7", "Finish cooking", false); await closeSheet();
 
   for (const [q, m] of [["paneer", "lunch"], ["dal", "dinner"], ["sabzi", "dinner"]] as const) { await go(`/plan/choose?date=${today}&meal=${m}&tab=search&q=${q}`); await page.waitForLoadState("networkidle"); await tap(/^Add to/); await page.waitForURL(/week=/); }
   await go(`/plan/choose?date=${today}&meal=dinner`); await shot("P2", "Choose a recipe"); await go("/plan"); await shot("P1", "Weekly plan"); await page.locator("[data-today] li button").first().click(); await shot("P3", "Planned dish options", false); await closeSheet();

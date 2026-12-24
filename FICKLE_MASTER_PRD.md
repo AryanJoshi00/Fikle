@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -128,6 +128,7 @@ Bottom navigation has five tabs: **Home, Discover, Kitchen, Plan, Cookbook**. Pr
 - **NAV-03** The browser and phone Back action closes an open sheet first, then goes to the previous screen.
 - **NAV-04** Bottom navigation is hidden during sign-in and onboarding.
 - **NAV-05** Every recipe has its own web address, which works only after sign-in and applies that person's safety rules.
+- **NAV-06** Back returns to the same place on the page. Saving or choosing something returns to the page it was opened from, and the finished form is not left behind Back. When a page was opened from a link, its Back button opens the page above it and never leaves Fickle.
 
 ### 4.2 Screen list
 
@@ -194,8 +195,8 @@ The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Eve
 - **ACC-02** Each tester receives a unique username and a random password privately.
 - **ACC-03** Passwords never appear in the app's code, repository, web page or logs.
 - **ACC-04** A person stays signed in for 30 days on that device or until they sign out.
-- **ACC-05** A wrong username or password shows one neutral message: "That username or password doesn't match."
-- **ACC-06** Repeated failed attempts are slowed down.
+- **ACC-05** A wrong username or password shows one neutral message: "That username or password doesn’t match."
+- **ACC-06** Repeated failed attempts are slowed down. Each attempt is counted before the password is checked, so many attempts at the same moment cannot get around it. Signing in again on a device ends its earlier session.
 - **ACC-07** "Trouble signing in?" shows how to contact the pilot owner. The name shown there, in the pilot notice and in M7 is one setting, `PILOT_CONTACT`.
 - **ACC-08** One tester can never see another tester's data.
 
@@ -432,6 +433,7 @@ Only eligible recipes are scored. The score is never shown.
 - **RCP-02** Add to plan and I cooked this are always easy to reach while scrolling.
 - **RCP-09** R7 shows one step at a time in large text, with the ingredients for the chosen servings one tap away. It asks the phone to keep the screen on, says so only when the phone agrees, keeps working if the connection drops, and remembers the step for 4 hours. A recipe the profile blocks shows R2 instead.
 - **RCP-10** R7 offers a timer for each cooking time in a step, from 1 minute to 3 hours. "8 to 10 minutes" sets 8, so the food can be checked early. How often to stir, and limits such as "within 2 hours", get no timer. Timers start only with a tap, keep going across steps and after a reload, and end with a sound, a vibration where the phone allows it, and words that stay until stopped. They need the page to stay open, and the app says so.
+- **RCP-11** Finish in R7 asks "Did you cook it?". Yes records it once and opens the rating. No simply ends the steps. Servings chosen on the recipe page are kept while the app stays open.
 - **RCP-03** Missing ingredients can be added to the shopping list, one at a time or together.
 
 ### 9.2 Servings
@@ -475,10 +477,11 @@ Only eligible recipes are scored. The score is never shown.
 - **PLN-04** Each dish has its own servings, starting from the person's default.
 - **PLN-05** Dishes can be added, moved, replaced, removed or marked cooked. Removal can be undone. Undo puts the dish back in its place, even if it no longer fits the profile; it then shows as unavailable.
 - **PLN-06** Changing one dish never changes another.
-- **PLN-07** P2 shows suggestions suited to that meal, plus Saved and Search. All obey section 6.
+- **PLN-07** P2 shows suggestions suited to that meal, plus Saved and Search. All obey section 6. Suggestions leave out dishes already planned that day; Search still finds them.
 - **PLN-08** Moving works through "Move to…" with a day and meal. Dragging is not required.
 - **PLN-09** Past weeks are read-only, except that dishes can be marked cooked.
 - **PLN-10** An empty week offers "Repeat last week". It copies each dish to the same day and meal with its servings, and only adds. It skips days that have passed, full meals and recipes the profile blocks, and says how many were left out. Undo removes exactly what was added, except dishes already cooked. This is copying, not automatic planning (DEC-05).
+- **PLN-11** P2 opens only for a real date in the weeks that can be planned. Any other address leads to the plan.
 
 ### 10.2 Shopping list
 
@@ -501,7 +504,7 @@ Only eligible recipes are scored. The score is never shown.
 - **SHP-09** *Should.* "Add ticked items to my kitchen" moves purchases into Kitchen after confirmation.
 - **SHP-11** Amounts to buy always round up. If the kitchen amount was unknown, it stays unknown after buying.
 - **SHP-12** If every dish that needs an ingredient can use a recorded substitute already at home, the ingredient goes under "Please check" with a note: "You have curd, which also works".
-- **SHP-10** Ingredients added from recipes that are not planned join the current week's list and show the recipe's name.
+- **SHP-10** Ingredients added from recipes that are not planned join the current week's list and show the recipe's name. They leave the list once that recipe is marked cooked. Removing one can be undone.
 
 ---
 
@@ -589,9 +592,12 @@ A recipe is published only when:
 - **CNT-04** a second person has checked allergens, diet flags and substitutions;
 - **CNT-05** text is original, or permission is recorded. Researching other recipes is fine; copying their wording is not;
 - **CNT-08** the allergen check covers the ingredients as they are now. Changing an ingredient, a substitute or its recorded allergens afterwards sends the recipe back for checking;
-- **CNT-09** Until a dish has a photo, it shows a drawing made for that dish. A drawing may only show ingredients that are in the recipe, and an automatic check enforces this. A real photo replaces the drawing as soon as one is added. A drawing does not count as the photo in the publishing checklist.
 - **CNT-06** the photo is original or properly licensed and shows this dish;
 - **CNT-07** all required fields pass an automatic check. Videos, substitutes, alternative methods and Indian region are optional where they do not apply.
+
+While a recipe has no photo:
+
+- **CNT-09** Until a dish has a photo, it shows a drawing made for that dish. A drawing may only show ingredients that are in the recipe, and an automatic check enforces this. A real photo replaces the drawing as soon as one is added. A drawing does not count as the photo in the publishing checklist.
 
 ---
 
@@ -632,7 +638,8 @@ A recipe is published only when:
 - **TEC-07** Every saved record is checked again just before it is written. A person can keep up to 100 kitchen notes and 100 shopping items of their own.
 - **TEC-08** Fickle can be added to a phone's home screen. Every icon size is made from `app/icon.svg` with `npm run icons`. It still needs a connection to open. After changing a dish drawing in `src/art`, run `npm run art`.
 - **TEC-09** `npm run ready` checks, without changing anything, what must be true before testers get the link: settings, database version, private records, tester accounts, no public test passwords, enough published recipes, and enough recipes for each tester who has set up a profile.
-- **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, for use in Figma.
+- **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, to look through or to use in Figma.
+- **TEC-11** Pages run only Fickle’s own code: each visit gets a new code that every script must carry. Browsers are told to use only the encrypted address, and other sites cannot show Fickle inside their pages.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -668,8 +675,8 @@ Record only: onboarding completed, recipe shown, opened, saved, planned, cooked,
 
 | Stage | Output | Finished when |
 |---|---|---|
-| **1. Design** | 14 key pages in Figma (section 17.1) | The owner approves the pages, and they agree with this PRD |
-| **2. PRD update** | UI/UX added to section 17 as version 1.1 | Design and PRD agree; **the design may be applied to the plain screens** |
+| **1. Design** | Every screen designed in the app (DEC-27, section 17.1) | The owner approves the screens, and they agree with this PRD |
+| **2. PRD update** | UI/UX added to section 17 as version 1.1 | Design and PRD agree. Done in version 1.1.0 |
 | **3. Foundation** | Accounts, database, ingredient list, safety rules, first 10 recipes | All safety tests pass |
 | **4. Core app** | Onboarding, Home, Discover, Recipe, Kitchen | A person can go from sign-in to a matched recipe |
 | **5. Complete MVP** | Plan, shopping, Cookbook, Settings, at least 40 published recipes | Checklist 15.2 passes |
@@ -740,7 +747,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-07 | Allergies are strict; dislikes lower ranking unless set to Never | Approved |
 | DEC-08 | Save and rate in MVP; personal recipes in V1.1 | Approved |
 | DEC-09 | Nutrition is an estimate, not advice | Approved |
-| DEC-10 | Visual style comes from the owner's Figma design | Approved |
+| DEC-10 | Visual style comes from the owner's Figma design | Replaced by DEC-27 until a Figma design arrives |
 | DEC-11 | Five bottom tabs; profile in the header | Approved |
 | DEC-12 | No AI-generated recipes; rule-based suggestions | Approved |
 | DEC-13 | No maximum time, time filter or time ranking | Approved |
@@ -750,8 +757,8 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-17 | Videos are hand-picked; written methods are always required | Proposed |
 | DEC-18 | "Quick meals" becomes "Easy everyday" | Proposed, follows DEC-13 |
 | DEC-19 | Recipe sharing moves to V1.1; the MVP can copy a shopping list | Proposed |
-| DEC-20 | The owner designs 14 key pages; remaining views are coded from that design language and reviewed by the owner in the running app | Approved |
-| DEC-21 | Plain working screens are built before the design; the final look waits for Figma | Approved 24 December 2026 |
+| DEC-20 | The owner designs 14 key pages; remaining views are coded from that design language and reviewed by the owner in the running app | Replaced by DEC-27 until a Figma design arrives |
+| DEC-21 | Plain working screens are built before the design; the final look waits for Figma | Replaced by DEC-27 |
 | DEC-22 | Fickle writes its own recipes, each researched from at least 3 independent sources. Nutrition uses USDA FoodData Central (public domain). India's IFCT 2017 tables need written permission and are not used. A recipe stays a draft until it is cooked and its allergens are checked by a second person | Approved |
 | DEC-23 | 14 recipes added for strict profiles, making 54. The Indian share is now 70% | Made on 24 December 2026 while the owner had asked not to be consulted; open to change |
 | DEC-24 | Step-by-step cooking (R7), cooking history (C2) and the home screen icon (TEC-08) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
@@ -856,6 +863,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.1 | 25 December 2026 | Full check of the finished app against this PRD. New rules: NAV-06, RCP-11, PLN-11 and TEC-11. Made exact: ACC-06, PLN-07 and SHP-10. Order of work (15.1) and older design decisions now agree with DEC-27. Times, wording or spice amounts corrected in 11 recipes |
 | 1.1.0 | 25 December 2026 | Every screen designed (DEC-27), with a drawing for each dish (CNT-09). 17.1 rewritten to describe the look. No rule or behaviour changed |
 | 1.0.9 | 24 December 2026 | 12 desserts and snacks (DEC-25); cooking timers and Repeat last week (DEC-26); go-live check and design tools. New rules: HOM-10, RCP-10, PLN-10, TEC-09 and TEC-10. Made exact: HOM-02, so that a roti alone is never the idea for dinner while something more filling fits. 17.1 now explains how to check a design |
 | 1.0.8 | 24 December 2026 | 14 recipes for strict profiles (DEC-23); step-by-step cooking, cooking history and home screen icon (DEC-24). New rules: RCP-09, CKB-03, CNT-08, TEC-06, TEC-07 and TEC-08. Made exact: ACC-07, SAF-10, SET-06, CNT-01 and QLT-09. Section 15.2 now shows what automated tests have proven |
@@ -906,14 +914,14 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 | 9 | Written methods were required, but a video could replace one | Written method always required |
 | 10 | Video ranking by views and likes had no data source, fields or safety check | Hand-picked, checked videos |
 | 11 | Rice and flour were assumed available, producing false "Make it now" results | Basics separated from ticked staples |
-| 12 | Cooking history was needed for ranking but deferred to V1.1 | Recorded in MVP; history screen in V1.1 |
+| 12 | Cooking history was needed for ranking but deferred to V1.1 | Recorded in MVP; the history screen (C2) followed in DEC-24 |
 | 13 | One recipe per meal did not suit Indian meals | Up to 4 dishes |
 | 14 | Recipes had no meal type, although the plan needed it | Added to required fields |
 | 15 | Ranking had no weights, and "hide", "dismiss" and "never" were mixed | Points table and separate definitions |
 | 16 | "Custom" diet, Jain confirmation, avoided cuisines and nutrition tags were undefined | Defined in sections 5 and 12 |
 | 17 | Scaling and unit conversion had no rounding or mismatch rules | `RCP-05`, `SHP-03` and `SHP-04` |
 | 18 | Household size was part of the promise but never asked | Default servings in O6 |
-| 19 | Sign-in, settings, feedback, hidden recipes, shopping list and error screens were not listed | Full list of 46 views |
+| 19 | Sign-in, settings, feedback, hidden recipes, shopping list and error screens were not listed | Full list of views in 4.2 |
 | 20 | Shopping lists, saved recipes and tester feedback were missing from the data model | Added |
 | 21 | Success measures had no targets | 15.4 |
 | 22 | Sharing was included although nobody outside the pilot could open a link | Moved to V1.1 |

@@ -2,7 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { feedbackAction, neverRecommendAction, resetLearningAction, settingsAction } from "@/actions/food";
 import { useMessages, useRun } from "@/ui/messages";
-import { lastScreen } from "@/ui/navigation";
+import { lastScreen, screenName } from "@/ui/navigation";
 import { Button, Choice, Choices, Field, FieldError, input, Row } from "@/ui/parts";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
@@ -46,7 +46,7 @@ export function FeedbackForm() {
       <Choices legend="What is it about?">{[["problem", "Problem"], ["idea", "Idea"], ["recipe_issue", "Recipe issue"], ["other", "Other"]].map(([v, l]) => <Choice key={v} type="radio" name="type" checked={type === v} onChange={() => setType(v!)}>{l}</Choice>)}</Choices>
       <Field label="Your message"><textarea className={input} rows={6} maxLength={4000} value={message} onChange={(e) => { setMessage(e.target.value); setError(""); }} /></Field>
       <Choices tight legend="How well do the suggestions suit you? (optional)" hint="1 is not at all, 5 is very well.">{[1, 2, 3, 4, 5].map((v) => <Choice key={v} type="radio" name="score" checked={score === v} onChange={() => setScore(v)}>{v}</Choice>)}</Choices>
-      <p className="text-small text-muted">We’ll attach the screen you were on ({screen}) and the app version ({APP_VERSION}).</p>
+      <p className="text-small text-muted">We’ll attach the last screen you were on ({screenName(screen)}) and the app version ({APP_VERSION}).</p>
       <FieldError>{error}</FieldError>
       <Button wide busy={busy} onClick={() => void send()}>Send feedback</Button>
     </div>

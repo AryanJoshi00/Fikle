@@ -45,31 +45,32 @@ let decoy: Promise<string> | undefined;
 export async function signIn(db: Db, username: string, password: string, network?: string): Promise<SignIn> {
   const name = cleanUsername(username).slice(0, 64);
   const keys = [`name:${name}`, ...(network ? [`net:${network.slice(0, 64)}`] : [])];
-  const start = await db.tx(async (q) => ({
-    blocked: (await q("select 1 from fickle.sign_in_failures where key = any($1::text[]) and blocked_until > now()", [keys])).length > 0,
-    account: (await q<{ id: string; password_hash: string }>("select id, password_hash from fickle.accounts where username = $1", [name]))[0],
-  }));
+  // Each try is counted before the password is checked, so that many tries sent at the same moment can't all slip through.
+  const start = await db.tx(async (q) => {
+    await q("delete from fickle.sign_in_failures where last_at < now() - interval '1 day'");
+    if ((await q("select 1 from fickle.sign_in_failures where key = any($1::text[]) and blocked_until > now()", [keys])).length) return { blocked: true as const };
+    for (const key of keys) {
+      const free = key.startsWith("net:") ? FREE_TRIES_PER_NETWORK : FREE_TRIES;
+      // 5 seconds, doubling each time, up to 5 minutes. Someone else may have been first since the check above, so look again.
+      const counted = await q(`insert into fickle.sign_in_failures as f (key, failures) values ($1, 1)
+        on conflict (key) do update set failures = f.failures + 1, last_at = now(),
+          blocked_until = case when f.failures + 1 >= $2::int then now() + least(300, 5 * power(2, least(10, f.failures + 1 - $2::int))) * interval '1 second' end
+          where f.blocked_until is null or f.blocked_until <= now() returning 1 as done`, [key, free]);
+      if (!counted.length) return { blocked: true as const };
+    }
+    return { blocked: false as const, account: (await q<{ id: string; password_hash: string }>("select id, password_hash from fickle.accounts where username = $1", [name]))[0] };
+  });
   if (start.blocked) return { ok: false, reason: "slow_down" };
 
   decoy ??= hashPassword("nobody has this password");
   const matches = await passwordMatches(password.slice(0, 200), start.account?.password_hash ?? await decoy);
-  if (!start.account || !matches) {
-    await db.tx(async (q) => {
-      await q("delete from fickle.sign_in_failures where last_at < now() - interval '1 day'");
-      for (const key of keys) {
-        const free = key.startsWith("net:") ? FREE_TRIES_PER_NETWORK : FREE_TRIES;
-        // 5 seconds, doubling each time, up to 5 minutes.
-        await q(`insert into fickle.sign_in_failures as f (key, failures) values ($1, 1)
-          on conflict (key) do update set failures = f.failures + 1, last_at = now(),
-            blocked_until = case when f.failures + 1 >= $2::int then now() + least(300, 5 * power(2, least(10, f.failures + 1 - $2::int))) * interval '1 second' end`, [key, free]);
-      }
-    });
-    return { ok: false, reason: "no_match" };
-  }
+  if (!start.account || !matches) return { ok: false, reason: "no_match" };
 
   const token = randomBytes(32).toString("base64url");
   await db.tx(async (q) => {
     await q("delete from fickle.sign_in_failures where key = $1", [keys[0]]);
+    // It was right, so it doesn't count against a network that several people may share.
+    if (keys[1]) await q("update fickle.sign_in_failures set failures = greatest(0, failures - 1), blocked_until = case when failures - 1 >= $2::int then blocked_until end where key = $1", [keys[1], FREE_TRIES_PER_NETWORK]);
     await q("delete from fickle.sessions where expires_at < now()");
     await q("insert into fickle.sessions (token_hash, account_id, expires_at) values ($1, $2, now() + $3::int * interval '1 day')", [hashToken(token), start.account!.id, SESSION_DAYS]);
   });

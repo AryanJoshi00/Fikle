@@ -21,10 +21,10 @@ ingredients:
   - { ingredient: basmati-rice, quantity: 1, unit: cup, grams: 200, role: essential }
   - { ingredient: neutral-oil, quantity: 1.5, unit: tbsp, grams: 20, role: essential, substitutes: [{ ingredient: ghee, quantity: 1.5, unit: tbsp, grams: 21, effect: "Richer and more fragrant" }] }
   - { ingredient: cumin-seeds, quantity: 1, unit: tsp, grams: 2, role: essential }
-  - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.5, role: essential }
+  - { ingredient: bay-leaf, quantity: 1, unit: piece, grams: 0.2, role: essential }
   - { ingredient: cinnamon, quantity: 1, unit: piece, grams: 2, preparation: "a stick about 2 cm long", role: essential }
-  - { ingredient: green-cardamom, quantity: 3, unit: piece, grams: 1, preparation: "lightly crushed", role: essential }
-  - { ingredient: cloves, quantity: 3, unit: piece, grams: 0.5, role: essential }
+  - { ingredient: green-cardamom, quantity: 3, unit: piece, grams: 0.6, preparation: "lightly crushed", role: essential }
+  - { ingredient: cloves, quantity: 3, unit: piece, grams: 0.3, role: essential }
   - { ingredient: green-chilli, quantity: 1, unit: piece, grams: 5, preparation: "slit", role: essential }
   - { ingredient: peas, quantity: 1, unit: cup, grams: 140, preparation: "fresh, or frozen and thawed", role: essential }
   - { ingredient: water, quantity: 1.75, unit: cup, grams: 420, preparation: "for cooking, plus more for soaking", role: essential }
@@ -38,7 +38,7 @@ method:
   - "When it boils again, cover tightly, turn the heat to the lowest setting and cook for 12 minutes without lifting the lid."
   - "Turn off the heat and leave it covered for 5 minutes. Fluff with a fork and top with the coriander."
 tips:
-  - "Don't stir while it cooks or rests. That breaks the grains and makes it sticky."
+  - "Don’t stir while it cooks or rests. That breaks the grains and makes it sticky."
   - "Older basmati may need a few spoonfuls more water. Follow the packet if it gives an amount."
 storage: "Cool within an hour, refrigerate and eat within 1 day. Reheat once, with a sprinkle of water, until steaming hot."
 variations:

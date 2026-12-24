@@ -13,6 +13,6 @@ export default async function CookPage({ params, searchParams }: PageProps<"/rec
   if (!v) notFound();
   if (v.blocked) return <BlockedScreen v={v} />;
   const asked = Number(serves), n = Number.isInteger(asked) && asked >= 1 && asked <= MAX_SERVINGS ? asked : v.servings;
-  return <CookScreen key={id} v={{ id, name: v.name, serves: n, draft: v.draft, method: v.method, safetyNotes: v.safetyNotes,
+  return <CookScreen key={id} v={{ id, name: v.name, serves: n, draft: v.draft, method: v.method, safetyNotes: v.safetyNotes, rating: v.rating, couldUseUp: v.couldUseUp,
     ingredients: v.ingredients.map((l) => ({ amount: l.amounts[n - 1]!, name: l.name, note: [l.preparation, l.role === "essential" ? "" : l.role].filter(Boolean).join(", ") })) }} />;
 }

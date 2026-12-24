@@ -165,7 +165,7 @@ export function planSuggestions(plan: Plan, date: string, meal: Meal, p: Person,
     const main = c.recipes.find((r) => r.id === d.recipeId)?.mainIngredient;
     if (main) dinners.set(main, (dinners.get(main) ?? new Set()).add(d.date));
   }
-  const already = new Set(dishesFor(plan, date, meal).map((d) => d.recipeId));
+  const already = new Set(plan.filter((d) => d.date === date).map((d) => d.recipeId));
   const options = suggestible(p, c, "plan_suggestions").filter((r) => r.meals.includes(meal) && !already.has(r.id));
   return rank(options, p, c, (r) => ((dinners.get(r.mainIngredient)?.size ?? 0) >= S.repeatedDinnerAfter ? S.repeatedDinnerIngredient : 0));
 }

@@ -12,13 +12,13 @@ import { assess } from "./safety.ts";
 export type Ticks = Record<string, number>;
 export interface OwnItem { id: string; name: string; amount?: string; category: string; ticked: boolean }
 /** Missing ingredients added from a recipe that is not planned (SHP-10). */
-export interface Extra { recipeId: string; ingredient: string; servings: number }
+export interface Extra { recipeId: string; ingredient: string; servings: number; /** When it was added, in milliseconds since 1970. */ at?: number | undefined }
 /** What is saved for one week. Everything else is worked out again each time. */
 export interface ShoppingState { ticks: Ticks; own: OwnItem[]; extras: Extra[] }
 export const shoppingStateSchema = z.strictObject({
   ticks: z.record(z.string(), z.number()),
   own: z.array(z.strictObject({ id: z.string(), name: z.string(), amount: z.string().optional(), category: z.string(), ticked: z.boolean() })),
-  extras: z.array(z.strictObject({ recipeId: z.string(), ingredient: z.string(), servings: z.number() })),
+  extras: z.array(z.strictObject({ recipeId: z.string(), ingredient: z.string(), servings: z.number(), at: z.number().optional() })),
 });
 export const emptyShopping = (): ShoppingState => ({ ticks: {}, own: [], extras: [] });
 
@@ -28,7 +28,7 @@ export interface ShoppingItem {
   toBuy: Amount; grams: number; text: string;
   /** Everything the dishes need, in grams, before using the kitchen. */
   neededGrams: number;
-  optional: boolean; recipes: string[]; ticked: boolean; amountChanged: boolean;
+  optional: boolean; /** Only here because someone added it from a recipe that is not planned, so it can be taken off again. */ added: boolean; recipes: string[]; ticked: boolean; amountChanged: boolean;
   /** Why it is under "Please check": something at home can replace it, e.g. "You have basmati rice, which also works". */
   note?: string;
 }
@@ -41,15 +41,16 @@ export interface ShoppingList {
   own: OwnItem[];
 }
 
-interface Need { grams: number; kinds: Partial<Record<Kind, number>>; lines: number; optional: boolean; recipes: Set<string>; from: RecipeLine[] }
+interface Need { planned: boolean; grams: number; kinds: Partial<Record<Kind, number>>; lines: number; optional: boolean; recipes: Set<string>; from: RecipeLine[] }
 
 function collect(needs: Map<string, Need>, r: Recipe, servings: number, only?: string): void {
   for (const l of r.ingredients) {
     if (l.ingredient === "water" || (only && l.ingredient !== only)) continue;
-    const n = needs.get(l.ingredient) ?? { grams: 0, kinds: {}, lines: 0, optional: true, recipes: new Set<string>(), from: [] };
+    const n = needs.get(l.ingredient) ?? { planned: false, grams: 0, kinds: {}, lines: 0, optional: true, recipes: new Set<string>(), from: [] };
     const by = servings / r.servings;
     n.grams += l.grams * by;
     n.lines += 1;
+    if (!only) n.planned = true;
     n.from.push(l);
     const a = toAmount(l.quantity, l.unit);
     if (a) n.kinds[a.kind] = (n.kinds[a.kind] ?? 0) + a.value * by;
@@ -97,6 +98,8 @@ export function shoppingText(a: Amount): string {
 
 export interface ShoppingInput {
   week: string; today: string; plan: Plan; kitchen: Kitchen; safety: SafetyProfile; state: ShoppingState;
+  /** When each recipe was last cooked. */
+  cooked?: Record<string, number>;
 }
 
 export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList {
@@ -116,6 +119,7 @@ export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList 
   if (days.includes(x.today)) {
     for (const e of x.state.extras) {
       if (planned.has(e.recipeId)) continue; // already counted in full
+      if ((x.cooked?.[e.recipeId] ?? -1) > (e.at ?? 0)) continue; // cooked since, so nothing more to buy for it (SHP-10)
       const r = usable(e.recipeId);
       if (r) collect(needs, r, e.servings, e.ingredient);
     }
@@ -136,7 +140,7 @@ export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList 
       return {
         ingredient: id, name: ing.name, category: ing.category, toBuy, grams, neededGrams: n.grams,
         text: n.lines && toBuy.value > EPS ? shoppingText(toBuy) : "to taste",
-        optional: n.optional, recipes: [...n.recipes], ticked: tick !== undefined && !rose, amountChanged: rose,
+        optional: n.optional, added: !n.planned, recipes: [...n.recipes], ticked: tick !== undefined && !rose, amountChanged: rose,
       };
     };
     if (ing.kind === "basic") { makeSureYouHave.push(make(need, 1)); continue; }
@@ -181,9 +185,9 @@ export function tick(state: ShoppingState, l: ShoppingList, ingredient: string, 
 }
 
 /** RCP-03 and KIT-10. Adding the same ingredient from the same recipe twice keeps the latest amount. */
-export function addExtras(state: ShoppingState, recipeId: string, ingredients: string[], servings: number): ShoppingState {
+export function addExtras(state: ShoppingState, recipeId: string, ingredients: string[], servings: number, at?: number): ShoppingState {
   const kept = state.extras.filter((e) => !(e.recipeId === recipeId && ingredients.includes(e.ingredient)));
-  return { ...state, extras: [...kept, ...[...new Set(ingredients)].map((ingredient) => ({ recipeId, ingredient, servings }))] };
+  return { ...state, extras: [...kept, ...[...new Set(ingredients)].map((ingredient) => ({ recipeId, ingredient, servings, ...(at === undefined ? {} : { at }) }))] };
 }
 
 /** SHP-08: plain text for WhatsApp or notes. Leaves out anything already ticked. */

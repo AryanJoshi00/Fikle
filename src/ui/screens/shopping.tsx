@@ -1,6 +1,6 @@
 "use client";
 import { startTransition, useOptimistic, useState } from "react";
-import { boughtAction, removeAddedAction, removeOwnAction, restoreOwnAction, saveOwnAction, tickAction, tickOwnAction } from "@/actions/food";
+import { boughtAction, removeAddedAction, removeOwnAction, restoreAddedAction, restoreOwnAction, saveOwnAction, tickAction, tickOwnAction } from "@/actions/food";
 import { useMessages, useRun } from "@/ui/messages";
 import { Button, cx, Field, FieldError, IconButton, input, Section, Tag } from "@/ui/parts";
 import { Icon } from "@/ui/icons";
@@ -41,7 +41,7 @@ export function ShoppingScreen({ list }: { list: ListData }) {
   const [ticks, setTick] = useOptimistic<Record<string, boolean>, [string, boolean]>({}, (s, [id, on]) => ({ ...s, [id]: on }));
   const on = (x: { id: string; ticked: boolean }) => ticks[x.id] ?? x.ticked;
   const flip = (id: string, to: boolean, own: boolean) => startTransition(async () => { setTick([id, to]); await run(() => (own ? tickOwnAction(list.week, id, to) : tickAction(list.week, id, to))); });
-  const everything = [...list.main.flatMap((g) => g.items), ...list.check], bought = [...everything, ...list.basics].filter(on).length;
+  const everything = [...list.main.flatMap((g) => g.items), ...list.check], bought = everything.filter(on).length; // basics are always assumed to be at home, so they don't move
   const copy = async () => { try { await navigator.clipboard.writeText(list.text); say("List copied"); } catch { setOpen({ kind: "copy" }); } };
   const box = "tick";
   const rows = (xs: Line[]) => <ul>{xs.map((i) => (
@@ -50,7 +50,7 @@ export function ShoppingScreen({ list }: { list: ListData }) {
         <span className="min-w-0 flex-1"><span className={cx(on(i) && "text-muted line-through")}><span className="font-semibold">{i.name}</span> {i.text}</span>
           {i.note && <span className="mt-0.5 block text-small">{i.note}</span>}<span className="block text-small text-muted">For {i.from.join(", ")}</span>
           {(i.optional || i.changed) && <span className="mt-1 flex gap-1">{i.optional && <Tag>Optional</Tag>}{i.changed && <Tag tone="haldi">Amount changed</Tag>}</span>}</span></label>
-      {i.added && <IconButton icon="close" label={`Remove ${i.name}`} onClick={() => void run(() => removeAddedAction(list.week, i.id), { done: `${i.name} removed` })} />}
+      {i.added && <IconButton icon="close" label={`Remove ${i.name}`} onClick={() => void run(() => removeAddedAction(list.week, i.id), { done: `${i.name} removed`, undo: (was) => restoreAddedAction(list.week, was) })} />}
     </li>))}</ul>;
   return (
     <>

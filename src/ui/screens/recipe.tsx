@@ -15,8 +15,8 @@ type Open = { kind: "plan" } | { kind: "swap"; line: Line } | { kind: "rate"; ev
 const RATINGS = [["loved", "Loved it"], ["liked", "Liked it"], ["okay", "Okay"], ["not_liked", "Didn’t like it"]] as const;
 const REASONS = [["too_spicy", "Too spicy"], ["too_bland", "Too bland"], ["too_long", "Too long"], ["too_difficult", "Too difficult"], ["unclear_steps", "Unclear steps"], ["other", "Other"]] as const;
 
-/** R4 */
-function Rate({ v, event, next }: { v: RecipeView; event?: string | undefined; next: (() => void) | undefined }) {
+/** R4. `after` runs once the sheet is closed. */
+export function Rate({ v, event, next }: { v: Pick<RecipeView, "id" | "rating">; event?: string | undefined; next: (() => void) | undefined }) {
   const close = useCloseSheet(), { run, say } = useMessages(), [go, busy] = useRun();
   const [rating, setRating] = useState<string | null>(v.rating), [reason, setReason] = useState<string>(), [error, setError] = useState("");
   const finish = () => (next ? next() : close());
@@ -34,7 +34,7 @@ function Rate({ v, event, next }: { v: RecipeView; event?: string | undefined; n
   );
 }
 /** R6. Nothing is removed unless it is ticked (FBK-02). */
-function Used({ items }: { items: { id: string; name: string }[] }) {
+export function Used({ items }: { items: { id: string; name: string }[] }) {
   const close = useCloseSheet(), { say } = useMessages(), [go, busy] = useRun(), [gone, setGone] = useState<string[]>([]), [error, setError] = useState("");
   return (
     <div className="space-y-6">
@@ -47,11 +47,13 @@ function Used({ items }: { items: { id: string; name: string }[] }) {
 
 const STATUS = { home: "At home", basic: "Basic", swap: "", missing: "Missing" };
 const HEAT: Record<string, number> = { Mild: 1, Medium: 2, Hot: 3 };
+/** Servings chosen for a recipe, kept while the app is open, so that they survive a look at the steps or another page. */
+const kept = new Map<string, { n: number; usual: number }>();
 /** R1 */
 export function RecipeScreen({ v }: { v: RecipeView }) {
   const { run } = useMessages(), [go, busy] = useRun();
-  const [n, setN] = useState(v.servings), [open, setOpen] = useState<Open | null>(null);
-  // The list of what could be used up is fixed when cooking, before the kitchen changes.
+  const [n, setServings] = useState(() => { const k = kept.get(v.id); return k?.usual === v.servings ? k.n : v.servings; }), [open, setOpen] = useState<Open | null>(null);
+  const setN = (to: number) => { kept.set(v.id, { n: to, usual: v.servings }); setServings(to); };
   const at = n - 1;
   const missing = v.ingredients.filter((l) => l.status === "missing" && l.role === "essential" && !l.onList);
   const missingIds = [...new Set(missing.map((l) => l.id))];
@@ -95,7 +97,7 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
 
       <Section title="Equipment"><ul className="list-disc space-y-1 pl-5 marker:text-accent">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
       <Section title="Method"><ButtonLink look="haldi" wide prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink><ol className="mt-5 space-y-5">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="w-8 shrink-0 text-heading font-semibold text-accent">{i + 1}</span><p className="min-w-0 flex-1 pt-1">{s}</p></li>)}</ol></Section>
-      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["Serve with", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
+      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["How to serve", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
       {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card bg-soft p-4"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">
         <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd className="font-semibold">{t}</dd></div>)}</dl>

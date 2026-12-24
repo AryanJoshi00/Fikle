@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 import { cx, IconButton } from "./parts";
 
@@ -12,11 +12,24 @@ const TABS: { href: string; name: string; icon: IconName }[] = [
 const tabOf = (path: string) => TABS.find((t) => (t.href === "/" ? path === "/" : path === t.href || path.startsWith(`${t.href}/`)))?.href;
 
 /** Where each tab was left (NAV-02). Lives as long as the app is open in this browser tab. */
-const memory = { tab: "/", places: new Map<string, { url: string; y: number }>(), steps: 0, last: undefined as string | undefined, restore: undefined as number | undefined, quietUntil: 0, screen: "/" };
+const memory = { tab: "/", places: new Map<string, { url: string; y: number }>(), scrolls: new Map<string, number>(), steps: 0, last: undefined as string | undefined, before: undefined as string | undefined, popped: false, restore: undefined as number | undefined, quietUntil: 0, screen: "/" };
 /** True just after Back or a tab change, when the old scroll position is being put back. */
 export const isRestoring = () => Date.now() < memory.quietUntil;
 /** The last screen outside the profile, attached to feedback (SET-06). */
 export const lastScreen = () => memory.screen;
+/** The same in words a person knows: the tab it belongs to, or a recipe. */
+export const screenName = (path: string) => (path.startsWith("/recipe/") ? "a recipe" : TABS.find((t) => t.href === tabOf(path))?.name ?? "Home");
+
+/** Newer browsers can say exactly what Back would do. For the rest, Fickle keeps count itself. */
+interface Navigation { canGoBack: boolean; currentEntry: { index: number } | null; entries: () => { url: string | null }[] }
+const browserHistory = () => (window as { navigation?: Navigation }).navigation;
+const canGoBack = () => browserHistory()?.canGoBack ?? memory.steps > 0;
+/** The page Back would open, if that is known and inside the app. */
+function previousPath(): string | undefined {
+  const h = browserHistory(), url = h ? h.entries()[(h.currentEntry?.index ?? 0) - 1]?.url : memory.before;
+  return url ? new URL(url, window.location.href).pathname : undefined;
+}
+const address = () => { const q = new URLSearchParams(window.location.search).toString(); return window.location.pathname + (q ? `?${q}` : ""); };
 
 function Tabs() {
   const path = usePathname(), search = useSearchParams().toString();
@@ -28,10 +41,14 @@ function Tabs() {
     // Recipes and the profile open inside whichever tab you came from.
     memory.tab = tabOf(path) ?? memory.tab;
     setActive(memory.tab);
-    if (memory.last !== undefined && memory.last !== url) memory.steps++;
-    memory.last = url;
+    if (memory.last !== undefined && memory.last !== url) {
+      memory.steps = memory.popped ? Math.max(0, memory.steps - 1) : memory.steps + 1;
+      memory.before = memory.popped ? undefined : memory.last;
+    }
+    // After a change the page behind has to load again, too late for the browser to put its old position back.
+    const y = memory.restore ?? (memory.popped ? memory.scrolls.get(url) : undefined);
+    memory.last = url; memory.popped = false;
     if (!path.startsWith("/profile")) memory.screen = path;
-    const y = memory.restore;
     let giveUp = () => {};
     memory.restore = undefined;
     if (y !== undefined) {
@@ -44,17 +61,12 @@ function Tabs() {
       go();
       giveUp = done;
     }
-    const remember = () => memory.places.set(memory.tab, { url, y: window.scrollY });
-    if (y === undefined) remember(); else memory.places.set(memory.tab, { url, y });
+    const keep = (at: number) => { memory.places.set(memory.tab, { url, y: at }); memory.scrolls.set(url, at); };
+    const remember = () => keep(window.scrollY);
+    if (y === undefined) remember(); else keep(y);
     window.addEventListener("scroll", remember, { passive: true });
     return () => { giveUp(); window.removeEventListener("scroll", remember); };
   }, [path, url]);
-
-  useEffect(() => {
-    const back = () => { memory.quietUntil = Date.now() + 1500; };
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, []);
 
   return (
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-(--app-width) border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -85,13 +97,38 @@ function Tabs() {
     </nav>
   );
 }
+/** Notices Back. It sits in the outermost layout, because it has to hear of it before the router changes the page. */
+export function WatchBack() {
+  useLayoutEffect(() => {
+    const back = () => { memory.quietUntil = Date.now() + 1500; memory.popped = address() !== memory.last; };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+  return null;
+}
 export const TabBar = () => <Suspense><Tabs /></Suspense>;
 
 /** Goes back inside the app, or to `fallback` when the page was opened from a link. */
 export function useBack(fallback: string) {
   const router = useRouter();
-  return () => (memory.steps > 0 ? router.back() : router.push(fallback));
+  return () => (canGoBack() ? router.back() : router.push(fallback));
 }
+/**
+ * After saving on a screen that was opened from `path`: goes back there and shows the change, so that the finished
+ * screen is not left behind for the phone's Back button to open again. Otherwise it opens `url` in its place.
+ */
+export function useReturnTo() {
+  const router = useRouter();
+  return (path: string, url: string) => {
+    if (previousPath() !== path) { router.replace(url); return; }
+    window.addEventListener("popstate", () => setTimeout(() => router.refresh()), { once: true });
+    router.back();
+  };
+}
+/** Jumps to a part of this page without adding a step for Back to undo. */
+export const JumpLink = ({ to, children, ...rest }: Omit<ComponentProps<"a">, "href" | "onClick"> & { to: string }) => (
+  <a {...rest} href={`#${to}`} onClick={(e) => { const part = document.getElementById(to); if (!part) return; e.preventDefault(); part.tabIndex = -1; part.focus({ preventScroll: true }); part.scrollIntoView({ block: "start" }); }}>{children}</a>
+);
 export const BackButton = ({ fallback }: { fallback: string }) => <IconButton icon="back" label="Back" onClick={useBack(fallback)} />;
 export function Top({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (
@@ -115,9 +152,9 @@ export function TabTop({ title, children }: { title: ReactNode; children?: React
 
 /** X2: says so when the connection drops. Everything on screen stays. */
 export function OfflineBar() {
-  const [offline, setOffline] = useState(false);
+  const [offline, setOffline] = useState(false), [tried, setTried] = useState(false);
   useEffect(() => {
-    const check = () => setOffline(!navigator.onLine);
+    const check = () => { setOffline(!navigator.onLine); setTried(false); };
     check();
     window.addEventListener("online", check); window.addEventListener("offline", check);
     return () => { window.removeEventListener("online", check); window.removeEventListener("offline", check); };
@@ -125,8 +162,8 @@ export function OfflineBar() {
   return (
     <div role="status" className="sticky top-0 z-20">
       {offline && (
-        <div className="flex items-center gap-2 bg-accent px-4 py-1 text-on-accent"><Icon name="offline" className="size-5" /><p className="flex-1 py-2 text-small">No connection. You can keep reading this page.</p>
-          <button type="button" className="min-h-11 px-2 font-semibold underline outline-on-accent!" onClick={async () => { try { await fetch("/api/ping", { cache: "no-store" }); setOffline(false); } catch { /* still offline */ } }}>Retry</button></div>
+        <div className="flex items-center gap-2 bg-accent px-4 py-1 text-on-accent"><Icon name="offline" className="size-5" /><p className="flex-1 py-2 text-small">{tried ? "Still no connection. " : "No connection. "}You can keep reading this page.</p>
+          <button type="button" className="min-h-11 px-2 font-semibold underline outline-on-accent!" onClick={async () => { setTried(false); try { await fetch("/api/ping", { cache: "no-store" }); setOffline(false); } catch { setTried(true); } }}>Retry</button></div>
       )}
     </div>
   );

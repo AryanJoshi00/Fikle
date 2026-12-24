@@ -78,6 +78,12 @@
       "firstName": "Hema",
       "password": "local-helper",
       "role": "internal"
+    },
+    {
+      "username": "walker",
+      "firstName": "Wafa",
+      "password": "local-walker",
+      "role": "internal"
     }
   ]
 }

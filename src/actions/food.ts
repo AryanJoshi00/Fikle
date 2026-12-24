@@ -62,6 +62,7 @@ export async function saveOwnAction(week: string, item: string | undefined, inpu
 export async function removeOwnAction(week: string, item: string) { return act((x) => s.removeOwn(x, day.parse(week), id.parse(item))); }
 export async function restoreOwnAction(week: string, item: { name: string; amount?: string | undefined; ticked: boolean }) { return act((x) => s.restoreOwn(x, day.parse(week), item)); }
 export async function removeAddedAction(week: string, food: string) { return act((x) => s.removeAdded(x, day.parse(week), id.parse(food))); }
+export async function restoreAddedAction(week: string, items: unknown) { return act((x) => s.restoreAdded(x, day.parse(week), items)); }
 export async function addMissingAction(recipe: string, list: string[], n: number) { return act((x) => s.addMissing(x, id.parse(recipe), ids.parse(list), servings.parse(n))); }
 export async function boughtAction(week: string) { return act((x) => s.boughtToKitchen(x, day.parse(week))); }
 

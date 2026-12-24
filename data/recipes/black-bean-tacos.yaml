@@ -10,7 +10,7 @@ dishType: main
 style: everyday
 mainIngredient: black-beans
 servings: 4
-minutes: { prep: 15, cook: 15, waiting: 0 }
+minutes: { prep: 15, cook: 20, waiting: 0 }
 difficulty: easy
 spice: medium
 equipment:

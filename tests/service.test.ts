@@ -78,6 +78,11 @@ describe("a person's records", () => {
     await expect(see(x)).rejects.toThrow(); // no profile yet, so nothing can be shown (SAF-06)
     await fails(s.finishOnboarding(x), /Not answered/);
   });
+  it("can be finished twice, for when the first answer got lost on the way", async () => {
+    const x = await someone({ never: [{ ingredient: "bhindi" }] });
+    expect(await s.finishOnboarding(x)).toEqual([]);
+    expect((await see(x)).person.safety.neverEat).toEqual([{ ingredient: "bhindi" }]);
+  });
   it("saves, hides, rates and cooks, and learns from each", async () => {
     const x = await someone();
     await s.saveRecipe(x, "chole", true); await s.saveRecipe({ ...x, clock: { ...x.clock, now: NOW + 5 } }, "sambar", true);
@@ -176,6 +181,32 @@ describe("plan and shopping", () => {
     expect((await see(x)).person.activity.cooked).toEqual({ chole: NOW });
     await s.cookPlanned(x, id, false);
     expect((await see(x)).person.activity.cooked).toEqual({});
+  });
+  it("never mixes up a dish with the one that replaced it", async () => {
+    const x = await someone(), id = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });
+    const event = await s.cookedRecipe(x, "chole");
+    await s.replacePlanned(x, id, "sambar"); await s.cookPlanned(x, id, true); await s.cookPlanned(x, id, false);
+    expect((await see(x)).person.activity.cooked).toEqual({ chole: NOW });
+    await s.cookPlanned(x, id, true); await s.undoCooked(x, event);
+    expect(await see(x)).toMatchObject({ plan: [{ recipeId: "sambar", cooked: true }], person: { activity: { cooked: { sambar: NOW } } } });
+  });
+  it("stops asking for a recipe's extra ingredients once it is cooked, and undo brings back what was removed (SHP-10)", async () => {
+    const x = await someone(), later = { ...x, clock: { ...x.clock, now: NOW + 1000 } }, latest = { ...x, clock: { ...x.clock, now: NOW + 2000 } };
+    const names = async () => (await list(x)).main.flatMap((g) => g.items.map((i) => [i.ingredient, i.added]));
+    await s.addMissing(x, "palak-paneer", ["paneer"], 2);
+    expect(await names()).toEqual([["paneer", true]]);
+    const event = await s.cookedRecipe(later, "palak-paneer");
+    expect(await names()).toEqual([]);
+    await s.undoCooked(later, event);
+    expect(await names()).toEqual([["paneer", true]]);
+    await s.cookedRecipe(later, "palak-paneer"); await s.addMissing(latest, "palak-paneer", ["paneer"], 2); // wants to cook it again
+    expect(await names()).toEqual([["paneer", true]]);
+    const gone = await s.removeAdded(x, TODAY, "paneer");
+    expect(await names()).toEqual([]);
+    await s.restoreAdded(latest, TODAY, gone);
+    expect(await names()).toEqual([["paneer", true]]);
+    await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "palak-paneer" });
+    expect((await names()).find(([i]) => i === "paneer")).toEqual(["paneer", false]); // needed by the plan, so it can't be taken off
   });
   it("records a dish from an earlier day on that day", async () => {
     const x = await someone();

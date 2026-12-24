@@ -13,6 +13,7 @@ import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
 import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL } from "../domain/vocabulary.ts";
 import { hasArt } from "../art/list.ts";
 import type { Me } from "./app.ts";
+import type { OnList } from "./service.ts";
 
 /** Turns recipes into exactly what a screen shows. Nothing else is sent to the browser. */
 
@@ -56,11 +57,13 @@ export const rankedCard = (x: Ranked & { note?: string }, m: Me) => card(x.recip
 export const nameOf = (m: Me, id: string) => m.x.catalogue.ingredients.get(id)?.name ?? id;
 const lower = (m: Me, id: string) => nameOf(m, id).toLowerCase();
 
-export interface MatchCard extends Card { have: number; needed: number; missing: { id: string; name: string }[]; using: string[]; needMore: string[] }
-export function matchCard(x: Ranked, m: Me): MatchCard {
+export interface MatchCard extends Card { have: number; needed: number; missing: { id: string; name: string }[]; using: string[]; needMore: string[]; /** Everything missing is on this week's shopping list. */ listed: boolean }
+export function matchCard(x: Ranked, m: Me, onList: OnList): MatchCard {
+  const listed = onList(x.recipe.name);
   return {
     ...card(x.recipe, m), have: x.match.have.length, needed: x.match.have.length + x.match.missing.length,
     missing: x.match.missing.map((id) => ({ id, name: nameOf(m, id) })),
+    listed: x.match.missing.length > 0 && x.match.missing.every((id) => listed.has(id)),
     using: x.match.using.map((u) => `Use ${lower(m, u.use)} instead of ${lower(m, u.insteadOf)}`),
     needMore: x.match.mayNeedMore.map((id) => `You may need more ${lower(m, id)}`),
   };

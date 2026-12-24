@@ -11,13 +11,13 @@ dishType: dessert
 style: everyday
 mainIngredient: mango
 servings: 4
-minutes: { prep: 15, cook: 0, waiting: 60 }
+minutes: { prep: 15, cook: 0, waiting: 90 }
 difficulty: easy
 spice: none
 equipment:
   - needs: mixer_blender
     alternative:
-      needs: [stove]
+      needs: []
       method: "Squeeze and rub the soft mango through a coarse sieve with the back of a spoon."
       verified: false
 utensils: ["Large bowl", "Sieve"]
@@ -26,7 +26,7 @@ ingredients:
   - { ingredient: green-cardamom, quantity: 2, unit: piece, grams: 0.4, preparation: "seeds only, crushed", role: essential }
   - { ingredient: sugar, quantity: 1, unit: tbsp, grams: 12, preparation: "only if the mangoes need it", role: optional }
 method:
-  - "Wash the mangoes and soak them in cool water for about 30 minutes while you get everything ready. Drain."
+  - "Wash the mangoes and soak them in cool water for 30 minutes. Drain."
   - "Peel the mangoes and cut the flesh away from the stones."
   - "Blend the mango flesh until completely smooth. Rub it through a sieve if it is stringy."
   - "Taste it. Blend in the cardamom, and sugar only if it needs it."

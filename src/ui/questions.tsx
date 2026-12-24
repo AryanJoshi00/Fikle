@@ -9,6 +9,7 @@ import { Icon } from "./icons";
 import { useMessages, useRun } from "./messages";
 import { Button, ChipButton, Choice, Choices, Field, FieldError, input, Notice } from "./parts";
 import { FoodPicker } from "./food-picker";
+import { useReturnTo } from "./navigation";
 import type { Result } from "./result";
 import { Sheet, useCloseSheet } from "./sheet";
 import { Servings } from "./stepper";
@@ -193,19 +194,19 @@ function Confirm({ message, onYes }: { message: string; onYes: () => void }) {
 }
 /** M2 and M5. A safety change says what it affects and waits for a yes (SET-02). */
 export function EditQuestion({ step, draft, lists, foodNames }: { step: Step; draft: Draft; lists: QuestionLists; foodNames: Record<string, string> }) {
-  const router = useRouter(), { say } = useMessages(), [go, busy] = useRun(), Form = FORMS[step];
+  const router = useRouter(), goBack = useReturnTo(), { say } = useMessages(), [go, busy] = useRun(), Form = FORMS[step];
   const [ask, setAsk] = useState<string | null>(null);
   const latest = useRef<unknown>(undefined);
   const becoming = step === "jain" && draft.diet?.pattern !== "jain";
   const save = async (answer: unknown, sure: boolean) => {
     latest.current = answer;
-    if (step === "diet" && (answer as { pattern: string }).pattern === "jain") { router.push("/profile/edit/jain"); return; } // the list is chosen first, then both are saved
+    if (step === "diet" && (answer as { pattern: string }).pattern === "jain") { router.replace("/profile/edit/jain"); return; } // the list is chosen first, then both are saved
     const r: Result<{ saved: true; clashes: string[]; affected: number } | { saved: false; confirm: string }> = await go(() => (becoming ? becomeJainAction(answer as { exclusions: unknown }, sure) : editProfileAction(step, answer, sure)));
     if (!r.ok) return;
     if (!r.value.saved) { setAsk(r.value.confirm); return; }
     const gone = r.value.clashes.map((c) => foodNames[c] ?? c);
     say(gone.length ? `Saved. ${gone.join(", ")} left your favourites, because your profile excludes ${gone.length > 1 ? "them" : "it"}.` : "Saved");
-    router.push("/profile");
+    goBack("/profile", "/profile");
   };
   return (
     <>

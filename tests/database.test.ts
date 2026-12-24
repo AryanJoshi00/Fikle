@@ -73,6 +73,15 @@ describe.each(["local", "online driver"])("database: %s", (kind) => {
     await db.tx((q) => q("update fickle.sign_in_failures set blocked_until = now() - interval '1 second'"));
     expect((await signIn(db, "ben", "other")).ok).toBe(true);
   });
+  it("lets only a few guesses through when many are sent at the same moment", async () => {
+    const all = await Promise.all(Array.from({ length: 25 }, () => signIn(db, "carla", "guess", "198.51.100.7")));
+    expect(all.filter((r) => !r.ok && r.reason === "no_match")).toHaveLength(5);
+    // Right passwords never count against a network that people share.
+    const tries = async () => (await db.tx((q) => q<{ failures: number }>("select failures from fickle.sign_in_failures where key = 'net:198.51.100.7'")))[0]!.failures;
+    const before = await tries();
+    for (let i = 0; i < 40; i++) expect((await signIn(db, "asha", "right-one", "198.51.100.7")).ok).toBe(true);
+    expect(await tries()).toBe(before);
+  });
   it("lets the owner change a password, copy one person's data and delete it (QLT-12)", async () => {
     const s = await signIn(db, "ben", "other");
     if (!s.ok) throw new Error("should sign in");

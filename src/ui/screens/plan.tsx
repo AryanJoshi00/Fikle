@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedAction, repeatWeekAction, replacePlannedAction, servePlannedAction, undoRemovePlannedAction, undoRepeatAction } from "@/actions/food";
 import type { Card } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
-import { isRestoring, useAppInfo } from "@/ui/navigation";
+import { isRestoring, JumpLink, useAppInfo, useReturnTo } from "@/ui/navigation";
 import { Button, cx, FieldError, MenuRow, Photo, Tag, type Picture } from "@/ui/parts";
 import { cardRow, PlanForm, RecipeCard } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
@@ -70,8 +70,8 @@ export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable
     <>
       {repeat > 0 && <Repeat week={start} count={repeat} />}
       <nav aria-label="Days" className="sticky top-0 z-5 -mx-4 flex border-b border-line bg-surface px-2 py-2">{days.map((d) => { const n = d.meals.reduce((s, m) => s + m.dishes.length, 0); return (
-        <a key={d.date} href={`#day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center rounded-control leading-tight", d.isToday && "bg-haldi font-semibold")}>
-          <span className="text-day">{d.short}</span>{" "}<span className="text-date font-semibold">{d.number}</span><span aria-hidden="true" className={cx("mt-1 size-1.5 rounded-round", n > 0 && "bg-accent")} />{n > 0 && <span className="sr-only">, {dishes(n)}</span>}</a>); })}</nav>
+        <JumpLink key={d.date} to={`day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center rounded-control leading-tight", d.isToday && "bg-haldi font-semibold")}>
+          <span className="text-day">{d.short}</span>{" "}<span className="text-date font-semibold">{d.number}</span><span aria-hidden="true" className={cx("mt-1 size-1.5 rounded-round", n > 0 && "bg-accent")} />{n > 0 && <span className="sr-only">, {dishes(n)}</span>}</JumpLink>); })}</nav>
       {days.map((d) => (
         <section key={d.date} id={`day-${d.date}`} aria-label={d.label} data-today={d.isToday || undefined} className="pt-7">
           <h2 className="text-title font-semibold">{d.isToday ? `Today, ${d.label}` : d.label}</h2>
@@ -95,10 +95,10 @@ export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable
 
 /** P2 rows */
 export function Choose({ cards, date, meal, replace }: { cards: (Card & { unavailable?: boolean })[]; date: string; meal: string; replace?: string }) {
-  const router = useRouter(), { servings } = useAppInfo(), [go, busy] = useRun();
+  const goBack = useReturnTo(), { servings } = useAppInfo(), [go, busy] = useRun();
   const pick = async (c: Card) => {
     const r = await go<unknown>(() => (replace ? replacePlannedAction(replace, c.id) : planDishAction(date, meal, c.id, servings)), { done: replace ? `Replaced with ${c.name}` : `${c.name} added to ${meal}` });
-    if (r.ok) router.push(`/plan?week=${date}#day-${date}`);
+    if (r.ok) goBack("/plan", `/plan?week=${date}#day-${date}`);
   };
   return <><h2 className="sr-only">Recipes to choose from</h2><ul className="mt-5 space-y-5">{cards.map((c) => <li key={c.id} className={cardRow}><RecipeCard card={c}>{c.unavailable ? <p className="text-small">Doesn’t fit your profile any more.</p> : <Button look="second" wide busy={busy} aria-label={`${replace ? "Use this instead" : `Add to ${meal}`}: ${c.name}`} onClick={() => void pick(c)}>{replace ? "Use this instead" : `Add to ${meal}`}</Button>}</RecipeCard></li>)}</ul></>;
 }

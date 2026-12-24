@@ -141,6 +141,8 @@ describe("weekly plan", () => {
     expect(ids(plan(dish("1", "dal", { date: "2026-12-21" })))[0]).toBe("dal-three");
     expect(ids([])).not.toContain("kheer");
     expect(ids(plan(dish("9", "tofu")))).not.toContain("tofu");
+    expect(ids(plan(dish("9", "tofu", { meal: "lunch" })))).not.toContain("tofu");
+    expect(ids(plan(dish("9", "tofu", { date: "2026-12-23" })))).toContain("tofu");
   });
   it("counts what a profile change affects", () => {
     const p: Plan = [dish("1", "kheer"), dish("2", "kheer", { date: "2026-12-22" }), dish("3", "kheer", { cooked: true }), dish("4")];

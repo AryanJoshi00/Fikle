@@ -23,7 +23,9 @@ export async function signInAction(_: SignInState, form: FormData): Promise<Sign
     return { username, message: "We couldn’t sign you in just now. Please try again." };
   }
   if (!result.ok) return { username, message: result.reason === "slow_down" ? "Too many tries. Wait a few minutes, then try again." : "That username or password doesn’t match." };
-  (await cookies()).set(sessionCookie(), result.token, { httpOnly: true, sameSite: "lax", secure: isOnline(), path: "/", maxAge: SESSION_DAYS * 86_400 });
+  const jar = await cookies(), before = jar.get(sessionCookie())?.value;
+  if (before) await signOut(await getDb(), before).catch(() => { /* it runs out by itself */ }); // never leave an unused session behind
+  jar.set(sessionCookie(), result.token, { httpOnly: true, sameSite: "lax", secure: isOnline(), path: "/", maxAge: SESSION_DAYS * 86_400 });
   // Only ever return to a page of this app.
   const next = String(form.get("next") ?? "");
   redirect(/^\/(?![/\\])[\w\-./?=&%,+]*$/.test(next) ? next : "/");

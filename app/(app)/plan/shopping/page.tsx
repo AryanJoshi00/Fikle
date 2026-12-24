@@ -16,15 +16,15 @@ export const metadata: Metadata = { title: "Shopping list" };
 export default async function Shopping({ searchParams }: PageProps<"/plan/shopping">) {
   const m = await me(), { x, d } = m, asked = (await searchParams)["week"];
   const week = shoppingWeek(x, typeof asked === "string" ? asked : undefined), now = weekStart(x.clock.day);
-  const { list, state } = await asAccount(x.db, x.accountId, (q) => shoppingList(q, x, d, week));
+  const { list } = await asAccount(x.db, x.accountId, (q) => shoppingList(q, x, d, week));
   const line = (i: ShoppingItem): Line => ({
     id: i.ingredient, name: i.name, text: i.text, ticked: i.ticked, optional: i.optional, changed: i.amountChanged, from: i.recipes, ...(i.note ? { note: i.note } : {}),
-    added: week === now && state.extras.some((e) => e.ingredient === i.ingredient),
+    added: i.added,
   });
   const empty = !list.main.length && !list.pleaseCheck.length && !list.makeSureYouHave.length && !list.covered.length;
   return (
     <>
-      <Top title="Shopping list" back="/plan" />
+      <Top title="Shopping list" back={week === now ? "/plan" : `/plan?week=${week}`} />
       <WeekNav title={weekText(week)} {...(week > now ? { previous: `/plan/shopping?week=${addDays(week, -7)}` } : {})} {...(week < addDays(now, 7 * WEEKS_EITHER_SIDE) ? { next: `/plan/shopping?week=${addDays(week, 7)}` } : {})}>{week === now ? "From today to Sunday" : "Everything planned that week"}</WeekNav>
       {empty && <Empty title="Nothing to buy yet" action={<ButtonLink href={`/plan?week=${week}`}>Go to the plan</ButtonLink>}>Plan some meals and their ingredients will appear here.</Empty>}
       <ShoppingScreen key={week} list={{
