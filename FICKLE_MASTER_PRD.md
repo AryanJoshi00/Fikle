@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0.7 |
+| Version | 1.0.8 |
 | Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. Design is in progress. A plain working app exists for testing; its final look waits for the design. |
@@ -98,11 +98,11 @@ The MVP is the complete version the 10 testers use.
 |---|---|---|
 | Accounts | 10 predefined tester accounts plus 1 internal account | Public sign-up, password reset, social login |
 | Profile | Diet, Jain exclusions, allergies, never-eat foods, likes, cuisines, equipment, default servings, nutrition preference | Separate profiles for household members |
-| Recipes | 40 curated recipes with scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
+| Recipes | 54 curated recipes (40 is the launch minimum) with step-by-step cooking, scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
 | Discovery | Home suggestions, search, filters, Surprise me | Opaque machine learning |
 | Kitchen | Manual ingredient list, staples, one-time ingredient search, three match groups | Barcode scanning, expiry alerts |
 | Plan | Manual weekly plan, several dishes per meal, shopping list | Automatic full-week generation |
-| Cookbook | Saved recipes | Personal recipes, collections |
+| Cookbook | Saved recipes and cooking history | Personal recipes, collections |
 | Learning | Ratings, hides and simple points-based ranking | Hidden or unexplained scoring |
 | Nutrition | Estimated values per serving | Medical advice, daily tracking |
 | Language | English, with common Indian ingredient names searchable | Other interface languages |
@@ -111,9 +111,9 @@ The MVP is the complete version the 10 testers use.
 
 | Release | Adds |
 |---|---|
-| **V1.1** | Public sign-up and password reset, personal recipes with photos, collections, visible cooking history, recipe sharing, installable app (PWA) |
+| **V1.1** | Public sign-up and password reset, personal recipes with photos, collections, recipe sharing |
 | **V1.2** | Expiry dates, automatic plan suggestions, smarter substitutions, fasting and festival modes (for example Navratri or Paryushan), household member profiles |
-| **V2+** | Step-by-step cooking mode with timers and screen-awake, leftovers and budget tools, voice search, Hindi and other languages, AI assistance, tailored desktop layouts |
+| **V2+** | Cooking timers, leftovers and budget tools, voice search, Hindi and other languages, AI assistance, tailored desktop layouts |
 
 ---
 
@@ -131,7 +131,7 @@ Bottom navigation has five tabs: **Home, Discover, Kitchen, Plan, Cookbook**. Pr
 
 ### 4.2 Screen list
 
-The app has 46 views: 31 screens, 11 sheets or dialogs, and 4 shared states. The owner designs 14 key pages in Figma (section 17.1). The rest are built in code from the same design language.
+The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. The owner designs 14 key pages in Figma (section 17.1). The rest are built in code from the same design language.
 
 | Group | ID | Name | Type |
 |---|---|---|---|
@@ -164,12 +164,14 @@ The app has 46 views: 31 screens, 11 sheets or dialogs, and 4 shared states. The
 | | R4 | Rate this recipe | Sheet |
 | | R5 | Add to plan | Sheet |
 | | R6 | What did you use up? | Sheet |
+| | R7 | Cook step by step | Screen |
 | Plan | P1 | Weekly plan | Screen |
 | | P2 | Choose a recipe | Screen |
 | | P3 | Planned dish options | Sheet |
 | | P4 | Shopping list | Screen |
 | | P5 | Add or edit shopping item | Sheet |
 | Cookbook | C1 | Saved recipes | Screen |
+| | C2 | Recipes you've cooked | Screen |
 | Profile | M1 | Profile | Screen |
 | | M2 | Edit a profile section | Screen |
 | | M3 | Hidden recipes | Screen |
@@ -194,7 +196,7 @@ The app has 46 views: 31 screens, 11 sheets or dialogs, and 4 shared states. The
 - **ACC-04** A person stays signed in for 30 days on that device or until they sign out.
 - **ACC-05** A wrong username or password shows one neutral message: "That username or password doesn't match."
 - **ACC-06** Repeated failed attempts are slowed down.
-- **ACC-07** "Trouble signing in?" shows how to contact the pilot owner.
+- **ACC-07** "Trouble signing in?" shows how to contact the pilot owner. The name shown there, in the pilot notice and in M7 is one setting, `PILOT_CONTACT`.
 - **ACC-08** One tester can never see another tester's data.
 
 ### 5.2 Pilot notice
@@ -291,7 +293,7 @@ This section overrides every other section.
 
 - **SAF-08** Never use "safe", "allergen-free" or "guaranteed".
 - **SAF-09** For people with a recorded allergy, every recipe page shows: "Based on this recipe's listed ingredients. Always check product labels and your kitchen for cross-contact."
-- **SAF-10** Reasons are specific: "Contains peanuts, which are in your allergies."
+- **SAF-10** Reasons are specific: "Contains peanuts. You listed peanuts as an allergy."
 
 ### 6.3 Ingredients that commonly catch people out
 
@@ -427,6 +429,7 @@ Only eligible recipes are scored. The score is never shown.
 
 - **RCP-01** Every published recipe has a complete written method. A video supports it and never replaces it.
 - **RCP-02** Add to plan and I cooked this are always easy to reach while scrolling.
+- **RCP-09** R7 shows one step at a time in large text, with the ingredients for the chosen servings one tap away. It asks the phone to keep the screen on, says so only when the phone agrees, keeps working if the connection drops, and remembers the step for 4 hours. A recipe the profile blocks shows R2 instead.
 - **RCP-03** Missing ingredients can be added to the shopping list, one at a time or together.
 
 ### 9.2 Servings
@@ -503,12 +506,13 @@ Only eligible recipes are scored. The score is never shown.
 
 - **CKB-01** Cookbook lists saved recipes, newest first, with search and A to Z sorting.
 - **CKB-02** Unsaving can be undone. Unavailable recipes stay listed, as in `SAF-04`.
+- **CKB-03** C2 lists each cooked recipe once, latest first, with the date and rating. Recipes the profile blocks show as unavailable. "Reset learning" clears the list.
 - **SET-01** M1 summarises the profile, with safety answers first. Each section opens M2, which reuses the matching onboarding screen.
 - **SET-02** Editing a safety answer asks for confirmation and says how many saved or planned recipes are affected.
 - **SET-03** M3 lists "Never recommend" recipes, each with "Show again".
 - **SET-04** M4 contains meals shown in Plan, default servings, reset learning, send feedback, privacy and about, and sign out.
 - **SET-05** "Reset learning" clears ratings, dismissals, hidden recipes and cooking history. It keeps the profile, kitchen, saved recipes and plan. It needs confirmation in M5.
-- **SET-06** M6 collects a type (problem, idea, recipe issue, other), a message and an optional 1 to 5 score. The current screen and app version are attached, and the form says so.
+- **SET-06** M6 collects a type (problem, idea, recipe issue, other), a message and an optional 1 to 5 score for "How well do the suggestions suit you?", which feeds the relevance target in 15.4. The current screen and app version are attached, and the form says so.
 - **SET-07** M7 repeats the pilot notice and explains how to request a copy of personal data or its deletion.
 
 ---
@@ -519,7 +523,7 @@ Recipe content is the largest non-design task and can start now.
 
 ### 12.1 Launch collection
 
-40 recipes: **26 Indian and 14 international** (65:35).
+The launch minimum is 40 recipes: **26 Indian and 14 international** (65:35). The collection now has 54: 38 Indian and 16 international (70:30). The extra 14 were added so that people with several restrictions together, such as Jain without milk or vegan without wheat, still have enough to choose from.
 
 The figures below are minimums unless stated. One recipe can count in several rows.
 
@@ -539,7 +543,7 @@ The figures below are minimums unless stated. One recipe can count in several ro
 | Easy | 20 |
 | Different Indian regions | 6 |
 
-**CNT-01** Before the pilot, every tester's actual profile must have at least 12 eligible recipes. If not, add recipes. Never loosen a safety rule.
+**CNT-01** Before the pilot, every tester's actual profile must have at least 12 eligible recipes. If not, add recipes. Never loosen a safety rule. An automatic check covers 9 strict profiles: each must have at least 12 recipes, including 3 breakfasts and 6 dinners.
 
 ### 12.2 Required fields
 
@@ -579,6 +583,7 @@ A recipe is published only when:
 - **CNT-03** every ingredient has a confirmed status for every allergen in `PRO-01`, with none unknown;
 - **CNT-04** a second person has checked allergens, diet flags and substitutions;
 - **CNT-05** text is original, or permission is recorded. Researching other recipes is fine; copying their wording is not;
+- **CNT-08** the allergen check covers the ingredients as they are now. Changing an ingredient, a substitute or its recorded allergens afterwards sends the recipe back for checking;
 - **CNT-06** the photo is original or properly licensed and shows this dish;
 - **CNT-07** all required fields pass an automatic check. Videos, substitutes, alternative methods and Indian region are optional where they do not apply.
 
@@ -617,6 +622,9 @@ A recipe is published only when:
 - **TEC-02** Quantities are stored in standard units (g, ml or piece). Cups and spoons are for display.
 - **TEC-04** Draft recipes appear only in the test copy, always labelled as drafts. Online, only published recipes exist. The app refuses to run on Vercel without its online database.
 - **TEC-05** The owner has one command each to give a tester a new password, copy their data and delete it. Results are files on the owner's computer that are never saved to GitHub.
+- **TEC-06** The owner records test cooks, allergen checks and photos, and publishes, with `npm run recipe`. `npm run review` makes the reading page and a printable allergen sheet. `npm run pilot` makes a private report against 15.4. Photos are stored at 1200 and 480 px wide with hidden details removed.
+- **TEC-07** Every saved record is checked again just before it is written. A person can keep up to 100 kitchen notes and 100 shopping items of their own.
+- **TEC-08** Fickle can be added to a phone's home screen. Every icon size is made from `app/icon.svg` with `npm run icons`. It still needs a connection to open.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -637,7 +645,7 @@ Record only: onboarding completed, recipe shown, opened, saved, planned, cooked,
 | **QLT-06** | Colour is never the only signal; pair it with text or an icon |
 | **QLT-07** | Main content appears within 2.5 seconds on a mid-range phone on 4G |
 | **QLT-08** | Text appears before photos, and the layout does not jump as images load |
-| **QLT-09** | If the connection drops, keep what is on screen, say so and offer Retry. Never lose typed text |
+| **QLT-09** | If the connection drops, keep what is on screen, say so and offer Retry. Never lose typed text. Ticks and typing made before a page has finished loading also count |
 | **QLT-10** | Saves show immediate feedback; if one fails, the change is reversed and explained |
 | **QLT-11** | Personal data is encrypted in transit, private to the account and visible only to the pilot owner for support |
 | **QLT-12** | Tester data is deleted within 30 days of a request, and within 90 days of the pilot ending unless the tester agrees to continue |
@@ -656,7 +664,7 @@ Record only: onboarding completed, recipe shown, opened, saved, planned, cooked,
 | **2. PRD update** | UI/UX added to section 17 as version 1.1 | Design and PRD agree; **the design may be applied to the plain screens** |
 | **3. Foundation** | Accounts, database, ingredient list, safety rules, first 10 recipes | All safety tests pass |
 | **4. Core app** | Onboarding, Home, Discover, Recipe, Kitchen | A person can go from sign-in to a matched recipe |
-| **5. Complete MVP** | Plan, shopping, Cookbook, Settings, all 40 recipes | Checklist 15.2 passes |
+| **5. Complete MVP** | Plan, shopping, Cookbook, Settings, at least 40 published recipes | Checklist 15.2 passes |
 | **6. Pilot** | 10 testers use the full MVP | Results reviewed against 15.4 |
 | **7. Improve** | Highest-impact fixes, then a retest | Decision made on V1.1 |
 
@@ -664,20 +672,22 @@ Recipe writing and testing runs alongside stages 1 to 5.
 
 ### 15.2 MVP acceptance checklist
 
-- [ ] A new tester can sign in, consent and finish onboarding by answering only the required questions.
-- [ ] For every allergen, diet and Jain exclusion, automated tests find no conflicting recipe on any screen or through a direct link.
-- [ ] Adding an allergy blocks affected saved and planned recipes and updates the shopping list.
-- [ ] An unrecognised allergy is never shown as protected.
-- [ ] Kitchen matching returns the correct group with 0, 1, 2 and 3 essentials missing.
-- [ ] Changing servings updates quantities, and rounding follows `RCP-05`.
-- [ ] Rating, "Not now" and "Never recommend" change suggestions as defined.
-- [ ] A meal can hold 4 dishes, and changing one leaves the rest alone.
-- [ ] The shopping list combines matching units and sends uncertain ones to "Please check".
-- [ ] Data is still there after signing in on another phone.
-- [ ] One account cannot read another account's data.
-- [ ] Every screen works at 360 px and at 200% text size.
+Ticked items are proven by automated tests, in Chrome and in the engine iPhone Safari uses, with the 54 draft recipes. They still need a check on real phones and on the online database.
+
+- [x] A new tester can sign in, consent and finish onboarding by answering only the required questions.
+- [x] For every allergen, diet and Jain exclusion, automated tests find no conflicting recipe on any screen or through a direct link.
+- [x] Adding an allergy blocks affected saved and planned recipes and updates the shopping list.
+- [x] An unrecognised allergy is never shown as protected.
+- [x] Kitchen matching returns the correct group with 0, 1, 2 and 3 essentials missing.
+- [x] Changing servings updates quantities, and rounding follows `RCP-05`.
+- [x] Rating, "Not now" and "Never recommend" change suggestions as defined.
+- [x] A meal can hold 4 dishes, and changing one leaves the rest alone.
+- [x] The shopping list combines matching units and sends uncertain ones to "Please check".
+- [x] Data is still there after signing in on another phone.
+- [x] One account cannot read another account's data.
+- [x] Every screen works at 360 px and at 200% text size.
 - [ ] Every loading, empty, error and no-connection state has been checked.
-- [ ] All 40 recipes pass the publishing checklist, and `CNT-01` is met.
+- [ ] At least 40 recipes pass the publishing checklist, and `CNT-01` is met.
 
 ### 15.3 Pilot plan
 
@@ -735,6 +745,8 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-20 | The owner designs 14 key pages; remaining views are coded from that design language and reviewed by the owner in the running app | Approved |
 | DEC-21 | Plain working screens are built before the design; the final look waits for Figma | Approved 24 December 2026 |
 | DEC-22 | Fickle writes its own recipes, each researched from at least 3 independent sources. Nutrition uses USDA FoodData Central (public domain). India's IFCT 2017 tables need written permission and are not used. A recipe stays a draft until it is cooked and its allergens are checked by a second person | Approved |
+| DEC-23 | 14 recipes added for strict profiles, making 54. The Indian share is now 70% | Made on 24 December 2026 while the owner had asked not to be consulted; open to change |
+| DEC-24 | Step-by-step cooking (R7), cooking history (C2) and the home screen icon (TEC-08) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
 
@@ -742,9 +754,9 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 
 | Item | Needed by |
 |---|---|
-| Choose who photographs the 40 dishes, or a licensed source | Before recipe production |
+| Choose who photographs the dishes, or a licensed source | Before recipe production |
 | Name the second reviewer for allergens | Before the first recipe is published |
-| Name the pilot contact shown on sign-in | Before the pilot |
+| Name the pilot contact shown on sign-in (`PILOT_CONTACT`) | Before the pilot |
 
 ### 16.3 Main risks
 
@@ -752,7 +764,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 |---|---|
 | Wrong ingredient data leads to an allergic reaction | Section 6, second reviewer, automated tests, careful wording |
 | Strict profiles see too few recipes | Coverage targets and `CNT-01` |
-| 40 tested, photographed recipes take longer than the app | Start content now; publish in batches of 10 |
+| 40 or more tested, photographed recipes take longer than the app | Start content now; publish in batches of 10 |
 | People stop updating their kitchen | Staples, one-time search, "What did you use up?" |
 | Sensitive data is exposed | DEC-14, private records, minimal collection, deletion |
 | Scope grows during design | New ideas go to section 3.2 unless this PRD changes |
@@ -812,6 +824,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.0.8 | 24 December 2026 | 14 recipes for strict profiles (DEC-23); step-by-step cooking, cooking history and home screen icon (DEC-24). New rules: RCP-09, CKB-03, CNT-08, TEC-06, TEC-07 and TEC-08. Made exact: ACC-07, SAF-10, SET-06, CNT-01 and QLT-09. Section 15.2 now shows what automated tests have proven |
 | 1.0.7 | 24 December 2026 | Plain screens built before the design (DEC-21), with a guide to applying the design in 17.1. New rules: DIS-12, TEC-04 and TEC-05. Made exact: KIT-08, where an assumed basic used as a substitute is not counted as an ingredient the person has |
 | 1.0.6 | 24 December 2026 | Full check of the logic. New rules: PRO-10, PRO-11, SAF-11, SAF-12, DIS-11, KIT-15 and SHP-12. Made exact: DIS-09, REC-07, KIT-08, RCP-05 and PLN-05. Vegetable stock may contain milk, so Minestrone no longer counts as vegan |
 | 1.0.3 | 23 December 2026 | App logic may start before the design (DEC-21); dataset approach set (DEC-22); DEC-16 approved |

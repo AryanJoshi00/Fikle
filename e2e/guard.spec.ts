@@ -9,6 +9,8 @@ test("nothing is served, saved or counted without signing in and finishing the p
   for (const u of ["/", "/discover", "/recipe/chole", "/plan", "/profile", "/start", "/consent"]) { const r = await request.get(u, { maxRedirects: 0 }); expect(r.status(), u).toBe(307); expect(r.headers()["location"]).toMatch(/^\/signin/); }
   const r = await request.get("/signin"), h = r.headers();
   expect(h["content-security-policy"]).toContain("frame-ancestors 'none'"); expect(h["cache-control"]).toContain("no-store"); expect(h["x-robots-tag"]).toContain("noindex"); expect(h["x-powered-by"]).toBeUndefined();
+  const app = await (await request.get("/manifest.webmanifest")).json() as { display: string; icons: { src: string }[] }; expect(app.display).toBe("standalone");
+  for (const i of [...app.icons.map((x) => x.src), "/apple-icon.png"]) expect((await request.get(i)).headers()["content-type"], i).toBe("image/png");
   // Signing in only ever leads back into Fickle.
   for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example"]) {
     await page.context().clearCookies(); await page.goto(`/signin?next=${encodeURIComponent(bad)}`); await signIn(page, "internal"); expect(new URL(page.url()).origin).toBe(baseURL);

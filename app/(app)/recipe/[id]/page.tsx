@@ -5,10 +5,9 @@ import { me } from "@/server/app";
 import { asAccount } from "@/server/db";
 import { shoppingList } from "@/server/service";
 import { recipeView } from "@/server/views";
-import { Seen, Top } from "@/ui/navigation";
-import { ButtonLink, Notice } from "@/ui/parts";
+import { Seen } from "@/ui/navigation";
+import { BlockedScreen } from "@/ui/screens/blocked";
 import { RecipeScreen } from "@/ui/screens/recipe";
-import { RemoveSaved } from "@/ui/screens/remove-saved";
 
 export async function generateMetadata({ params }: PageProps<"/recipe/[id]">): Promise<Metadata> {
   const { id } = await params, m = await me();
@@ -23,17 +22,6 @@ export default async function RecipePage({ params }: PageProps<"/recipe/[id]">) 
   const onList = new Set([...list.main.flatMap((g) => g.items), ...list.pleaseCheck].filter((i) => i.recipes.includes(name)).map((i) => i.ingredient));
   const v = recipeView(id, m, onList);
   if (!v) notFound();
-  if (v.blocked) {
-    return (
-      <>
-        <Top title={v.name} back="/" />
-        <div className="mt-6 space-y-4">
-          <Notice icon="shield"><h2 className="font-semibold">This recipe doesn’t fit your profile</h2><ul className="space-y-1">{v.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Notice>
-          <ButtonLink href="/profile" wide>Review my profile</ButtonLink><ButtonLink href="/discover?show=all" look="second" wide>See recipes that fit</ButtonLink>
-          {v.saved && <RemoveSaved id={v.id} name={v.name} />}
-        </div>
-      </>
-    );
-  }
+  if (v.blocked) return <BlockedScreen v={v} />;
   return <><RecipeScreen key={id} v={v} /><Seen kind="opened" recipes={[id]} /></>;
 }

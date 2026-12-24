@@ -82,10 +82,11 @@ function Tabs() {
 export const TabBar = () => <Suspense><Tabs /></Suspense>;
 
 /** Goes back inside the app, or to `fallback` when the page was opened from a link. */
-export function BackButton({ fallback }: { fallback: string }) {
+export function useBack(fallback: string) {
   const router = useRouter();
-  return <IconButton icon="back" label="Back" onClick={() => (memory.steps > 0 ? router.back() : router.push(fallback))} />;
+  return () => (memory.steps > 0 ? router.back() : router.push(fallback));
 }
+export const BackButton = ({ fallback }: { fallback: string }) => <IconButton icon="back" label="Back" onClick={useBack(fallback)} />;
 export function Top({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (
     <header className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-1 border-b border-line bg-surface px-2 py-1">

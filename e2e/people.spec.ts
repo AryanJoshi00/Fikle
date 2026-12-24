@@ -84,7 +84,7 @@ test("2. adding an allergy blocks saved and planned recipes everywhere", async (
   await page.getByRole("button", { name: "Save", exact: true }).click(); await page.getByRole("button", { name: "Save change" }).click();
   await expect(page).toHaveURL(/\/profile$/); await expect(page.locator("main")).toContainText("peanuts");
   await page.goto("/cookbook"); await expect(page.locator("main")).toContainText("Unavailable: doesn’t fit your profile");
-  await page.goto("/plan"); await page.getByRole("button", { name: /Kanda Poha.*Unavailable/ }).click(); await expect(page.getByRole("dialog")).toContainText("no longer fits your profile"); await expect(page.getByRole("button", { name: "Mark as cooked" })).toHaveCount(0);
+  await page.goto("/plan", { waitUntil: "networkidle" }); await page.getByRole("button", { name: /Kanda Poha.*Unavailable/ }).click(); await expect(page.getByRole("dialog")).toContainText("no longer fits your profile"); await expect(page.getByRole("button", { name: "Mark as cooked" })).toHaveCount(0);
   await page.getByRole("link", { name: "See why" }).click();
   await expect(page.getByText("Contains peanuts. You listed peanuts as an allergy.")).toBeVisible(); // SAF-10
   await expect(page.getByRole("button", { name: "I cooked this" })).toHaveCount(0);
@@ -109,13 +109,15 @@ for (const [n, who, answers, banned] of [
     const urls = ["/", "/discover?show=all", "/discover?q=onion", "/discover?q=rice", "/discover?diet=non_vegetarian", "/discover?sort=az", "/kitchen/matches", "/kitchen/quick?with=onion,egg,tomato,rice,chicken&staples=1", `/plan/choose?date=${today}&meal=dinner`, `/plan/choose?date=${today}&meal=breakfast`, `/plan/choose?date=${today}&meal=lunch&tab=search&q=curry`];
     for (const u of urls) { await page.goto(u); expect((await listed(page)).filter((id) => bad.has(id)), u).toEqual([]); }
     for (let i = 0; i < 6; i++) { await page.goto("/discover/surprise"); await page.waitForURL(/pick=/); await page.waitForLoadState(); expect((await listed(page)).filter((id) => bad.has(id))).toEqual([]); }
-    // Direct links: every one of the 40, whichever way the profile falls.
+    // Direct links: every recipe, whichever way the profile falls.
     for (const r of recipes) {
       const html = await source(page, `/recipe/${r.id}`), blocked = html.includes("This recipe doesn’t fit your profile");
       expect(blocked, r.id).toBe(bad.has(r.id));
       if (blocked) expect(html, r.id).not.toContain(r.method[0]!.slice(0, 30));
       else for (const l of r.ingredients) for (const s of l.substitutes) if (banned(s.ingredient)) expect(html, `${r.id}: ${s.ingredient}`).not.toContain(s.effect); // SAF-05
     }
+    // Step-by-step cooking has its own address. It must send a blocked recipe back without showing one step.
+    for (const r of recipes.filter((x) => bad.has(x.id)).slice(0, 8)) { const html = await source(page, `/recipe/${r.id}/cook`); expect(html, r.id).toContain("This recipe doesn’t fit your profile"); expect(html, r.id).not.toContain(r.method[0]!.slice(0, 30)); }
   });
 }
 
@@ -243,6 +245,19 @@ test("9. a lost connection: nothing typed is lost, failed changes go back, and T
   await context.setOffline(false); await page.getByRole("button", { name: "Send feedback" }).click(); await says(page, "Thank you");
   await page.goto("/profile/edit/allergies"); await choose(page, "Milk"); await context.setOffline(true); await page.getByRole("button", { name: "Save", exact: true }).click(); await says(page, "wasn't saved"); await expect(page.getByRole("checkbox", { name: "Milk" })).toBeChecked(); await context.setOffline(false);
   await page.goto("/profile"); await expect(page.locator("main")).toContainText("No allergies"); // and nothing half-saved
+
+  // Cooking step by step needs no connection once it is open, and a reload does not lose the place.
+  const steps = recipes.find((x) => x.id === "matar-pulao")!.method, step = (n: number) => expect(page.getByText(steps[n - 1]!)).toBeVisible();
+  await page.goto("/cookbook/cooked"); await expect(page.getByText("Nothing cooked yet")).toBeVisible();
+  await page.goto("/recipe/matar-pulao"); await page.getByRole("button", { name: "More servings" }).click();
+  await page.getByRole("link", { name: "Cook step by step" }).click(); await expect(page).toHaveURL(/cook\?serves=3$/); await step(1); await expect(page.getByRole("button", { name: "Back a step" })).toBeDisabled(); await page.waitForLoadState("networkidle");
+  await context.setOffline(true); await page.getByRole("button", { name: "Next step" }).click(); await step(2); await page.getByRole("button", { name: "Next step" }).click(); await step(3); await page.getByRole("button", { name: "Back a step" }).click(); await step(2);
+  await page.getByRole("button", { name: "Ingredients" }).click(); await expect(page.getByRole("dialog")).toContainText("Ingredients for 3"); await expect(page.getByRole("dialog")).toContainText("1 cup Basmati rice"); await page.keyboard.press("Escape");
+  await context.setOffline(false); await page.reload(); await step(2);
+  for (let n = 3; n <= steps.length; n++) { await page.getByRole("button", { name: "Next step" }).click(); await step(n); }
+  await page.getByRole("button", { name: "Finish" }).click(); await expect(page).toHaveURL(/\/recipe\/matar-pulao$/);
+  await page.getByRole("button", { name: "I cooked this" }).click(); await choose(page, "Loved it"); await page.getByRole("button", { name: "Save rating" }).click(); await says(page, "Rating saved");
+  await page.goto("/cookbook"); await page.getByRole("link", { name: "Recipes you’ve cooked" }).click(); await expect(page.locator("main")).toContainText("Matar Pulao"); await expect(page.locator("main")).toContainText("Cooked today · You loved it");
 });
 
 test("10. every screen: accessible, fits 360 px, and works at 200% text size", async ({ page }) => {
@@ -270,7 +285,7 @@ test("10. every screen: accessible, fits 360 px, and works at 200% text size", a
   await page.goto("/kitchen"); await page.waitForURL(/staples/); await page.waitForLoadState("networkidle"); await check("staples"); await choose(page, "Rice"); await page.getByRole("button", { name: "Continue to my kitchen" }).click(); await expect(page).toHaveURL(/kitchen$/);
   await page.goto(`/plan/choose?date=${today}&meal=lunch`); await page.getByRole("button", { name: /^Add / }).first().click(); await expect(page).toHaveURL(/week=/);
   await page.goto("/recipe/moong-dal-khichdi"); await page.getByRole("button", { name: /^Save / }).click(); await says(page, "Saved");
-  for (const u of ["/", "/discover", "/discover/search?q=dal", "/discover?meal=breakfast&difficulty=easy", "/discover?q=zzzz", "/discover/surprise", "/kitchen", "/kitchen/matches", "/kitchen/quick?with=besan,curd", "/recipe/moong-dal-khichdi", "/recipe/chole", "/plan", `/plan?week=${daysFrom(-10)}`, "/plan/shopping", `/plan/choose?date=${today}&meal=dinner&tab=search`, "/cookbook", "/profile", "/profile/edit/tastes", "/profile/hidden", "/profile/settings", "/profile/feedback", "/profile/privacy", "/nowhere"]) { await page.goto(u); if (u === "/discover/surprise") await page.waitForURL(/pick=/); await page.waitForLoadState("networkidle"); await check(u); }
+  for (const u of ["/", "/discover", "/discover/search?q=dal", "/discover?meal=breakfast&difficulty=easy", "/discover?q=zzzz", "/discover/surprise", "/kitchen", "/kitchen/matches", "/kitchen/quick?with=besan,curd", "/recipe/moong-dal-khichdi", "/recipe/chole", "/plan", `/plan?week=${daysFrom(-10)}`, "/plan/shopping", `/plan/choose?date=${today}&meal=dinner&tab=search`, "/cookbook", "/cookbook/cooked", "/recipe/chole/cook", "/profile", "/profile/edit/tastes", "/profile/hidden", "/profile/settings", "/profile/feedback", "/profile/privacy", "/nowhere"]) { await page.goto(u); if (u === "/discover/surprise") await page.waitForURL(/pick=/); await page.waitForLoadState("networkidle"); await check(u); }
   await page.goto("/recipe/moong-dal-khichdi"); for (const b of ["Add to plan", "Rate this recipe"]) { await page.getByRole("button", { name: b }).click(); await check(b); await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).toBeHidden(); }
   await page.goto("/discover"); await page.getByRole("button", { name: "Filters" }).click(); await expect(page.getByRole("button", { name: /^Show \d+/ })).toBeVisible(); await check("filters");
   expect(errors.filter((e) => !/404/.test(e))).toEqual([]);

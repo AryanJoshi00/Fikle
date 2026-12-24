@@ -4,7 +4,7 @@ import { addMissingAction, cookedAction, neverRecommendAction, rateAction, undoC
 import type { RecipeView } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { BackButton } from "@/ui/navigation";
-import { Button, Choice, Choices, FieldError, Notice, Photo, Row, Section, Tag } from "@/ui/parts";
+import { Button, ButtonLink, Choice, Choices, FieldError, Notice, Photo, Row, Section, Tag } from "@/ui/parts";
 import { AddToPlan, SaveButton } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
@@ -89,7 +89,7 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
       </Section>
 
       <Section title="Equipment"><ul className="list-disc space-y-1 pl-5">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
-      <Section title="Method"><ol className="space-y-4">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-round bg-accent font-semibold text-on-accent">{i + 1}</span><p className="pt-0.5">{s}</p></li>)}</ol></Section>
+      <Section title="Method" action={<ButtonLink look="quiet" prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink>}><ol className="space-y-4">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-round bg-accent font-semibold text-on-accent">{i + 1}</span><p className="pt-0.5">{s}</p></li>)}</ol></Section>
       {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["Serve with", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1 pl-5">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
       {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card border border-line p-3"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">

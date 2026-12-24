@@ -43,7 +43,7 @@ export default async function Home() {
           {c.id === "all" ? <CardList cards={c.recipes.map((r) => rankedCard(r, m))} /> : <CardStrip cards={c.recipes.map((r) => rankedCard(r, m))} />}
         </Section>
       ))}
-      {!home.lead && !home.collections.length && <Empty title="No recipes to suggest yet" action={<ButtonLink href="/discover">Go to Discover</ButtonLink>}>None of our recipes fit your profile and equipment at the moment.</Empty>}
+      {x.catalogue.recipes.length > 0 && !home.lead && !home.collections.length && <Empty title="No recipes to suggest yet" action={<ButtonLink href="/discover">Go to Discover</ButtonLink>}>None of our recipes fit your profile and equipment at the moment.</Empty>}
       <Seen kind="shown" recipes={shown} />
     </>
   );

@@ -60,6 +60,8 @@ export const getCatalogue = (): Catalogue =>
 export const sessionCookie = () => (isOnline() ? "__Host-fickle" : "fickle");
 export const TIME_ZONE_COOKIE = "fickle-tz";
 
+/** Turns a moment into a date where this person is. */
+export async function dayOf(): Promise<(at: number) => string> { const tz = (await cookies()).get(TIME_ZONE_COOKIE)?.value; return (at) => clockIn(tz, at).day; }
 /** Who testers ask for help (ACC-07), such as "Asha on WhatsApp". Set PILOT_CONTACT; anyone who opens the sign-in page can read it. */
 export const pilotContact = () => process.env["PILOT_CONTACT"]?.trim().slice(0, 100) || "the person who gave you your username and password";
 
