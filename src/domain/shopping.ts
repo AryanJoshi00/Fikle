@@ -1,3 +1,4 @@
+import * as z from "zod";
 import { weekDays } from "./dates.ts";
 import { toAmount, type Amount, type Kind } from "./measure.ts";
 import { atHome, substituteAtHome } from "./matching.ts";
@@ -14,6 +15,11 @@ export interface OwnItem { id: string; name: string; amount?: string; category: 
 export interface Extra { recipeId: string; ingredient: string; servings: number }
 /** What is saved for one week. Everything else is worked out again each time. */
 export interface ShoppingState { ticks: Ticks; own: OwnItem[]; extras: Extra[] }
+export const shoppingStateSchema = z.strictObject({
+  ticks: z.record(z.string(), z.number()),
+  own: z.array(z.strictObject({ id: z.string(), name: z.string(), amount: z.string().optional(), category: z.string(), ticked: z.boolean() })),
+  extras: z.array(z.strictObject({ recipeId: z.string(), ingredient: z.string(), servings: z.number() })),
+});
 export const emptyShopping = (): ShoppingState => ({ ticks: {}, own: [], extras: [] });
 
 export interface ShoppingItem {
@@ -225,3 +231,15 @@ export function moveTickedToKitchen(state: ShoppingState, l: ShoppingList, kitch
     kitchen: { ...kitchen, items: [...kitchen.items.filter((k) => !ids.has(k.ingredient)), ...fresh] },
   };
 }
+
+/** SHP-06: people's own items, including things that are not food. */
+export const ownItemInput = z.strictObject({ name: z.string().trim().min(1, "Type an item").max(80, "Use up to 80 characters"), amount: z.string().trim().max(40, "Use up to 40 characters").optional() });
+export type OwnItemInput = z.infer<typeof ownItemInput>;
+export function saveOwnItem(s: ShoppingState, id: string, input: OwnItemInput): ShoppingState {
+  const item = { id, name: input.name, ...(input.amount ? { amount: input.amount } : {}), category: "Other", ticked: s.own.find((o) => o.id === id)?.ticked ?? false };
+  return { ...s, own: s.own.some((o) => o.id === id) ? s.own.map((o) => (o.id === id ? item : o)) : [...s.own, item] };
+}
+export const tickOwnItem = (s: ShoppingState, id: string, ticked: boolean): ShoppingState => ({ ...s, own: s.own.map((o) => (o.id === id ? { ...o, ticked } : o)) });
+export const removeOwnItem = (s: ShoppingState, id: string): ShoppingState => ({ ...s, own: s.own.filter((o) => o.id !== id) });
+/** Removes something added from a recipe that is not planned. */
+export const removeExtra = (s: ShoppingState, ingredient: string): ShoppingState => ({ ...s, extras: s.extras.filter((e) => e.ingredient !== ingredient) });

@@ -19,7 +19,7 @@ const diet = z.discriminatedUnion("pattern", [
 ]);
 
 /** O3 must be answered: either "none" or at least one allergy. */
-const allergies = z.discriminatedUnion("answer", [
+export const allergiesSchema = z.discriminatedUnion("answer", [
   z.strictObject({ answer: z.literal("none") }),
   z.strictObject({
     answer: z.literal("some"),
@@ -30,7 +30,7 @@ const allergies = z.discriminatedUnion("answer", [
 
 export const safetyProfileSchema = z.strictObject({
   diet,
-  allergies,
+  allergies: allergiesSchema,
   /** O4, plus dislikes set to "Never show" (PRO-04). */
   neverEat: z.array(foodRef),
   /** null means the question was skipped (PRO-06). */

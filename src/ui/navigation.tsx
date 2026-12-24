@@ -1,0 +1,144 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Icon, type IconName } from "./icons";
+import { cx, IconButton } from "./parts";
+
+const TABS: { href: string; name: string; icon: IconName }[] = [
+  { href: "/", name: "Home", icon: "home" }, { href: "/discover", name: "Discover", icon: "search" }, { href: "/kitchen", name: "Kitchen", icon: "kitchen" },
+  { href: "/plan", name: "Plan", icon: "plan" }, { href: "/cookbook", name: "Cookbook", icon: "book" },
+];
+const tabOf = (path: string) => TABS.find((t) => (t.href === "/" ? path === "/" : path === t.href || path.startsWith(`${t.href}/`)))?.href;
+
+/** Where each tab was left (NAV-02). Lives as long as the app is open in this browser tab. */
+const memory = { tab: "/", places: new Map<string, { url: string; y: number }>(), steps: 0, last: undefined as string | undefined, restore: undefined as number | undefined, quietUntil: 0, screen: "/" };
+/** True just after Back or a tab change, when the old scroll position is being put back. */
+export const isRestoring = () => Date.now() < memory.quietUntil;
+/** The last screen outside the profile, attached to feedback (SET-06). */
+export const lastScreen = () => memory.screen;
+
+function Tabs() {
+  const path = usePathname(), search = useSearchParams().toString();
+  const url = path + (search ? `?${search}` : "");
+  const router = useRouter();
+  const [active, setActive] = useState(tabOf(path) ?? "/");
+
+  useLayoutEffect(() => {
+    // Recipes and the profile open inside whichever tab you came from.
+    memory.tab = tabOf(path) ?? memory.tab;
+    setActive(memory.tab);
+    if (memory.last !== undefined && memory.last !== url) memory.steps++;
+    memory.last = url;
+    if (!path.startsWith("/profile")) memory.screen = path;
+    const y = memory.restore;
+    memory.restore = undefined;
+    if (y !== undefined) {
+      // The page may still be loading, so keep trying for a moment.
+      const until = memory.quietUntil = Date.now() + 1500;
+      const go = () => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(go); };
+      go();
+    }
+    const remember = () => memory.places.set(memory.tab, { url, y: window.scrollY });
+    if (y === undefined) remember(); else memory.places.set(memory.tab, { url, y });
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, [path, url]);
+
+  useEffect(() => {
+    const back = () => { memory.quietUntil = Date.now() + 1500; };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
+  return (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-(--app-width) border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+      <ul className="flex h-(--tabs-height)">
+        {TABS.map((t) => (
+          <li key={t.href} className="min-w-0 flex-1">
+            <Link href={t.href} aria-current={active === t.href ? "page" : undefined}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                if (active === t.href) { // NAV-01
+                  if (url === t.href) window.scrollTo({ top: 0, behavior: "smooth" }); else router.push(t.href);
+                  return;
+                }
+                const place = memory.places.get(t.href);
+                memory.restore = place?.y;
+                router.push(place?.url ?? t.href, { scroll: !place });
+              }}
+              className={cx("flex h-full flex-col items-center justify-center gap-0.5", active === t.href ? "font-semibold text-ink" : "text-muted")}>
+              <Icon name={t.icon} filled={active === t.href && t.icon !== "search"} />
+              {/* Capped so five names still fit when text is enlarged. */}
+              <span className={cx("text-[clamp(11px,0.75rem,3.5vw)] leading-tight", active === t.href && "underline underline-offset-4")}>{t.name}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+export const TabBar = () => <Suspense><Tabs /></Suspense>;
+
+/** Goes back inside the app, or to `fallback` when the page was opened from a link. */
+export function BackButton({ fallback }: { fallback: string }) {
+  const router = useRouter();
+  return <IconButton icon="back" label="Back" onClick={() => (memory.steps > 0 ? router.back() : router.push(fallback))} />;
+}
+export function Top({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
+  return (
+    <header className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-1 border-b border-line bg-surface px-2 py-1">
+      {back ? <BackButton fallback={back} /> : <span className="w-2" />}
+      <h1 className="min-w-0 flex-1 text-title font-semibold">{title}</h1>{children}
+    </header>
+  );
+}
+
+/** X2: says so when the connection drops. Everything on screen stays. */
+export function OfflineBar() {
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const check = () => setOffline(!navigator.onLine);
+    check();
+    window.addEventListener("online", check); window.addEventListener("offline", check);
+    return () => { window.removeEventListener("online", check); window.removeEventListener("offline", check); };
+  }, []);
+  return (
+    <div role="status" className="sticky top-0 z-20">
+      {offline && (
+        <div className="flex items-center gap-2 bg-accent px-4 py-1 text-on-accent"><Icon name="offline" className="size-5" /><p className="flex-1 py-2 text-small">No connection. You can keep reading this page.</p>
+          <button type="button" className="min-h-11 px-2 font-semibold underline outline-on-accent!" onClick={async () => { try { await fetch("/api/ping", { cache: "no-store" }); setOffline(false); } catch { /* still offline */ } }}>Retry</button></div>
+      )}
+    </div>
+  );
+}
+
+/** Tells the server which time zone to use for "today" and mealtimes. */
+export function TimeZone({ known }: { known: string | undefined }) {
+  const router = useRouter();
+  useEffect(() => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!tz || tz === known) return;
+    document.cookie = `fickle-tz=${encodeURIComponent(tz)}; path=/; max-age=31536000; samesite=lax`;
+    router.refresh();
+  }, [known, router]);
+  return null;
+}
+
+/** Reports what was seen, for ranking and the pilot measures in PRD 13.3. Nothing else is tracked. */
+export function Seen({ kind, recipes }: { kind: "shown" | "opened" | "kitchen_match" | "shopping_opened" | "search_empty"; recipes?: string[] }) {
+  const key = JSON.stringify({ kind, recipes: recipes ?? [] });
+  const sent = useRef("");
+  useEffect(() => {
+    if (sent.current === key) return;
+    sent.current = key;
+    void fetch("/api/seen", { method: "POST", body: key, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
+  }, [key]);
+  return null;
+}
+
+export interface AppInfo { days: { date: string; label: string }[]; meals: { value: string; label: string }[]; servings: number; today: string }
+const Info = createContext<AppInfo | null>(null);
+export const AppInfoProvider = ({ value, children }: { value: AppInfo; children: ReactNode }) => <Info value={value}>{children}</Info>;
+export const useAppInfo = () => { const i = useContext(Info); if (!i) throw new Error("App details are missing"); return i; };

@@ -41,6 +41,9 @@ describe("kitchen matching", () => {
     const r = mk("r", [["ghee", 1, "tbsp", 14, "essential", ["neutral-oil"]], "paneer"]);
     expect(match(r, have("paneer"))).toMatchObject({ group: "make_it_now", using: [{ insteadOf: "ghee", use: "neutral-oil" }] });
     expect(match(r, have("paneer"), profile({ neverEat: [{ ingredient: "neutral-oil" }] })).missing).toEqual(["ghee"]);
+    // It is not counted as something the person has, so an empty kitchen matches nothing.
+    expect(match(r, have("paneer"))).toMatchObject({ have: ["paneer"], share: 1 });
+    expect(match(r, {})).toMatchObject({ group: null, have: [], missing: ["paneer"], share: 0 });
     const both = mk("r", [["ghee", 1, "tbsp", 14, "essential", ["neutral-oil", "butter"]]]);
     expect(match(both, have("butter")).using).toEqual([{ insteadOf: "ghee", use: "butter" }]);
   });

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Version | 1.0.6 |
+| Version | 1.0.7 |
 | Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
-| Stage | Product behaviour defined. Design and app logic are in progress side by side. No screens are coded until the design is added. |
+| Stage | Product behaviour defined. Design is in progress. A plain working app exists for testing; its final look waits for the design. |
 
 **This is the single source of truth for Fickle.** If another document, chat or design disagrees with it, this file wins until it is updated.
 
@@ -333,6 +333,7 @@ Reviewers must check these explicitly:
 - **DIS-01** Search covers recipe name, ingredient, cuisine and region, including other names (brinjal, eggplant, baingan) and small spelling mistakes.
 - **DIS-10** Whole-word matches come before partial words, and partial words before spelling mistakes, so "egg" does not bring up eggplant.
 - **DIS-11** Words after "no" or "without", or before "free", leave those foods out: "no onion garlic", "gluten free". If the food is not recognised, show no results and never ignore the word. Text Fickle cannot read finds nothing; it never shows everything.
+- **DIS-12** Recipes whose name contains every word searched for come first, then the rest in the usual order. The full name of an ingredient finds recipes with that ingredient: "paneer" does not find tofu, although tofu is also called soya paneer.
 - **DIS-02** D1 shows Surprise me, browse by meal, Indian regions and international cuisines.
 - **DIS-03** Filters: diet, meal, cuisine and region, difficulty, equipment, nutrition tag. There is no time filter or time sort.
 - **DIS-04** Within a filter group, choices widen the results (Punjabi *or* Gujarati). Across groups they narrow them (Punjabi *and* Easy).
@@ -397,7 +398,7 @@ Only eligible recipes are scored. The score is never shown.
 | **Needs shopping** | 3 or more, with at least one essential at home |
 
 - **KIT-07** Only essential ingredients count. Basics, optional ingredients and garnishes do not.
-- **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk". A basic, such as cooking oil, counts as a substitute at home.
+- **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk". A basic, such as cooking oil, counts as a substitute at home, but not as an ingredient the person has.
 - **KIT-14** A specific variety counts as the general ingredient, but not the reverse: basmati covers "rice", while plain rice does not cover "basmati".
 - **KIT-15** Amounts must be above 0. An item with nothing left does not count as at home; an item with no amount does.
 - **KIT-09** Matching checks whether an ingredient is present, not how much. If both amounts are known and the kitchen has less, show "You may need more tomatoes".
@@ -606,13 +607,16 @@ A recipe is published only when:
 | Layer | Choice | Reason |
 |---|---|---|
 | App | Next.js and TypeScript | Suits a mobile web app with server-side safety checks |
-| Styling | Tailwind CSS, using values from the Figma styles | Design and code share the same values |
+| Styling | Tailwind CSS, with every value in one file, `app/theme.css`, to be replaced by the Figma styles | Design and code share the same values |
 | Recipes | Structured files in the project, checked automatically | Easy to review; no admin panel needed |
-| Accounts and personal data | Supabase, with 11 accounts created by script | See decision DEC-14 |
+| Accounts and personal data | Supabase's Postgres database, with 11 accounts created by script. Fickle does its own sign-in, because testers have usernames and not email addresses | See decision DEC-14 |
+| Test copy | The same database running inside the app on the owner's computer, with made-up accounts | Everything can be tried before anything is online |
 | Hosting | Vercel | Simple publishing for Next.js |
 
 - **TEC-01** Database rules ensure each account can read and change only its own records.
 - **TEC-02** Quantities are stored in standard units (g, ml or piece). Cups and spoons are for display.
+- **TEC-04** Draft recipes appear only in the test copy, always labelled as drafts. Online, only published recipes exist. The app refuses to run on Vercel without its online database.
+- **TEC-05** The owner has one command each to give a tester a new password, copy their data and delete it. Results are files on the owner's computer that are never saved to GitHub.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -649,7 +653,7 @@ Record only: onboarding completed, recipe shown, opened, saved, planned, cooked,
 | Stage | Output | Finished when |
 |---|---|---|
 | **1. Design** | 14 key pages in Figma (section 17.1) | The owner approves the pages, and they agree with this PRD |
-| **2. PRD update** | UI/UX added to section 17 as version 1.1 | Design and PRD agree; **screen coding may start** |
+| **2. PRD update** | UI/UX added to section 17 as version 1.1 | Design and PRD agree; **the design may be applied to the plain screens** |
 | **3. Foundation** | Accounts, database, ingredient list, safety rules, first 10 recipes | All safety tests pass |
 | **4. Core app** | Onboarding, Home, Discover, Recipe, Kitchen | A person can go from sign-in to a matched recipe |
 | **5. Complete MVP** | Plan, shopping, Cookbook, Settings, all 40 recipes | Checklist 15.2 passes |
@@ -729,7 +733,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-18 | "Quick meals" becomes "Easy everyday" | Proposed, follows DEC-13 |
 | DEC-19 | Recipe sharing moves to V1.1; the MVP can copy a shopping list | Proposed |
 | DEC-20 | The owner designs 14 key pages; remaining views are coded from that design language and reviewed by the owner in the running app | Approved |
-| DEC-21 | Logic, data and recipes are built before the design; screens wait for it | Approved |
+| DEC-21 | Plain working screens are built before the design; the final look waits for Figma | Approved 24 December 2026 |
 | DEC-22 | Fickle writes its own recipes, each researched from at least 3 independent sources. Nutrition uses USDA FoodData Central (public domain). India's IFCT 2017 tables need written permission and are not used. A recipe stays a draft until it is cooked and its allergens are checked by a second person | Approved |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
@@ -759,7 +763,17 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 
 ### 17.1 Design reference: to be completed after Figma
 
-No screen is coded until this is filled in. Logic, data and recipes do not wait for it (DEC-21).
+The final look of the app waits for this section. A plain, working version of every screen already exists (DEC-21), and the design is applied to it here:
+
+| What the design decides | Where it goes in the code |
+|---|---|
+| Colours, type sizes, spacing, corners, shadows | `app/theme.css`. Change a value once and every screen follows |
+| Buttons, chips, tags, fields, sections, notices, empty states | `src/ui/parts.tsx` |
+| Recipe cards | `src/ui/recipes.tsx` |
+| Pop-up sheets, messages, tabs and top bars | `src/ui/sheet.tsx`, `messages.tsx`, `navigation.tsx` |
+| Layout of one page | That page in `app/`, and its parts in `src/ui/screens/` |
+
+Rules, safety checks and saved data live in `src/domain/` and `src/server/`. Applying a design never changes them.
 
 **Pages the owner designs**
 
@@ -798,6 +812,7 @@ No screen is coded until this is filled in. Logic, data and recipes do not wait 
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.0.7 | 24 December 2026 | Plain screens built before the design (DEC-21), with a guide to applying the design in 17.1. New rules: DIS-12, TEC-04 and TEC-05. Made exact: KIT-08, where an assumed basic used as a substitute is not counted as an ingredient the person has |
 | 1.0.6 | 24 December 2026 | Full check of the logic. New rules: PRO-10, PRO-11, SAF-11, SAF-12, DIS-11, KIT-15 and SHP-12. Made exact: DIS-09, REC-07, KIT-08, RCP-05 and PLN-05. Vegetable stock may contain milk, so Minestrone no longer counts as vegan |
 | 1.0.3 | 23 December 2026 | App logic may start before the design (DEC-21); dataset approach set (DEC-22); DEC-16 approved |
 | 1.0.2 | 23 December 2026 | Design reduced to 14 key pages (DEC-20); separate Figma brief removed; first name added for the Home greeting |

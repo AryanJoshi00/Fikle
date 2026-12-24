@@ -1,0 +1,103 @@
+import "server-only";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { ingredients } from "../../data/ingredients.ts";
+import { loadAllRecipes, nutritionTable, publishedRecipes } from "../catalogue.ts";
+import type { Catalogue } from "../domain/person.ts";
+import { accountForToken, createAccount, type Account, type NewAccount } from "./accounts.ts";
+import { clockIn } from "./clock.ts";
+import { asAccount, migrate, openLocal, openOnline, type Db } from "./db.ts";
+import { CONSENT_VERSION, type Ctx } from "./service.ts";
+import { load, type Loaded } from "./store.ts";
+
+/** With DATABASE_URL the app is online. Without it, this is a test copy on someone's own computer. */
+export const isOnline = () => Boolean(process.env["DATABASE_URL"]);
+
+/** Everything the running app keeps open. Held globally so that code reloads do not open it twice. */
+interface Shared { db?: Promise<Db>; catalogue?: Catalogue }
+const shared = ((globalThis as { fickle?: Shared }).fickle ??= {});
+
+/** Two copies of the app writing to the same files would damage them, so only one may run. */
+function claim(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "in-use");
+  let other = 0;
+  try { other = Number(readFileSync(file, "utf8")); } catch { /* nobody has it */ }
+  if (other && other !== process.pid) {
+    let running = true;
+    try { process.kill(other, 0); } catch (e) { running = (e as NodeJS.ErrnoException).code === "EPERM"; }
+    if (running) throw new Error(`Fickle is already running on this computer (process ${other}). Close that copy first.`);
+  }
+  writeFileSync(file, String(process.pid));
+  process.once("exit", () => { try { rmSync(file); } catch { /* already gone */ } });
+}
+
+async function openDb(): Promise<Db> {
+  const url = process.env["DATABASE_URL"];
+  if (url) return openOnline(url, process.env["DATABASE_CA"]);
+  // On a hosting service this would mean lost data and well-known passwords, so refuse.
+  if (process.env["VERCEL"]) throw new Error("DATABASE_URL is missing");
+  const dir = process.env["FICKLE_DATA_DIR"] ?? join(process.cwd(), ".data");
+  claim(dir);
+  const db = await openLocal(join(dir, "db"));
+  await migrate(db);
+  const [any] = await db.tx((q) => q("select 1 from fickle.accounts limit 1"));
+  if (!any) {
+    const { accounts } = JSON.parse(readFileSync(join(process.cwd(), "db", "local-accounts.json"), "utf8")) as { accounts: NewAccount[] };
+    for (const a of accounts) await createAccount(db, a);
+  }
+  return db;
+}
+export const getDb = (): Promise<Db> => (shared.db ??= openDb().catch((e: unknown) => { delete shared.db; throw e; }));
+
+/** Drafts appear only in the test copy, where they are labelled. Online, only published recipes exist (CNT-02). */
+export const getCatalogue = (): Catalogue =>
+  (shared.catalogue ??= { recipes: isOnline() ? publishedRecipes() : loadAllRecipes(), ingredients, nutrition: nutritionTable() });
+
+export const sessionCookie = () => (isOnline() ? "__Host-fickle" : "fickle");
+export const TIME_ZONE_COOKIE = "fickle-tz";
+
+/** Who is signed in. Looked up once per request, and always checked again on the server. */
+export const currentAccount = cache(async (): Promise<Account | undefined> => {
+  const token = (await cookies()).get(sessionCookie())?.value;
+  return token ? accountForToken(await getDb(), token) : undefined;
+});
+
+async function contextFor(a: Account): Promise<Ctx> {
+  return { db: await getDb(), accountId: a.id, catalogue: getCatalogue(), clock: clockIn((await cookies()).get(TIME_ZONE_COOKIE)?.value) };
+}
+export const hasAgreed = (a: Account) => a.consentVersion === CONSENT_VERSION;
+
+export async function requireAccount(): Promise<Account> {
+  const a = await currentAccount();
+  if (a) return a;
+  const from = (await headers()).get("x-fickle-path");
+  redirect(from && from !== "/" ? `/signin?next=${encodeURIComponent(from)}` : "/signin");
+}
+/** For the onboarding screens: signed in and agreed, but not finished yet. */
+export async function requireOnboarding() {
+  const account = await requireAccount();
+  if (!hasAgreed(account)) redirect("/consent");
+  if (account.onboarded) redirect("/");
+  return { account, x: await contextFor(account) };
+}
+
+export interface Me { account: Account; x: Ctx; d: Loaded }
+/** For every screen inside the app (ONB-05). If the profile cannot be read this throws, so nothing is shown unfiltered (SAF-06). */
+export const me = cache(async (): Promise<Me> => {
+  const account = await requireAccount();
+  if (!hasAgreed(account)) redirect("/consent");
+  if (!account.onboarded) redirect("/start");
+  const x = await contextFor(account);
+  return { account, x, d: await asAccount(x.db, x.accountId, (q) => load(q, x.catalogue)) };
+});
+
+/** The context for an action or data request, or undefined if this person may not do it yet. */
+export async function contextIf(ready: "onboarded" | "agreed" | "signed_in"): Promise<Ctx | undefined> {
+  const a = await currentAccount();
+  if (!a || (ready !== "signed_in" && !hasAgreed(a)) || (ready === "onboarded" && !a.onboarded)) return undefined;
+  return contextFor(a);
+}

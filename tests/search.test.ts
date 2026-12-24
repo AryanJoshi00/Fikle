@@ -13,6 +13,19 @@ const c = catalogue([
 ]);
 const ids = (q: string, f = {}, p = person(), sort?: "a_to_z") => search(p, c, q, f, sort).results.map((r) => r.recipe.id).sort();
 
+it("finds what an ingredient's name means, not other foods that share a word", () => {
+  const real = catalogue(loadAllRecipes()), hits = (q: string) => search(person(), real, q).results.map((r) => r.recipe.id);
+  expect(hits("paneer")).toHaveLength(3);
+  expect(hits("paneer")).not.toContain("thai-basil-tofu"); // tofu is also called soya paneer
+  expect(hits("curd")).not.toContain("thai-basil-tofu"); // and bean curd
+  for (const q of ["tofu", "soya paneer", "Bean curd"]) expect(hits(q)).toEqual(["thai-basil-tofu"]);
+  expect(hits("gram flour")).toContain("khaman-dhokla");
+});
+it("puts a recipe with the searched name before others that only use those ingredients (DIS-12)", () => {
+  const real = catalogue(loadAllRecipes()), first = (q: string) => search(person(), real, q).results[0]!.recipe.id;
+  for (const [q, id] of [["lemon rice", "lemon-rice"], ["egg curry", "egg-curry"], ["dal tadka", "dal-tadka"], ["fried rice", "egg-fried-rice"], ["chana masala", "chole"]] as const) expect(first(q)).toBe(id);
+  expect(search(person(), real, "lemon rice", {}, "a_to_z").results.map((r) => r.recipe.name)).toEqual(search(person(), real, "lemon rice", {}, "a_to_z").results.map((r) => r.recipe.name).sort((a, b) => a.localeCompare(b, "en")));
+});
 describe("search", () => {
   it.each([
     ["brinjal", ["baingan-bharta"]], ["EGGPLANT", ["baingan-bharta"]], ["aubergine", ["baingan-bharta"]], ["baigan", ["baingan-bharta"]],

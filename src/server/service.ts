@@ -1,0 +1,290 @@
+import { randomUUID } from "node:crypto";
+import * as z from "zod";
+import { addDays, weekStart } from "../domain/dates.ts";
+import type { Clock } from "../domain/home.ts";
+import { amountSchema, kitchenItemSchema, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, useUp, type KitchenAmount } from "../domain/kitchen.ts";
+import { answer, finish, OPTIONAL_STEPS, SAFETY_STEPS, toDraft, type Draft, type Step } from "../domain/onboarding.ts";
+import { addToKitchen, type Catalogue, type Kitchen, type KitchenItem, type Rating, type Tastes } from "../domain/person.ts";
+import { addDish, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
+import type { Recipe } from "../domain/recipe.ts";
+import { assess } from "../domain/safety.ts";
+import { checkServings } from "../domain/servings.ts";
+import {
+  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type OwnItem, type ShoppingState,
+} from "../domain/shopping.ts";
+import type { Meal } from "../domain/vocabulary.ts";
+import { asAccount, type Db, type Query } from "./db.ts";
+import { load, loadDraft, loadShopping, lock, record, saveDraft, saveFeedback, saveKitchen, savePlan, saveProfile, saveShopping, type EventKind, type Loaded } from "./store.ts";
+
+/** Every change a person can make. Screens call these through src/actions; nothing else writes data. */
+export interface Ctx { db: Db; accountId: string; catalogue: Catalogue; clock: Clock }
+
+/** A problem worth explaining to the person. Anything else is reported as a general error. */
+export class UserError extends Error {}
+export const CONSENT_VERSION = "2026-12-24";
+
+const change = <T>(x: Ctx, work: (q: Query) => Promise<T>): Promise<T> => asAccount(x.db, x.accountId, async (q) => { await lock(q); return work(q); });
+const changeLoaded = <T>(x: Ctx, work: (q: Query, d: Loaded) => Promise<T>): Promise<T> => change(x, async (q) => work(q, await load(q, x.catalogue)));
+
+/** A recipe this person may open. Blocked ones are refused whatever the request says (SAF-01, SAF-03). */
+function usable(x: Ctx, d: Loaded, id: string): Recipe {
+  const r = x.catalogue.recipes.find((y) => y.id === id);
+  if (!r || assess(r, d.person.safety, x.catalogue.ingredients).status === "blocked") throw new UserError("This recipe isn't available for you.");
+  return r;
+}
+const known = (x: Ctx, id: string) => { if (!x.catalogue.recipes.some((r) => r.id === id)) throw new UserError("We can't find that recipe."); };
+
+// ---- Consent, onboarding and profile ----
+export const agree = (x: Ctx) => asAccount(x.db, x.accountId, (q) => q("update fickle.accounts set consent_version = $1, consent_at = now() where id = fickle.me()", [CONSENT_VERSION]));
+
+const readAnswer = (d: Draft, step: Step, input: unknown, x: Ctx): Draft => {
+  try { return answer(d, step, input, x.catalogue.ingredients); } catch (e) {
+    throw new UserError(e instanceof z.ZodError ? e.issues[0]?.message ?? "Check your answer." : "Check your answer and try again.");
+  }
+};
+export const answerStep = (x: Ctx, step: Step, input: unknown) => change(x, async (q) => {
+  const d = readAnswer(await loadDraft(q), step, input, x);
+  await saveDraft(q, d);
+  return d;
+});
+
+export const finishOnboarding = (x: Ctx) => change(x, async (q) => {
+  const f = finish(await loadDraft(q), x.catalogue.ingredients);
+  await saveProfile(q, f);
+  await saveDraft(q, {});
+  const [first] = await q("update fickle.accounts set onboarded_at = now() where id = fickle.me() and onboarded_at is null returning 1 as done");
+  if (first) await record(q, "onboarded", { at: x.clock.now });
+  return f.clashes;
+});
+
+export type EditResult = { saved: true; clashes: string[]; affected: number } | { saved: false; confirm: string };
+/** SET-02: a safety change that affects saved or planned recipes waits for confirmation. */
+export const editProfile = (x: Ctx, step: Step, input: unknown, confirmed: boolean) => changeLoaded<EditResult>(x, async (q, { person, plan }) => {
+  const d = readAnswer(toDraft(person.safety, person.tastes), step, input === undefined && OPTIONAL_STEPS.includes(step) ? emptyAnswer[step] : input, x);
+  let f;
+  // Switching to Jain needs the exclusion list first, so the two are saved together.
+  try { f = finish(d, x.catalogue.ingredients, person.tastes.extraMeals); } catch { throw new UserError("Confirm your Jain exclusions first."); }
+  const impact = profileChangeImpact(person.safety, f.safety, person.activity.saved, plan, x.clock.day, x.catalogue);
+  const affected = impact.savedRecipes.length + impact.plannedDishes.length;
+  const safetyChanged = JSON.stringify([person.safety.diet, person.safety.allergies, person.safety.neverEat]) !== JSON.stringify([f.safety.diet, f.safety.allergies, f.safety.neverEat]);
+  if ((SAFETY_STEPS.includes(step) || affected) && safetyChanged && !confirmed) return { saved: false, confirm: impact.message ?? "No saved or planned recipes are affected." };
+  await saveProfile(q, f);
+  return { saved: true, clashes: f.clashes, affected };
+});
+const emptyAnswer: Partial<Record<Step, unknown>> = {
+  never: [], tastes: { favourites: [], showLess: [], cuisines: {} }, cooking: { equipment: null, difficulty: null, style: null, servings: 2 }, nutrition: { tag: null },
+};
+/** Editing the diet to Jain opens O2 next; both answers are then saved in one go. */
+export const editDietToJain = (x: Ctx, exclusions: unknown, confirmed: boolean) => changeLoaded<EditResult>(x, async (q, { person, plan }) => {
+  const d = readAnswer(readAnswer(toDraft(person.safety, person.tastes), "diet", { pattern: "jain" }, x), "jain", { exclusions }, x);
+  const f = finish(d, x.catalogue.ingredients, person.tastes.extraMeals);
+  const impact = profileChangeImpact(person.safety, f.safety, person.activity.saved, plan, x.clock.day, x.catalogue);
+  if (!confirmed) return { saved: false, confirm: impact.message ?? "No saved or planned recipes are affected." };
+  await saveProfile(q, f);
+  return { saved: true, clashes: f.clashes, affected: impact.savedRecipes.length + impact.plannedDishes.length };
+});
+
+export const changeSettings = (x: Ctx, s: Partial<Pick<Tastes, "servings" | "extraMeals">>) => changeLoaded(x, async (q, { person }) => {
+  if (s.servings !== undefined) checkServings(s.servings);
+  await saveProfile(q, { safety: person.safety, tastes: { ...person.tastes, ...s } });
+});
+/** SET-05: clears what Fickle learned. Keeps the profile, kitchen, saved recipes and plan. */
+export const resetLearning = (x: Ctx) => change(x, async (q) => {
+  await q("delete from fickle.recipe_feedback where account_id = fickle.me()");
+  await q("delete from fickle.events where account_id = fickle.me() and kind in ('cooked', 'rated', 'hidden', 'shown', 'opened')");
+  await q("update fickle.profiles set home_order = null where account_id = fickle.me()");
+});
+
+// ---- Recipes ----
+export const saveRecipe = (x: Ctx, id: string, saved: boolean) => changeLoaded(x, async (q, d) => {
+  if (!saved) { await q("delete from fickle.saved_recipes where account_id = fickle.me() and recipe_id = $1", [id]); return; }
+  usable(x, d, id);
+  const added = await q("insert into fickle.saved_recipes (account_id, recipe_id, saved_at) values (fickle.me(), $1, to_timestamp($2::float8 / 1000)) on conflict do nothing returning 1 as done", [id, x.clock.now]);
+  if (added.length) await record(q, "saved", { recipeId: id, at: x.clock.now });
+});
+/** CKB-02: undo keeps the recipe's old place in the list, even if it is unavailable now. */
+export const unsaveRecipe = (x: Ctx, id: string) => change(x, async (q) => {
+  const [row] = await q<{ at: number }>("delete from fickle.saved_recipes where account_id = fickle.me() and recipe_id = $1 returning (extract(epoch from saved_at) * 1000)::float8 as at", [id]);
+  return row?.at;
+});
+export const restoreSaved = (x: Ctx, id: string, at: number) => change(x, async (q) => {
+  known(x, id);
+  await q("insert into fickle.saved_recipes (account_id, recipe_id, saved_at) values (fickle.me(), $1, to_timestamp($2::float8 / 1000)) on conflict do nothing", [id, Math.min(at, x.clock.now)]);
+});
+
+export const NOT_NOW_REASONS = ["too_long", "too_difficult", "missing_ingredients", "not_in_the_mood", "other"] as const;
+export const RATING_REASONS = ["too_spicy", "too_bland", "too_long", "too_difficult", "unclear_steps", "other"] as const;
+export const notNow = (x: Ctx, id: string, reason?: (typeof NOT_NOW_REASONS)[number]) => change(x, async (q) => {
+  known(x, id);
+  await saveFeedback(q, id, { not_now_at: x.clock.now, not_now_reason: reason ?? null });
+  await record(q, "hidden", { recipeId: id, at: x.clock.now });
+});
+export const undoNotNow = (x: Ctx, id: string) => change(x, (q) => saveFeedback(q, id, { not_now_at: null, not_now_reason: null }));
+export const neverRecommend = (x: Ctx, id: string, on: boolean) => change(x, async (q) => {
+  known(x, id);
+  await saveFeedback(q, id, { never_recommend: on });
+  if (on) await record(q, "hidden", { recipeId: id, at: x.clock.now });
+});
+export const rate = (x: Ctx, id: string, rating: Rating | null, reason?: (typeof RATING_REASONS)[number]) => changeLoaded(x, async (q, d) => {
+  usable(x, d, id);
+  await saveFeedback(q, id, { rating, rating_reason: rating ? reason ?? null : null });
+  if (rating && d.person.activity.ratings[id] !== rating) await record(q, "rated", { recipeId: id, at: x.clock.now });
+});
+
+/** FBK-04: cooking a dish that is planned for today also ticks it off in the plan, so the shopping list stops asking for it. */
+export const cookedRecipe = (x: Ctx, id: string) => changeLoaded(x, async (q, d) => {
+  usable(x, d, id);
+  const entry = d.plan.find((e) => e.recipeId === id && e.date === x.clock.day && !e.cooked);
+  if (entry) await savePlan(q, d.plan, markCooked(d.plan, entry.id));
+  return record(q, "cooked", { recipeId: id, at: x.clock.now, ...(entry ? { planEntry: entry.id } : {}) });
+});
+export const undoCooked = (x: Ctx, eventId: string) => changeLoaded(x, async (q, d) => {
+  const [e] = await q<{ plan_entry: string | null }>("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and id = $1::text::uuid returning plan_entry", [eventId]);
+  if (e?.plan_entry && d.plan.some((p) => p.id === e.plan_entry)) await savePlan(q, d.plan, markCooked(d.plan, e.plan_entry, false));
+});
+
+// ---- Kitchen ----
+const changeKitchen = <T>(x: Ctx, work: (k: Kitchen) => { kitchen: Kitchen; result: T }) => changeLoaded(x, async (q, d) => {
+  const { kitchen, result } = work(d.person.kitchen);
+  await saveKitchen(q, kitchen);
+  return result;
+});
+export const addIngredient = (x: Ctx, name: string, amount?: KitchenAmount) => changeKitchen(x, (k) => {
+  if (name.trim().length > 60) throw new UserError("Use up to 60 characters.");
+  const r = addToKitchen(k, name, x.catalogue.ingredients, amount);
+  return { kitchen: r.kitchen, result: { result: r.result, ingredient: x.catalogue.ingredients.findByName(name)?.id } };
+});
+export const addManyToKitchen = (x: Ctx, ids: string[]) => changeKitchen(x, (k) => {
+  let kitchen = k, added = 0;
+  for (const id of ids) {
+    if (!x.catalogue.ingredients.get(id)) continue;
+    const r = addToKitchen(kitchen, id, x.catalogue.ingredients);
+    kitchen = r.kitchen;
+    if (r.result === "added") added++;
+  }
+  return { kitchen, result: added };
+});
+const inKitchen = (k: Kitchen, id: string): KitchenItem => {
+  const item = k.items.find((i) => i.ingredient === id);
+  if (!item) throw new UserError("That ingredient is no longer in your kitchen.");
+  return item;
+};
+export const editIngredient = (x: Ctx, id: string, amount?: KitchenAmount) => changeKitchen(x, (k) => { inKitchen(k, id); return { kitchen: setAmount(k, id, amount), result: undefined }; });
+export const finishIngredient = (x: Ctx, id: string, finished: boolean) => changeKitchen(x, (k) => { inKitchen(k, id); return { kitchen: setFinished(k, id, finished), result: undefined }; });
+export const removeIngredient = (x: Ctx, id: string) => changeKitchen(x, (k) => ({ result: inKitchen(k, id), kitchen: removeItem(k, id) }));
+export const restoreIngredient = (x: Ctx, item: unknown) => changeKitchen(x, (k) => {
+  const i = kitchenItemSchema.parse(item) as KitchenItem;
+  if (!x.catalogue.ingredients.get(i.ingredient)) throw new UserError("We can't find that ingredient.");
+  if (i.quantity !== undefined) amountSchema.parse({ quantity: i.quantity, unit: i.unit });
+  return { kitchen: restoreItem(k, i), result: undefined };
+});
+export const removeKitchenNote = (x: Ctx, note: string) => changeKitchen(x, (k) => ({ kitchen: removeNote(k, note), result: undefined }));
+export const chooseStaples = (x: Ctx, ids: string[]) => changeLoaded(x, async (q, d) => {
+  await saveKitchen(q, setStaples(d.person.kitchen, ids, x.catalogue.ingredients));
+  await q("update fickle.kitchens set staples_seen = true where account_id = fickle.me()");
+});
+/** Something that ran out may be a listed item, a ticked staple or both. */
+export const usedUp = (x: Ctx, ids: string[]) => changeKitchen(x, (k) => ({ kitchen: useUp(k, ids), result: undefined }));
+
+// ---- Plan ----
+const changePlan = <T>(x: Ctx, work: (plan: Plan, d: Loaded) => { plan: Plan; result: T }) => changeLoaded(x, async (q, d) => {
+  try {
+    const { plan, result } = work(d.plan, d);
+    await savePlan(q, d.plan, plan);
+    return result;
+  } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+});
+const planContext = (x: Ctx, d: Loaded) => ({ today: x.clock.day, safety: d.person.safety, catalogue: x.catalogue });
+export const planDish = (x: Ctx, dish: { date: string; meal: Meal; recipeId: string; servings?: number }) => changeLoaded(x, async (q, d) => {
+  const id = randomUUID();
+  try { await savePlan(q, d.plan, addDish(d.plan, { ...dish, id, servings: dish.servings ?? d.person.tastes.servings }, planContext(x, d))); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+  await record(q, "planned", { recipeId: dish.recipeId, planEntry: id, at: x.clock.now });
+  return id;
+});
+export const movePlanned = (x: Ctx, id: string, date: string, meal: Meal) => changePlan(x, (p) => ({ plan: moveDish(p, id, date, meal, x.clock.day), result: undefined }));
+export const replacePlanned = (x: Ctx, id: string, recipeId: string) => changePlan(x, (p, d) => ({ plan: replaceDish(p, id, recipeId, planContext(x, d)), result: undefined }));
+export const servePlanned = (x: Ctx, id: string, servings: number) => changePlan(x, (p) => ({ plan: setServings(p, id, servings, x.clock.day), result: undefined }));
+export const removePlanned = (x: Ctx, id: string): Promise<Removal> => changePlan(x, (p) => { const { plan, removed, index } = removeDish(p, id, x.clock.day); return { plan, result: { removed, index } }; });
+
+const removalSchema = z.strictObject({
+  removed: z.strictObject({ id: z.uuid(), date: z.iso.date(), meal: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]), recipeId: z.string(), servings: z.int().min(1).max(12), cooked: z.boolean() }),
+  index: z.int().nonnegative(),
+});
+export const undoRemovePlanned = (x: Ctx, input: unknown) => changePlan(x, (p) => {
+  const r = removalSchema.parse(input);
+  known(x, r.removed.recipeId);
+  return { plan: undoRemove(p, r, x.clock.day), result: undefined };
+});
+/** Marking a planned dish as cooked counts as cooking it, on the day it was planned for if that has passed. */
+export const cookPlanned = (x: Ctx, id: string, cooked: boolean) => changeLoaded(x, async (q, d) => {
+  const e = d.plan.find((p) => p.id === id);
+  if (!e) throw new UserError("That dish is no longer in your plan.");
+  if (e.cooked === cooked) return;
+  await savePlan(q, d.plan, markCooked(d.plan, id, cooked));
+  if (cooked) await record(q, "cooked", { recipeId: e.recipeId, planEntry: id, at: e.date < x.clock.day ? Math.min(x.clock.now, Date.parse(`${e.date}T12:00:00Z`)) : x.clock.now });
+  else await q("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and plan_entry = $1::text::uuid", [id]);
+});
+
+// ---- Shopping ----
+/** Lists exist from this week to the last week that can be planned. */
+export function shoppingWeek(x: Pick<Ctx, "clock">, week: string | undefined): string {
+  const now = weekStart(x.clock.day);
+  let start = now;
+  try { if (week) start = weekStart(week); } catch { /* not a date */ }
+  return start < now || start > addDays(now, 7 * WEEKS_EITHER_SIDE) ? now : start;
+}
+export async function shoppingList(q: Query, x: Ctx, d: Loaded, week: string) {
+  const state = await loadShopping(q, week);
+  return { state, list: buildShoppingList({ week, today: x.clock.day, plan: d.plan, kitchen: d.person.kitchen, safety: d.person.safety, state }, x.catalogue) };
+}
+const changeShopping = (x: Ctx, week: string, work: (s: ShoppingState, list: Awaited<ReturnType<typeof shoppingList>>["list"]) => ShoppingState) => changeLoaded(x, async (q, d) => {
+  const w = shoppingWeek(x, week);
+  const { state, list } = await shoppingList(q, x, d, w);
+  await saveShopping(q, w, work(state, list));
+});
+export const tickItem = (x: Ctx, week: string, ingredient: string, on: boolean) => changeShopping(x, week, (s, l) => {
+  try { return tick(s, l, ingredient, on); } catch { throw new UserError("That item is no longer on the list."); }
+});
+export const tickOwn = (x: Ctx, week: string, id: string, on: boolean) => changeShopping(x, week, (s) => tickOwnItem(s, id, on));
+export const saveOwn = (x: Ctx, week: string, id: string | undefined, input: unknown) => changeShopping(x, week, (s) => {
+  const parsed = ownItemInput.safeParse(input);
+  if (!parsed.success) throw new UserError(parsed.error.issues[0]!.message);
+  if (!id && s.own.length >= 100) throw new UserError("This list already has 100 of your own items.");
+  return saveOwnItem(s, id && s.own.some((o) => o.id === id) ? id : randomUUID(), parsed.data);
+});
+export const removeOwn = (x: Ctx, week: string, id: string) => changeShopping(x, week, (s) => removeOwnItem(s, id));
+export const restoreOwn = (x: Ctx, week: string, item: Pick<OwnItem, "name" | "amount" | "ticked">) => changeShopping(x, week, (s) => {
+  const id = randomUUID();
+  return tickOwnItem(saveOwnItem(s, id, ownItemInput.parse({ name: item.name, ...(item.amount ? { amount: item.amount } : {}) })), id, item.ticked);
+});
+export const removeAdded = (x: Ctx, week: string, ingredient: string) => changeShopping(x, week, (s) => removeExtra(s, ingredient));
+/** SHP-10: missing ingredients from a recipe join this week's list. */
+export const addMissing = (x: Ctx, recipeId: string, ids: string[], servings: number) => changeLoaded(x, async (q, d) => {
+  const r = usable(x, d, recipeId);
+  checkServings(servings);
+  const wanted = [...new Set(ids)].filter((id) => r.ingredients.some((l) => l.ingredient === id));
+  await saveShopping(q, x.clock.day, addExtras(await loadShopping(q, x.clock.day), recipeId, wanted, servings));
+  return wanted.length;
+});
+/** SHP-09 */
+export const boughtToKitchen = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
+  const w = shoppingWeek(x, week);
+  const { state, list } = await shoppingList(q, x, d, w);
+  const moved = moveTickedToKitchen(state, list, d.person.kitchen);
+  await saveKitchen(q, moved.kitchen);
+  await saveShopping(q, w, moved.state);
+});
+
+// ---- Feedback to the team ----
+export const feedbackInput = z.strictObject({
+  type: z.enum(["problem", "idea", "recipe_issue", "other"]), message: z.string().trim().min(1, "Write a message first").max(4000, "Use up to 4,000 characters"),
+  score: z.int().min(1).max(5).optional(), screen: z.string().max(200),
+});
+export const sendFeedback = (x: Ctx, input: unknown, appVersion: string) => asAccount(x.db, x.accountId, async (q) => {
+  const p = feedbackInput.safeParse(input);
+  if (!p.success) throw new UserError(p.error.issues[0]!.message);
+  const f = p.data;
+  await q("insert into fickle.tester_feedback (account_id, type, message, score, screen, app_version) values (fickle.me(), $1, $2, $3::int, $4, $5)", [f.type, f.message, f.score ?? null, f.screen, appVersion]);
+  await record(q, "feedback_sent", { at: x.clock.now });
+});
+export const note = (x: Ctx, kind: EventKind, recipeId?: string) => asAccount(x.db, x.accountId, (q) => record(q, kind, { at: x.clock.now, ...(recipeId ? { recipeId } : {}) }));

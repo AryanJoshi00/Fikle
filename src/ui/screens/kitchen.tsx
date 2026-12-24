@@ -1,0 +1,127 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import { addIngredientAction, addManyAction, addMissingAction, addNoteAction, chooseStaplesAction, editIngredientAction, finishIngredientAction, removeIngredientAction, removeNoteAction, restoreIngredientAction } from "@/actions/food";
+import type { FoodOption, MatchCard } from "@/server/views";
+import { useMessages, useRun } from "@/ui/messages";
+import { useAppInfo } from "@/ui/navigation";
+import { Button, ButtonLink, ChipButton, Choice, Choices, FieldError, IconButton, input, Row, Section } from "@/ui/parts";
+import { FoodPicker } from "@/ui/food-picker";
+import { RecipeCard } from "@/ui/recipes";
+import { Sheet, useCloseSheet } from "@/ui/sheet";
+
+export interface Item { id: string; name: string; category: string; quantity?: number; unit?: string; finished: boolean }
+const UNITS = [["g", "g"], ["kg", "kg"], ["ml", "ml"], ["l", "litres"], ["piece", "pieces"], ["cup", "cups"], ["tbsp", "tbsp"], ["tsp", "tsp"], ["clove", "cloves"], ["sprig", "sprigs"]] as const;
+const amountText = (i: Item) => (i.quantity === undefined ? "" : `${i.quantity} ${i.unit === "piece" ? (i.quantity === 1 ? "piece" : "pieces") : i.unit === "l" ? "litres" : i.unit}`);
+
+/** K4 */
+function Edit({ item, back }: { item: Item; back?: () => void }) {
+  const close = useCloseSheet(), { run } = useMessages(), [go, busy] = useRun();
+  const [quantity, setQuantity] = useState(item.quantity === undefined ? "" : String(item.quantity)), [unit, setUnit] = useState(item.unit ?? "g"), [error, setError] = useState("");
+  const save = async () => {
+    const n = Number(quantity.replace(",", "."));
+    if (quantity.trim() && !(n > 0)) { setError("Enter an amount above 0, or leave it empty."); return; }
+    const r = await go(() => editIngredientAction(item.id, quantity.trim() ? { quantity: n, unit } : undefined), { quiet: true });
+    if (!r.ok) setError(r.message); else if (back) back(); else close();
+  };
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <label className="min-w-0 flex-1"><span className="font-semibold">Amount (optional)</span><input className={`${input} mt-1`} inputMode="decimal" autoComplete="off" value={quantity} maxLength={8} onChange={(e) => { setQuantity(e.target.value); setError(""); }} /></label>
+        <label className="min-w-0 flex-1"><span className="font-semibold">Unit</span><select className={`${input} mt-1`} value={unit} onChange={(e) => setUnit(e.target.value)}>{UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      </div>
+      <FieldError>{error}</FieldError>
+      <Button wide busy={busy} onClick={() => void save()}>Save</Button>
+      {back ? <Button look="quiet" wide onClick={back}>Back to adding</Button> : <>
+        <Button look="second" wide onClick={() => close(() => void run(() => finishIngredientAction(item.id, true), { done: `${item.name} marked as finished`, undo: () => restoreIngredientAction({ ingredient: item.id, ...(item.quantity === undefined ? {} : { quantity: item.quantity, unit: item.unit }) }) }))}>I’ve finished this</Button>
+        <Button look="danger" wide onClick={() => close(() => void run(() => removeIngredientAction(item.id), { done: `${item.name} removed`, undo: (was) => restoreIngredientAction(was) }))}>Remove</Button></>}
+    </div>
+  );
+}
+
+/** K3. Stays open so that several things can be added in one go (KIT-02). */
+interface Added { foods: string[]; notes: string[] }
+function Add({ foods, items, done, setDone, onEdit }: { foods: FoodOption[]; items: Item[]; done: Added; setDone: Dispatch<SetStateAction<Added>>; onEdit: (i: Item) => void }) {
+  const { run } = useMessages(), close = useCloseSheet();
+  const { foods: added, notes } = done, [error, setError] = useState("");
+  const setAdded = (f: (a: string[]) => string[]) => setDone((d) => ({ ...d, foods: f(d.foods) })), setNotes = (f: (a: string[]) => string[]) => setDone((d) => ({ ...d, notes: f(d.notes) }));
+  const byId = (id: string): Item => items.find((i) => i.id === id) ?? { id, name: foods.find((f) => f.id === id)?.name ?? id, category: "", finished: false };
+  const add = async (f: FoodOption) => {
+    setError("");
+    if (items.some((i) => i.id === f.id && !i.finished)) { onEdit(byId(f.id)); return; }
+    setAdded((a) => [f.id, ...a.filter((x) => x !== f.id)]);
+    const r = await run(() => addIngredientAction(f.id), { quiet: true });
+    if (!r.ok) { setAdded((a) => a.filter((x) => x !== f.id)); setError(`${f.name} wasn’t added. ${r.message}`); }
+  };
+  const note = async (text: string) => { setError(""); const r = await run(() => addNoteAction(text), { quiet: true }); if (r.ok) setNotes((n) => [...n, text]); else setError(r.message); };
+  return (
+    <div className="min-h-[50dvh] space-y-4">
+      <FoodPicker label="Ingredient" placeholder="For example, paneer or baingan" foods={foods} chosen={[]} onPick={(f) => void add(f)} onUnknown={(t) => void note(t)} />
+      <FieldError>{error}</FieldError>
+      {(added.length > 0 || notes.length > 0) && <div><h3 className="font-semibold">Added</h3><ul>{added.map((id) => { const i = byId(id); return <Row key={id}><span className="flex-1 py-2">{i.name} <span className="text-muted">{amountText(i)}</span></span><Button look="quiet" aria-label={`Set amount for ${i.name}`} onClick={() => onEdit(i)}>Set amount</Button></Row>; })}{notes.map((n) => <Row key={`n-${n}`}><span className="flex-1 py-2">{n} <span className="text-muted">(note, not used for matching)</span></span></Row>)}</ul></div>}
+      <Button wide onClick={() => close()}>Done</Button>
+    </div>
+  );
+}
+
+/** K1 */
+export function KitchenList({ items, staples, notes, foods }: { items: Item[]; staples: string[]; notes: string[]; foods: FoodOption[] }) {
+  const { run } = useMessages();
+  const [sheet, setSheet] = useState<{ step: "add" | "edit"; item?: Item; adding: boolean } | null>(null);
+  const [done, setDone] = useState<Added>({ foods: [], notes: [] }); // kept here so it survives setting an amount
+  const here = items.filter((i) => !i.finished), gone = items.filter((i) => i.finished);
+  const current = sheet?.item && (items.find((i) => i.id === sheet.item!.id) ?? sheet.item);
+  return (
+    <>
+      <Button look="second" wide icon="plus" className="mt-4" aria-haspopup="dialog" onClick={() => { setDone({ foods: [], notes: [] }); setSheet({ step: "add", adding: true }); }}>Add ingredients</Button>
+      {[...new Set(here.map((i) => i.category))].map((c) => (
+        <Section key={c} title={c}><ul>{here.filter((i) => i.category === c).map((i) => (
+          <Row key={i.id}><button type="button" aria-haspopup="dialog" className="flex min-h-11 flex-1 flex-wrap items-center gap-x-3 text-left" onClick={() => setSheet({ step: "edit", item: i, adding: false })}><span className="flex-1">{i.name}</span><span className="text-muted">{amountText(i)}</span><span className="text-small underline underline-offset-4">Edit</span></button></Row>))}</ul></Section>))}
+      <Section title="Staples you keep" action={<ButtonLink look="quiet" href="/kitchen/staples">Edit staples</ButtonLink>}><p className="text-muted">{staples.join(", ") || "None ticked yet."}</p></Section>
+      {gone.length > 0 && <Section title="Finished"><ul>{gone.map((i) => (
+        <Row key={i.id}><span className="flex-1 text-muted">{i.name}</span><Button look="quiet" aria-label={`I have it again: ${i.name}`} onClick={() => void run(() => finishIngredientAction(i.id, false), { done: `${i.name} is back in your kitchen` })}>I have it again</Button>
+          <IconButton icon="close" label={`Remove ${i.name}`} onClick={() => void run(() => removeIngredientAction(i.id), { done: `${i.name} removed`, undo: (was) => restoreIngredientAction(was) })} /></Row>))}</ul></Section>}
+      {notes.length > 0 && <Section title="Notes"><p className="text-small text-muted">Not used for matching.</p><ul>{notes.map((n) => <Row key={n}><span className="min-w-0 flex-1 break-words">{n}</span><IconButton icon="close" label={`Remove note ${n}`} onClick={() => void run(() => removeNoteAction(n), { done: "Note removed", undo: () => addNoteAction(n) })} /></Row>)}</ul></Section>}
+      <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet?.step === "edit" ? current?.name ?? "" : "Add ingredients"}>
+        {sheet?.step === "add" && <Add foods={foods} items={items} done={done} setDone={setDone} onEdit={(item) => setSheet({ step: "edit", item, adding: true })} />}
+        {sheet?.step === "edit" && current && <Edit key={current.id} item={current} {...(sheet.adding ? { back: () => setSheet({ step: "add", adding: true }) } : {})} />}
+      </Sheet>
+    </>
+  );
+}
+
+/** K2 */
+export function Staples({ options, ticked, first }: { options: { id: string; name: string }[]; ticked: string[]; first: boolean }) {
+  const router = useRouter(), [go, busy] = useRun(), [chosen, setChosen] = useState(ticked);
+  return (
+    <>
+      <Choices legend="Staples" hideLegend>{options.map((o) => <Choice key={o.id} type="checkbox" checked={chosen.includes(o.id)} onChange={() => setChosen(chosen.includes(o.id) ? chosen.filter((c) => c !== o.id) : [...chosen, o.id])}>{o.name}</Choice>)}</Choices>
+      <Button wide className="mt-8" busy={busy} onClick={async () => { if ((await go(() => chooseStaplesAction(chosen), first ? {} : { done: "Staples saved" })).ok) router.replace("/kitchen"); }}>{first ? "Continue to my kitchen" : "Save staples"}</Button>
+    </>
+  );
+}
+
+/** K5 rows: what is at home, what is missing, and one tap to shop for it (KIT-08 to KIT-10). */
+export function MatchRow({ card }: { card: MatchCard }) {
+  const [go, busy] = useRun(), { servings } = useAppInfo();
+  return (
+    <RecipeCard card={card}>
+      <p className="text-small"><strong>You have {card.have} of {card.needed}.</strong> {card.missing.length ? `Missing: ${card.missing.map((x) => x.name.toLowerCase()).join(", ")}` : "Nothing missing."}</p>
+      {[...card.using, ...card.needMore].map((t) => <p key={t} className="text-small text-muted">{t}</p>)}
+      {card.missing.length > 0 && <Button look="quiet" className="-ml-4" busy={busy} aria-label={`Add missing to shopping list for ${card.name}`} onClick={() => void go(() => addMissingAction(card.id, card.missing.map((x) => x.id), servings), { done: "Added to this week’s shopping list" })}>Add missing to shopping list</Button>}
+    </RecipeCard>
+  );
+}
+/** K6: a one-off list that never touches the saved kitchen unless asked (KIT-12). */
+export function QuickPick({ foods, chosen, staples }: { foods: FoodOption[]; chosen: string[]; staples: boolean }) {
+  const router = useRouter(), [go, busy] = useRun();
+  const show = (ids: string[], s: boolean) => router.replace(`/kitchen/quick?with=${ids.join(",")}${s ? "&staples=1" : ""}`, { scroll: false });
+  return (
+    <div className="mt-4 space-y-4">
+      <FoodPicker label="What do you want to use?" foods={foods} chosen={chosen} onPick={(f) => show([...chosen, f.id], staples)} />
+      {chosen.length > 0 && <ul aria-label="Using" className="flex flex-wrap gap-2">{chosen.map((id) => { const n = foods.find((f) => f.id === id)?.name ?? id; return <li key={id}><ChipButton remove aria-label={`Remove ${n}`} onClick={() => show(chosen.filter((c) => c !== id), staples)}>{n}</ChipButton></li>; })}</ul>}
+      <Choice type="checkbox" checked={staples} onChange={() => show(chosen, !staples)}>Include my staples</Choice>
+      {chosen.length > 0 && <Button look="second" wide busy={busy} onClick={() => void go(() => addManyAction(chosen), { done: (n) => (n ? `${n} added to your kitchen` : "These are already in your kitchen") })}>Add these to my kitchen</Button>}
+    </div>
+  );
+}

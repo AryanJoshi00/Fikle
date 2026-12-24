@@ -1,0 +1,6 @@
+import { ButtonLink, Empty } from "@/ui/parts";
+
+/** X4 */
+export default function NotFound() {
+  return <div><h1 className="sr-only">Page not found</h1><Empty title="We can’t find that page" action={<ButtonLink href="/">Go to Home</ButtonLink>}>The link may be old, or typed incorrectly.</Empty></div>;
+}

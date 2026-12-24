@@ -1,0 +1,127 @@
+import "server-only";
+import { addDays, weekStart } from "../domain/dates.ts";
+import { WEEKS_EITHER_SIDE } from "../domain/plan.ts";
+import { estimateNutrition, nutritionTags } from "../domain/nutrition.ts";
+import { atHome, matchRecipe, substituteAtHome } from "../domain/matching.ts";
+import { DIET_NAME } from "../domain/onboarding.ts";
+import { cuisineKey, isAtHome } from "../domain/person.ts";
+import type { Ranked } from "../domain/ranking.ts";
+import type { Recipe } from "../domain/recipe.ts";
+import { allergyNotice, allowedSubstitutes, allowedVideos, assess, equipmentNote } from "../domain/safety.ts";
+import { fitsDiet } from "../domain/search.ts";
+import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
+import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL } from "../domain/vocabulary.ts";
+import type { Me } from "./app.ts";
+
+/** Turns recipes into exactly what a screen shows. Nothing else is sent to the browser. */
+
+export const minutesText = (m: number): string => {
+  const h = Math.floor(m / 60), rest = m % 60;
+  return [h && `${h} hr`, (rest || !h) && `${rest} min`].filter(Boolean).join(" ");
+};
+const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+export const cuisineName = (r: Recipe) => CUISINE_WORD[cuisineKey(r)];
+
+/** Worked out from the ingredients, optional ones included. */
+function dietTag(r: Recipe, m: Me): string {
+  const fits = (["vegan", "vegetarian", "eggetarian", "pescatarian"] as const).find((d) => fitsDiet(r, d, m.x.catalogue));
+  return fits === "eggetarian" ? "Contains egg" : fits === "pescatarian" ? "Contains fish or seafood" : fits ? DIET_NAME[fits] : "Contains meat";
+}
+export function tagsFor(r: Recipe, m: Me): string[] {
+  return [dietTag(r, m), ...nutritionTags(estimateNutrition(r, m.x.catalogue.nutrition)).map((t) => NUTRITION_LABEL[t])];
+}
+
+export interface Card {
+  id: string; name: string; time: string; cuisine: string; tags: string[]; saved: boolean; draft: boolean;
+  photo: { src: string; alt: string } | null; reason?: string; note?: string; planMeal: string;
+}
+export const photoOf = (r: Recipe) => (r.photo ? { src: `/photos/${r.photo.file}`, alt: r.photo.description } : null);
+/** HOM-07. The time includes any soaking, so nobody is caught out. */
+export function card(r: Recipe, m: Me, more: { reason?: string | undefined; note?: string | undefined } = {}): Card {
+  const wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";
+  return {
+    id: r.id, name: r.name, time: minutesText(r.minutes.prep + r.minutes.cook) + wait, cuisine: cuisineName(r), tags: tagsFor(r, m).slice(0, 2),
+    saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), planMeal: r.meals[0]!,
+    ...(more.reason ? { reason: more.reason } : {}), ...(more.note ? { note: more.note } : {}),
+  };
+}
+export const rankedCard = (x: Ranked & { note?: string }, m: Me) => card(x.recipe, m, { reason: x.reason, note: x.note });
+
+export const nameOf = (m: Me, id: string) => m.x.catalogue.ingredients.get(id)?.name ?? id;
+const lower = (m: Me, id: string) => nameOf(m, id).toLowerCase();
+
+export interface MatchCard extends Card { have: number; needed: number; missing: { id: string; name: string }[]; using: string[]; needMore: string[] }
+export function matchCard(x: Ranked, m: Me): MatchCard {
+  return {
+    ...card(x.recipe, m), have: x.match.have.length, needed: x.match.have.length + x.match.missing.length,
+    missing: x.match.missing.map((id) => ({ id, name: nameOf(m, id) })),
+    using: x.match.using.map((u) => `Use ${lower(m, u.use)} instead of ${lower(m, u.insteadOf)}`),
+    needMore: x.match.mayNeedMore.map((id) => `You may need more ${lower(m, id)}`),
+  };
+}
+
+export type RecipeView = Exclude<ReturnType<typeof recipeView>, null | { blocked: true }>;
+/** R1, or R2 when the profile blocks it. R2 carries no ingredients, method or videos at all (SAF-03). */
+export function recipeView(id: string, m: Me, onList: ReadonlySet<string>) {
+  const { catalogue: c, clock } = m.x, { person, plan } = m.d;
+  const r = c.recipes.find((y) => y.id === id);
+  if (!r) return null;
+  const a = assess(r, person.safety, c.ingredients);
+  if (a.status === "blocked") {
+    return { blocked: true as const, id, name: r.name, reasons: a.blocks.map((b) => b.message), saved: person.activity.saved.includes(id) };
+  }
+  const home = atHome(person.kitchen, c.ingredients);
+  const every = Array.from({ length: MAX_SERVINGS }, (_, i) => i + 1);
+  const more = every.map((n) => new Set(matchRecipe(r, person.kitchen, person.safety, c.ingredients, n).mayNeedMore));
+  const ingredients = r.ingredients.map((l) => {
+    const basic = c.ingredients.get(l.ingredient)!.kind === "basic";
+    const swap = basic || home.has(l.ingredient) ? undefined : substituteAtHome(l, home, person.safety, c.ingredients);
+    return {
+      id: l.ingredient, name: nameOf(m, l.ingredient), preparation: l.preparation, role: l.role,
+      status: basic ? "basic" as const : home.has(l.ingredient) ? "home" as const : swap ? "swap" as const : "missing" as const,
+      swap: swap ? lower(m, swap) : undefined, onList: onList.has(l.ingredient),
+      amounts: every.map((n) => scaleAmount(l, r.servings, n).text), needMore: more.map((s) => s.has(l.ingredient)),
+      substitutes: allowedSubstitutes(l, person.safety, c.ingredients).map((s) => ({ name: nameOf(m, s.ingredient), effect: s.effect, amounts: every.map((n) => scaleAmount(s, r.servings, n).text) })),
+    };
+  });
+  const n = estimateNutrition(r, c.nutrition);
+  const used = new Set(r.ingredients.map((l) => l.ingredient));
+  return {
+    ...card(r, m, { note: equipmentNote(a) }), blocked: false as const, description: r.description, otherNames: r.otherNames,
+    region: r.region ? `${CUISINE_WORD[r.region]}, ${r.cuisine}` : r.cuisine, allTags: tagsFor(r, m), meals: r.meals, yields: r.yield,
+    prep: minutesText(r.minutes.prep), cook: minutesText(r.minutes.cook), waiting: r.minutes.waiting ? minutesText(r.minutes.waiting) : undefined,
+    total: minutesText(r.minutes.prep + r.minutes.cook + r.minutes.waiting), difficulty: capital(r.difficulty), spice: { none: "Not spicy", mild: "Mild", medium: "Medium", hot: "Hot" }[r.spice],
+    baseServings: r.servings, servings: person.tastes.servings, allergyNotice: allergyNotice(person.safety), ingredients,
+    equipment: r.equipment.map((e) => ({ name: EQUIPMENT_NAME[e.needs], alternative: e.alternative?.verified ? e.alternative.method : undefined })), utensils: r.utensils,
+    method: r.method, tips: r.tips, storage: r.storage, variations: r.variations, serveWith: r.serveWith, safetyNotes: r.safetyNotes,
+    videos: allowedVideos(r, person.safety, c.ingredients).map((v) => ({ url: v.url, title: v.title, channel: v.channel, language: v.language, note: v.note })),
+    nutrition: { values: n.perServing, reliable: n.reliable, notCounted: n.notCounted.map((i) => lower(m, i)) },
+    rating: person.activity.ratings[id] ?? null, neverRecommend: person.activity.neverRecommend.includes(id),
+    plannedToday: plan.some((p) => p.recipeId === id && p.date === clock.day && !p.cooked),
+    /** R6: only things that are in the kitchen now. */
+    couldUseUp: [...new Set([...person.kitchen.items.filter(isAtHome).map((i) => i.ingredient), ...person.kitchen.staples])]
+      .filter((i) => used.has(i) || [...used].some((u) => c.ingredients.get(i)?.varietyOf === u)).map((i) => ({ id: i, name: nameOf(m, i) })),
+  };
+}
+
+/** Days a dish can be planned for: today up to the end of the last allowed week (PLN-01). */
+export function planDays(today: string): { date: string; label: string }[] {
+  const last = addDays(weekStart(today), 7 * WEEKS_EITHER_SIDE + 6);
+  const out: { date: string; label: string }[] = [];
+  for (let d = today, i = 0; d <= last; d = addDays(d, 1), i++) out.push({ date: d, label: i === 0 ? `Today, ${dayText(d)}` : i === 1 ? `Tomorrow, ${dayText(d)}` : dayText(d) });
+  return out;
+}
+const at = (d: string) => new Date(`${d}T00:00:00Z`);
+const format = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeFormat("en-GB", { ...o, timeZone: "UTC" }); return (d: string) => f.format(at(d)); };
+export const dayText = format({ weekday: "short", day: "numeric", month: "short" });
+export const dayName = format({ weekday: "long" });
+export const shortDay = format({ weekday: "short" });
+export const dayNumber = format({ day: "numeric" });
+export const dateText = format({ day: "numeric", month: "long" });
+export function weekText(start: string): string {
+  const end = addDays(start, 6);
+  return start.slice(0, 7) === end.slice(0, 7) ? `${dayNumber(start)} to ${dateText(end)}` : `${dateText(start)} to ${dateText(end)}`;
+}
+/** Every ingredient, for choosing from a list. */
+export const foodOptions = (m: { x: Me["x"] }) => m.x.catalogue.ingredients.all().map((i) => ({ id: i.id, name: i.name, also: i.aliases }));
+export type FoodOption = ReturnType<typeof foodOptions>[number];

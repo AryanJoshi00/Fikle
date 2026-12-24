@@ -4,18 +4,38 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "test:app": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm test",
-    "review": "node --experimental-strip-types --no-warnings scripts/review-page.ts"
+    "review": "node --experimental-strip-types --no-warnings scripts/review-page.ts",
+    "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/db-migrate.ts",
+    "accounts:create": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/create-accounts.ts",
+    "tester": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/tester.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "next": "^16.5.3",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite-socket": "^0.3.5",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "fast-check": "^5.0.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }

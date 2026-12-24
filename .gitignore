@@ -1,5 +1,12 @@
 node_modules/
 .env*
+!.env.example
 .next/
 *.log
-review/
+/review/
+.data/
+accounts-private*
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

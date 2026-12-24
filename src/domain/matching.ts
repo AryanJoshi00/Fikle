@@ -70,7 +70,11 @@ export function matchRecipe(
       continue;
     }
     const swap = substituteAtHome(l, home, safety, list);
-    if (swap) { have.push(l.ingredient); using.push({ insteadOf: l.ingredient, use: swap }); }
+    if (swap) {
+      using.push({ insteadOf: l.ingredient, use: swap });
+      // A basic such as oil is assumed, not something this person told us they have, so it earns no credit.
+      if (list.get(swap)?.kind !== "basic") have.push(l.ingredient);
+    }
     else missing.push(l.ingredient);
   }
   const total = have.length + missing.length;

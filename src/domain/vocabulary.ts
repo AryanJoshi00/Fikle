@@ -106,6 +106,10 @@ export const EQUIPMENT = [
 ] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 
+export const EQUIPMENT_NAME: Record<Equipment, string> = {
+  stove: "Stove", pressure_cooker: "Pressure cooker", mixer_blender: "Mixer-grinder or blender", oven: "Oven or OTG", microwave: "Microwave",
+  air_fryer: "Air fryer", steamer: "Steamer or idli stand", tawa: "Tawa", kadhai: "Kadhai", rice_cooker: "Rice cooker", grill: "Grill",
+};
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   stove: "a stove", pressure_cooker: "a pressure cooker", mixer_blender: "a mixer-grinder or blender",
   oven: "an oven", microwave: "a microwave", air_fryer: "an air fryer", steamer: "a steamer",

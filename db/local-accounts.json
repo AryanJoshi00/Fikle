@@ -1,0 +1,71 @@
+{
+  "about": "Made-up accounts for the test copy on your own computer. They are never created online, where every tester gets a random password from: npm run accounts:create",
+  "accounts": [
+    {
+      "username": "tester1",
+      "firstName": "Asha",
+      "password": "local-tester-1",
+      "role": "tester"
+    },
+    {
+      "username": "tester2",
+      "firstName": "Ben",
+      "password": "local-tester-2",
+      "role": "tester"
+    },
+    {
+      "username": "tester3",
+      "firstName": "Charu",
+      "password": "local-tester-3",
+      "role": "tester"
+    },
+    {
+      "username": "tester4",
+      "firstName": "Dev",
+      "password": "local-tester-4",
+      "role": "tester"
+    },
+    {
+      "username": "tester5",
+      "firstName": "Esha",
+      "password": "local-tester-5",
+      "role": "tester"
+    },
+    {
+      "username": "tester6",
+      "firstName": "Farah",
+      "password": "local-tester-6",
+      "role": "tester"
+    },
+    {
+      "username": "tester7",
+      "firstName": "Gita",
+      "password": "local-tester-7",
+      "role": "tester"
+    },
+    {
+      "username": "tester8",
+      "firstName": "Hari",
+      "password": "local-tester-8",
+      "role": "tester"
+    },
+    {
+      "username": "tester9",
+      "firstName": "Isha",
+      "password": "local-tester-9",
+      "role": "tester"
+    },
+    {
+      "username": "tester10",
+      "firstName": "Jay",
+      "password": "local-tester-10",
+      "role": "tester"
+    },
+    {
+      "username": "internal",
+      "firstName": "Fickle",
+      "password": "local-internal",
+      "role": "internal"
+    }
+  ]
+}

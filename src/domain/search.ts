@@ -60,9 +60,14 @@ export function slips(a: string, b: string): number {
 function searchWords(r: Recipe, c: Catalogue): Set<string> {
   return new Set([
     r.name, ...r.otherNames, r.cuisine, CUISINE_WORD[r.cuisine], ...(r.region ? [r.region, CUISINE_WORD[r.region]] : []),
-    ...r.ingredients.flatMap((l) => { const i = c.ingredients.get(l.ingredient)!; return [i.name, ...i.aliases]; }),
+    ...r.ingredients.flatMap((l) => { const i = c.ingredients.get(l.ingredient)!; return [i.name, ...i.aliases.map((a) => ownWords(a, i, c))]; }),
   ].flatMap(wordsOf));
 }
+/** Tofu is also called "soya paneer" and "bean curd", but it is not what someone searching for paneer or curd wants. */
+const ownWords = (alias: string, i: Ingredient, c: Catalogue): string => {
+  const words = normalise(alias).split(" ");
+  return words.length < 2 ? alias : words.filter((w) => { const other = c.ingredients.findByName(w); return !other || other.id === i.id || i.sources.has(other.id) || other.id === i.varietyOf; }).join(" ");
+};
 
 const JOINERS = new Set(["or", "and", "nor", "any"]);
 
@@ -124,7 +129,14 @@ export function textMatches(query: string, c: Catalogue): Set<string> {
     const without = c.recipes.filter((r) => !r.ingredients.some((l) => test(c.ingredients.get(l.ingredient)!)));
     found = new Set(without.map((r) => r.id).filter((id) => found.has(id)));
   }
-  for (const q of wordsOf(wanted).filter((w) => !FILLER.has(w))) {
+  // The full name of an ingredient finds exactly that ingredient, even when its words mean something else.
+  const words = wordsOf(wanted).filter((w) => !FILLER.has(w));
+  const whole = words.length > 1 ? c.ingredients.findByName(wanted) : undefined;
+  const phrase = words.join(" ");
+  const named = whole ? c.recipes.filter((r) => found.has(r.id) && (r.ingredients.some((l) => l.ingredient === whole.id)
+    || [r.name, ...r.otherNames].some((n) => wordsOf(n).join(" ").includes(phrase)))) : [];
+  if (named.length) return new Set(named.map((r) => r.id));
+  for (const q of words) {
     const allowed = q.length >= 8 ? 2 : q.length >= 4 ? 1 : 0;
     const tests: ((w: string) => boolean)[] = [
       (w) => w === q, (w) => w.startsWith(q),
@@ -158,13 +170,19 @@ export function search(p: Person, c: Catalogue, query = "", filters: Filters = {
     const note = p.activity.neverRecommend.includes(x.recipe.id) ? "Hidden by you" : equipmentNote(status.get(x.recipe.id)!);
     return note ? { ...x, note } : x;
   });
+  // DIS-12: someone typing "lemon rice" wants that dish before others that use lemon and rice.
+  const words = wordsOf(splitQuery(query, c).wanted).filter((w) => !FILLER.has(w));
+  const named = (r: Recipe) => words.length > 0 && [r.name, ...r.otherNames].some((n) => { const has = wordsOf(n); return words.every((w) => has.includes(w)); });
+  if (words.length) results.sort((a, b) => Number(named(b.recipe)) - Number(named(a.recipe)));
   if (sort === "a_to_z") results.sort((a, b) => a.recipe.name.localeCompare(b.recipe.name, "en"));
 
   const out: SearchResult = { results };
   const held = matching.length - results.length;
   if (held) out.hiddenMessage = `${held} recipe${held > 1 ? "s" : ""} hidden because of your profile`;
   if (!results.length) {
-    out.nothingFound = !byText.length
+    out.nothingFound = !c.recipes.length
+      ? { cause: "search", message: "No recipes have been published yet.", action: "Go back" }
+      : !byText.length
       ? { cause: "search", message: `No recipes match "${query.trim()}".`, action: "Clear search" }
       : !matching.length && byText.some(visible)
         ? { cause: "filters", message: "No recipes match these filters.", action: "Clear all filters" }
