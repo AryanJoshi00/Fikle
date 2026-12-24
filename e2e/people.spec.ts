@@ -277,7 +277,7 @@ test("10. every screen: accessible, fits 360 px, and works at 200% text size", a
     }).filter((x) => x.h && (x.h < 43.5 || x.w < 43.5)).map((x) => `${x.w.toFixed(0)}x${x.h.toFixed(0)} ${x.e.outerHTML.slice(0, 120)}`)); // QLT-04
     expect.soft(small, `${name}: small targets`).toEqual([]);
   };
-  await page.goto("/signin"); await check("signin"); await signIn(page, "tester10"); await check("consent"); await page.getByRole("button", { name: "I agree" }).click();
+  await page.goto("/signin"); await check("signin"); await signIn(page, "tester10"); await expect(page.getByRole("heading", { name: "Before you start" })).toBeVisible(); await check("consent"); await page.getByRole("button", { name: "I agree" }).click();
   for (const [title, answer] of [["What do you eat?", "Jain"], ["Your Jain exclusions", ""], ["Any allergies?", "Mustard"], ["Foods you never eat", "Mushroom"], ["What do you like?", ""], ["How do you cook?", "Stove"], ["Any nutrition preference?", "Balanced"]] as const) {
     await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible(); if (answer) await choose(page, answer); await check(title); await page.getByRole("button", { name: /Continue|Confirm my exclusions/ }).click();
   }
