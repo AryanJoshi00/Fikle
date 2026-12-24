@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes, nutritionTable, publishedRecipes } from "../src/catalogue.ts";
-import { estimateNutrition } from "../src/domain/nutrition.ts";
+import { estimateNutrition, nutritionTags } from "../src/domain/nutrition.ts";
 import { publishingProblems, readRecipe } from "../src/domain/recipe.ts";
 
 const recipes = loadAllRecipes();
@@ -76,4 +76,15 @@ describe("nutrition", () => {
     expect(n.notCounted).toContain("methi-leaves");
     expect(n.reliable).toBe(false);
   });
+});
+
+describe("nutrition tags (PRD 12.3)", () => {
+  const tags = (calories: number, protein: number, carbohydrate: number, fibre: number, reliable = true) =>
+    nutritionTags({ perServing: { calories, protein, carbohydrate, fat: 0, fibre }, notCounted: [], approximations: [], reliable });
+  it.each([
+    [[700, 20, 50, 0], ["high_protein"]], [[700, 19, 50, 0], []], [[700, 0, 50, 8], ["high_fibre"]], [[700, 0, 50, 7], []],
+    [[400, 0, 50, 0], ["lower_calorie"]], [[405, 0, 50, 0], []], [[700, 0, 30, 0], ["lower_carbohydrate"]], [[700, 0, 31, 0], []],
+    [[600, 15, 50, 6], ["balanced"]], [[605, 15, 50, 6], []], [[600, 14, 50, 6], []], [[600, 15, 50, 5], []],
+  ] as [[number, number, number, number], string[]][])("%j gives %j", (n, want) => { expect(tags(...n)).toEqual(want); });
+  it("gives no tags to incomplete estimates", () => { expect(tags(300, 30, 10, 10, false)).toEqual([]); });
 });

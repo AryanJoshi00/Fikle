@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadAllRecipes } from "../src/catalogue.ts";
-import { activeFilters, search, slips, suggest } from "../src/domain/search.ts";
+import { activeFilters, search, slips, splitQuery, suggest } from "../src/domain/search.ts";
 import { allergicTo, catalogue, mk, person, profile } from "./helpers.ts";
 
 const c = catalogue([
@@ -21,6 +21,19 @@ describe("search", () => {
     ["recipes with tofu", ["satay"]], ["dhokal", ["dhokla"]], ["arabiata", ["arrabbiata"]], ["dhok", ["dhokla"]], ["lady finger", []], ["zzzz", []],
   ])("%s", (q, want) => { expect(ids(q)).toEqual(want); });
   it("shows everything for an empty search", () => { expect(ids("  ")).toHaveLength(6); });
+  it("finds nothing for symbols or words it cannot read, instead of everything", () => {
+    for (const q of ["!!!", "पोहा", "ચા"]) expect(search(person(), c, q).nothingFound?.cause).toBe("search");
+  });
+  it.each([
+    ["no onion", ["arrabbiata", "baingan-bharta", "dhokla", "fish", "satay"]], ["without egg or potato", ["arrabbiata", "baingan-bharta", "dhokla", "satay"]],
+    ["gluten free", ["baingan-bharta", "dhokla", "egg-curry", "fish", "satay"]], ["nut-free tofu", []], ["tomato no brinjal", ["arrabbiata"]],
+    ["fish without potato", []], ["no unicorn", []], ["no", ["arrabbiata", "baingan-bharta", "dhokla", "egg-curry", "fish", "satay"]],
+  ])("leaves out what follows no, without or before free: %s", (q, want) => { expect(ids(q)).toEqual(want); });
+  it.each([
+    ["no onion garlic paneer", "paneer", ["onion", "garlic"]], ["no onion no garlic", "", ["onion", "garlic"]], ["no onion paneer", "paneer", ["onion"]],
+    ["paneer without onion, or garlic", "paneer", ["onion", "garlic"]], ["noodles no soy sauce", "noodles", ["soy sauce"]], ["tree nut free curry", "curry", ["tree nut"]],
+    ["dairy free dal without ghee", "dal", ["dairy", "ghee"]],
+  ])("splits %s", (q, wanted, unwanted) => { expect(splitQuery(q, c)).toEqual({ wanted, unwanted }); });
   it("counts spelling slips", () => {
     expect([slips("dhokal", "dhokla"), slips("abc", "abc"), slips("", "ab"), slips("kitten", "sitting")]).toEqual([1, 0, 2, 3]);
   });
@@ -101,6 +114,9 @@ it("finds the real recipes by everyday names", () => {
   expect(find("chana masala")[0]).toBe("chole");
   expect(find("butter paneer")).toContain("paneer-makhani-jain");
   expect(find("pohe")).toEqual(["kanda-poha"]);
+  const real2 = new Map(real.recipes.map((r) => [r.id, r]));
+  for (const id of find("no onion garlic")) for (const l of real2.get(id)!.ingredients) for (const t of ["onion", "garlic"] as const) expect(real.ingredients.get(l.ingredient)!.allTraits.has(t), id).toBe(false);
+  expect(find("no onion garlic").length).toBeGreaterThanOrEqual(12);
   expect(find("krapow")).toEqual(["thai-basil-tofu"]);
   expect(find("fenugreek")).toContain("methi-thepla");
   expect(find("bengali fish")).toEqual(["macher-jhol"]);

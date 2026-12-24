@@ -49,7 +49,6 @@ function checkAllowed(recipeId: string, safety: SafetyProfile, c: Catalogue): vo
 
 export interface PlanContext { today: string; safety: SafetyProfile; catalogue: Catalogue }
 
-/** Also used to undo a removal, by passing the removed dish back. */
 export function addDish(plan: Plan, dish: Omit<PlannedDish, "cooked"> & { cooked?: boolean }, x: PlanContext): Plan {
   if (plan.some((d) => d.id === dish.id)) throw new PlanError("duplicate_id", "That dish is already in your plan.");
   checkEditable(dish.date, x.today);
@@ -81,10 +80,22 @@ export function setServings(plan: Plan, id: string, servings: number, today: str
   return change(plan, id, { servings: checkServings(servings) });
 }
 
-export function removeDish(plan: Plan, id: string, today: string): { plan: Plan; removed: PlannedDish } {
+export interface Removal { removed: PlannedDish; index: number }
+export function removeDish(plan: Plan, id: string, today: string): Removal & { plan: Plan } {
   const removed = find(plan, id);
   checkEditable(removed.date, today);
-  return { plan: plan.filter((d) => d.id !== id), removed };
+  return { plan: plan.filter((d) => d.id !== id), removed, index: plan.indexOf(removed) };
+}
+
+/**
+ * Undoes a removal and puts the dish back in its place. It skips the profile check on purpose:
+ * a dish that was already unavailable comes back unavailable, exactly as it was (SAF-04).
+ */
+export function undoRemove(plan: Plan, { removed, index }: Removal, today: string): Plan {
+  if (plan.some((d) => d.id === removed.id)) throw new PlanError("duplicate_id", "That dish is already in your plan.");
+  checkEditable(removed.date, today);
+  checkRoom(plan, removed.date, removed.meal);
+  return [...plan.slice(0, index), removed, ...plan.slice(index)];
 }
 
 /** Allowed in past weeks too (PLN-09). */
@@ -125,15 +136,16 @@ function blockedRecipes(safety: SafetyProfile, c: Catalogue): { has: (id: string
 /** PLN-07 and REC-07 */
 export function planSuggestions(plan: Plan, date: string, meal: Meal, p: Person, c: Catalogue): Ranked[] {
   const days = weekDays(date);
-  const dinners = new Map<string, number>();
+  /** Main ingredient to the evenings it is used. Two paneer dishes in one dinner count once. */
+  const dinners = new Map<string, Set<string>>();
   for (const d of plan) {
     if (d.meal !== "dinner" || !days.includes(d.date)) continue;
     const main = c.recipes.find((r) => r.id === d.recipeId)?.mainIngredient;
-    if (main) dinners.set(main, (dinners.get(main) ?? 0) + 1);
+    if (main) dinners.set(main, (dinners.get(main) ?? new Set()).add(d.date));
   }
   const already = new Set(dishesFor(plan, date, meal).map((d) => d.recipeId));
   const options = suggestible(p, c, "plan_suggestions").filter((r) => r.meals.includes(meal) && !already.has(r.id));
-  return rank(options, p, c, (r) => ((dinners.get(r.mainIngredient) ?? 0) >= S.repeatedDinnerAfter ? S.repeatedDinnerIngredient : 0));
+  return rank(options, p, c, (r) => ((dinners.get(r.mainIngredient)?.size ?? 0) >= S.repeatedDinnerAfter ? S.repeatedDinnerIngredient : 0));
 }
 
 /** SAF-04 and SET-02: what a profile change would newly make unavailable. */

@@ -19,6 +19,10 @@ export interface IngredientInput {
   /** Not established. Blocks people with that allergy. */
   unknown: Allergen[];
   madeFrom: string[];
+  /** Ingredients often found in ready-made versions. Someone avoiding one of them is warned with "May contain". */
+  mayInclude?: string[];
+  /** The label rarely says which species or type was used, so an allergy to any one kind blocks it. */
+  unnamedKind?: boolean;
   /** Having this also counts as having the more general ingredient, e.g. basmati for rice. */
   varietyOf?: string;
   /** Only a verified figure (SHP-03). Without it, weight and volume are never converted. */
@@ -34,10 +38,12 @@ export interface Ingredient extends Omit<IngredientInput, "traits" | "mayTraits"
   allergens: ReadonlyMap<Allergen, AllergenStatus>;
   /** This ingredient plus everything it is made from. */
   sources: ReadonlySet<string>;
+  /** What ready-made versions may include, with everything those are made from. */
+  possibleSources: ReadonlySet<string>;
 }
 
 export const normalise = (s: string): string =>
-  s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
 
 export class IngredientList {
   readonly #byId = new Map<string, Ingredient>();
@@ -74,14 +80,16 @@ export class IngredientList {
 
 function resolve(row: IngredientInput, raw: ReadonlyMap<string, IngredientInput>): Ingredient {
   const sources = new Set<string>();
-  const visit = (id: string, path: string[]): void => {
+  const possibleSources = new Set<string>();
+  const visit = (id: string, path: string[], into: Set<string>): void => {
     if (path.includes(id)) throw new Error(`Circular madeFrom: ${[...path, id].join(" > ")}`);
     if (!raw.has(id)) throw new Error(`${row.id} is made from unknown ingredient ${id}`);
-    sources.add(id);
-    for (const s of raw.get(id)!.madeFrom) visit(s, [...path, id]);
+    into.add(id);
+    for (const s of raw.get(id)!.madeFrom) visit(s, [...path, id], into);
   };
-  visit(row.id, []);
+  visit(row.id, [], sources);
   const parts = [...sources].map((id) => raw.get(id)!);
+  for (const p of parts) for (const id of p.mayInclude ?? []) visit(id, [], possibleSources);
   const certainTraits = new Set(parts.flatMap((p) => p.traits));
   const allTraits = new Set([...certainTraits, ...parts.flatMap((p) => p.mayTraits)]);
   const allergens = new Map<Allergen, AllergenStatus>();
@@ -92,5 +100,5 @@ function resolve(row: IngredientInput, raw: ReadonlyMap<string, IngredientInput>
           : parts.some((p) => p.unknown.includes(a)) ? "unknown" : "not_listed");
   }
   const { traits: _t, mayTraits: _m, contains: _c, mayContain: _mc, unknown: _u, ...rest } = row;
-  return { ...rest, allTraits, certainTraits, allergens, sources };
+  return { ...rest, unnamedKind: parts.some((p) => p.unnamedKind), allTraits, certainTraits, allergens, sources, possibleSources };
 }

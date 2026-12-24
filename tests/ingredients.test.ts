@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ingredients, INGREDIENT_ROWS } from "../data/ingredients.ts";
-import { IngredientList, type IngredientInput } from "../src/domain/ingredients.ts";
+import { IngredientList, normalise, type IngredientInput } from "../src/domain/ingredients.ts";
 import { ALLERGENS, type Allergen, type Trait } from "../src/domain/vocabulary.ts";
 
 /** Written by hand from PRD 6.3 and general food knowledge, not copied from the data file. */
@@ -34,6 +34,26 @@ describe("ingredient list", () => {
   });
   it.each(FOOD_GROUPS)("%s counts as %s", (id, trait) => {
     expect(ingredients.get(id)?.allTraits.has(trait)).toBe(true);
+  });
+  it("keeps allergens, food groups and possible contents consistent", () => {
+    const pairs: [Allergen, Trait][] = [["milk", "dairy"], ["egg", "egg"], ["fish", "fish"], ["crustacean", "seafood"], ["mollusc", "seafood"]];
+    for (const i of ingredients.all()) {
+      for (const [a, t] of pairs) {
+        // Eggless noodles only risk egg from the factory, so vegetarians still see them.
+        if (i.id !== "eggless-noodles" && i.allergens.get(a) !== "not_listed") expect(i.allTraits.has(t), `${i.id}: ${a}`).toBe(true);
+      }
+      if (i.allTraits.has("dairy")) expect(i.allergens.get("milk"), i.id).not.toBe("not_listed");
+      if (i.allTraits.has("egg")) expect(i.allergens.get("egg"), i.id).not.toBe("not_listed");
+      for (const id of i.possibleSources) {
+        const p = ingredients.get(id)!;
+        for (const t of p.certainTraits) expect(i.allTraits.has(t), `${i.id} may include ${id}: ${t}`).toBe(true);
+        for (const [a, s] of p.allergens) if (s !== "not_listed") expect(i.allergens.get(a), `${i.id} may include ${id}: ${a}`).not.toBe("not_listed");
+      }
+    }
+  });
+  it("keeps names in Hindi and Gujarati apart", () => {
+    expect(normalise("पनीर")).not.toBe(normalise("टमाटर"));
+    expect(normalise("  Crème-Fraîche! ")).toBe("creme fraiche");
   });
   it("gives every ingredient a status for every allergen", () => {
     for (const i of ingredients.all()) expect([...i.allergens.keys()]).toEqual([...ALLERGENS]);

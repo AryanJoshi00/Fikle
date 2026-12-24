@@ -17,8 +17,18 @@ export const tastesSchema = z.strictObject({
   nutrition: z.enum(NUTRITION_TAGS).nullable().default(null),
   servings: z.int().min(1).max(12).default(2),
   extraMeals: z.array(z.enum(MEALS).extract(["snack", "dessert"])).default([]),
-});
+}).refine((t) => !t.favourites.some((id) => t.showLess.includes(id)), "The same food can't be both a favourite and \"Show less\"");
 export type Tastes = z.infer<typeof tastesSchema>;
+
+/** O5: the latest choice for a food replaces the earlier one, so it is never in both lists. */
+export function setFoodTaste(t: Tastes, id: string, choice: "favourite" | "show_less" | "none"): Tastes {
+  const without = (xs: string[]) => xs.filter((x) => x !== id);
+  return {
+    ...t,
+    favourites: [...without(t.favourites), ...(choice === "favourite" ? [id] : [])],
+    showLess: [...without(t.showLess), ...(choice === "show_less" ? [id] : [])],
+  };
+}
 
 export interface KitchenItem {
   ingredient: string;
@@ -26,6 +36,9 @@ export interface KitchenItem {
   unit?: "g" | "kg" | "ml" | "l" | "tsp" | "tbsp" | "cup" | "piece" | "clove" | "sprig";
   finished?: boolean;
 }
+/** Finished items, and items with nothing left, are not at home. An unknown amount still counts. */
+export const isAtHome = (i: KitchenItem): boolean => !i.finished && (i.quantity === undefined || i.quantity > 0);
+
 export interface Kitchen {
   items: KitchenItem[];
   /** Staples ticked in K2. */
@@ -71,15 +84,17 @@ export function settleFavourites(t: Tastes, safety: SafetyProfile, list: Ingredi
 export type AddResult = { result: "added" | "already_listed" | "kept_as_note"; kitchen: Kitchen };
 /** KIT-02 and KIT-03 */
 export function addToKitchen(k: Kitchen, name: string, list: IngredientList, amount: Pick<KitchenItem, "quantity" | "unit"> = {}): AddResult {
+  if (amount.quantity !== undefined && !(Number.isFinite(amount.quantity) && amount.quantity > 0)) throw new RangeError("Enter an amount above 0");
   const found = list.findByName(name);
   if (!found) {
     const note = name.trim();
     if (!note) throw new Error("Type an ingredient name");
-    return k.notes.some((n) => normalise(n) === normalise(note))
+    const key = (s: string) => normalise(s) || s.trim();
+    return k.notes.some((n) => key(n) === key(note))
       ? { result: "already_listed", kitchen: k }
       : { result: "kept_as_note", kitchen: { ...k, notes: [...k.notes, note] } };
   }
-  if (k.items.some((i) => i.ingredient === found.id && !i.finished)) return { result: "already_listed", kitchen: k };
+  if (k.items.some((i) => i.ingredient === found.id && isAtHome(i))) return { result: "already_listed", kitchen: k };
   return {
     result: "added",
     kitchen: { ...k, items: [...k.items.filter((i) => i.ingredient !== found.id), { ingredient: found.id, ...amount }] },

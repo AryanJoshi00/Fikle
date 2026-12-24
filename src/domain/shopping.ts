@@ -1,9 +1,10 @@
 import { weekDays } from "./dates.ts";
 import { toAmount, type Amount, type Kind } from "./measure.ts";
-import type { Catalogue, Kitchen, KitchenItem } from "./person.ts";
+import { atHome, substituteAtHome } from "./matching.ts";
+import { isAtHome, type Catalogue, type Kitchen, type KitchenItem } from "./person.ts";
 import type { Plan } from "./plan.ts";
 import type { SafetyProfile } from "./profile.ts";
-import type { Recipe } from "./recipe.ts";
+import type { Recipe, RecipeLine } from "./recipe.ts";
 import { assess } from "./safety.ts";
 
 /** A tick remembers how much was needed, in grams, when it was made (SHP-07). */
@@ -22,6 +23,8 @@ export interface ShoppingItem {
   /** Everything the dishes need, in grams, before using the kitchen. */
   neededGrams: number;
   optional: boolean; recipes: string[]; ticked: boolean; amountChanged: boolean;
+  /** Why it is under "Please check": something at home can replace it, e.g. "You have basmati rice, which also works". */
+  note?: string;
 }
 export interface ShoppingList {
   main: { category: string; items: ShoppingItem[] }[];
@@ -32,15 +35,16 @@ export interface ShoppingList {
   own: OwnItem[];
 }
 
-interface Need { grams: number; kinds: Partial<Record<Kind, number>>; lines: number; optional: boolean; recipes: Set<string> }
+interface Need { grams: number; kinds: Partial<Record<Kind, number>>; lines: number; optional: boolean; recipes: Set<string>; from: RecipeLine[] }
 
 function collect(needs: Map<string, Need>, r: Recipe, servings: number, only?: string): void {
   for (const l of r.ingredients) {
     if (l.ingredient === "water" || (only && l.ingredient !== only)) continue;
-    const n = needs.get(l.ingredient) ?? { grams: 0, kinds: {}, lines: 0, optional: true, recipes: new Set<string>() };
+    const n = needs.get(l.ingredient) ?? { grams: 0, kinds: {}, lines: 0, optional: true, recipes: new Set<string>(), from: [] };
     const by = servings / r.servings;
     n.grams += l.grams * by;
     n.lines += 1;
+    n.from.push(l);
     const a = toAmount(l.quantity, l.unit);
     if (a) n.kinds[a.kind] = (n.kinds[a.kind] ?? 0) + a.value * by;
     if (l.role === "essential") n.optional = false;
@@ -111,6 +115,7 @@ export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList 
     }
   }
 
+  const home = atHome(x.kitchen, c.ingredients);
   const main: ShoppingItem[] = [];
   const pleaseCheck: ShoppingItem[] = [];
   const makeSureYouHave: ShoppingItem[] = [];
@@ -130,7 +135,7 @@ export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList 
     };
     if (ing.kind === "basic") { makeSureYouHave.push(make(need, 1)); continue; }
 
-    const item = x.kitchen.items.find((i) => !i.finished && i.ingredient === id);
+    const item = x.kitchen.items.find((i) => i.ingredient === id && isAtHome(i));
     if (item) {
       const r = remaining(need, n, item, ing.gramsPerMl);
       if (!r) pleaseCheck.push(make(need, 1));
@@ -138,10 +143,13 @@ export function buildShoppingList(x: ShoppingInput, c: Catalogue): ShoppingList 
       else main.push(make(r.left, r.share));
       continue;
     }
-    const probablyHome = x.kitchen.staples.includes(id)
-      || [...x.kitchen.items.filter((i) => !i.finished).map((i) => i.ingredient), ...x.kitchen.staples]
-        .some((k) => c.ingredients.get(k)?.varietyOf === id);
-    (probablyHome ? pleaseCheck : main).push(make(need, 1));
+    if (home.has(id)) { pleaseCheck.push(make(need, 1)); continue; } // a ticked staple, or a variety of it
+    // SHP-12: only when every dish that needs it can use something else at home.
+    const swaps = n.from.map((l) => substituteAtHome(l, home, x.safety, c.ingredients));
+    if (swaps.every((s) => s !== undefined)) {
+      const names = [...new Set(swaps)].map((s) => c.ingredients.get(s)!.name.toLowerCase());
+      pleaseCheck.push({ ...make(need, 1), note: `You have ${names.join(" and ")}, which also work${names.length > 1 ? "" : "s"}` });
+    } else main.push(make(need, 1));
   }
 
   const byName = (a: ShoppingItem, b: ShoppingItem) => a.name.localeCompare(b.name, "en");
@@ -174,7 +182,7 @@ export function addExtras(state: ShoppingState, recipeId: string, ingredients: s
 
 /** SHP-08: plain text for WhatsApp or notes. Leaves out anything already ticked. */
 export function copyText(l: ShoppingList): string {
-  const row = (i: ShoppingItem) => `- ${i.name}: ${i.text}${i.optional ? " (optional)" : ""}`;
+  const row = (i: ShoppingItem) => `- ${i.name}: ${i.text}${i.optional ? " (optional)" : ""}${i.note ? ` (${i.note[0]!.toLowerCase()}${i.note.slice(1)})` : ""}`;
   const block = (title: string, rows: string[]) => (rows.length ? [[title, ...rows].join("\n")] : []);
   const left = (xs: ShoppingItem[]) => xs.filter((i) => !i.ticked).map(row);
   return [
@@ -194,7 +202,7 @@ export function moveTickedToKitchen(state: ShoppingState, l: ShoppingList, kitch
   const ids = new Set(bought.map((i) => i.ingredient));
   const unitOf: Record<Kind, NonNullable<KitchenItem["unit"]>> = { weight: "g", volume: "ml", piece: "piece", clove: "clove", sprig: "sprig" };
   const fresh = bought.map((i): KitchenItem => {
-    const old = kitchen.items.find((k) => k.ingredient === i.ingredient && !k.finished);
+    const old = kitchen.items.find((k) => k.ingredient === i.ingredient && isAtHome(k));
     const had = old && toAmount(old.quantity, old.unit);
     if (had?.kind === "weight" && !kitchen.staples.includes(i.ingredient)) {
       return { ingredient: i.ingredient, quantity: Math.ceil((had.value + i.grams) * 100) / 100, unit: "g" };

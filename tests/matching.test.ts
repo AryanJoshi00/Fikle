@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes } from "../src/catalogue.ts";
 import { atHome, matchRecipe, mostUseful, oneTimeKitchen } from "../src/domain/matching.ts";
-import { addToKitchen, emptyKitchen, staplesToOffer, type Kitchen } from "../src/domain/person.ts";
+import { addToKitchen, emptyKitchen, setFoodTaste, tastesSchema, staplesToOffer, type Kitchen } from "../src/domain/person.ts";
 import { kitchenResults } from "../src/domain/ranking.ts";
 import { scaleAmount, scaleRecipe } from "../src/domain/servings.ts";
 import { catalogue, have, mk, person, profile } from "./helpers.ts";
@@ -36,6 +36,24 @@ describe("kitchen matching", () => {
     expect(match(mk("r", ["rice"]), have("basmati-rice")).group).toBe("make_it_now");
     expect(match(mk("r", ["basmati-rice"]), have("rice")).group).toBeNull();
     expect(atHome(kitchen(have("besan")), ingredients).has("chickpeas")).toBe(false);
+  });
+  it("accepts a basic such as oil as a substitute", () => {
+    const r = mk("r", [["ghee", 1, "tbsp", 14, "essential", ["neutral-oil"]], "paneer"]);
+    expect(match(r, have("paneer"))).toMatchObject({ group: "make_it_now", using: [{ insteadOf: "ghee", use: "neutral-oil" }] });
+    expect(match(r, have("paneer"), profile({ neverEat: [{ ingredient: "neutral-oil" }] })).missing).toEqual(["ghee"]);
+    const both = mk("r", [["ghee", 1, "tbsp", 14, "essential", ["neutral-oil", "butter"]]]);
+    expect(match(both, have("butter")).using).toEqual([{ insteadOf: "ghee", use: "butter" }]);
+  });
+  it("orders each group by fewest missing before score", () => {
+    const c = catalogue([mk("two", ["paneer", "peas", "corn"]), mk("one", ["tomato", "bhindi"])]);
+    const p = person({ kitchen: have("paneer", "tomato"), activity: { ratings: { two: "loved" } } });
+    expect(kitchenResults(p, c).almost_there.map((x) => x.recipe.id)).toEqual(["one", "two"]);
+  });
+  it("checks amounts against the right kitchen item only", () => {
+    const r = mk("r", [["paneer", 200, "g", 200], ["tomato", 100, "g", 100], ["tomato", 50, "g", 50, "optional"]]);
+    const items = [{ ingredient: "peas", quantity: 1, unit: "g" as const }, { ingredient: "paneer", quantity: 200, unit: "g" as const }, { ingredient: "tomato", quantity: 120, unit: "g" as const }];
+    expect(match(r, { items }).mayNeedMore).toEqual([]);
+    expect(match(r, { items }, profile(), 4).mayNeedMore).toEqual(["paneer", "tomato"]);
   });
   it("uses a recorded substitute, unless the profile excludes it", () => {
     const r = mk("r", [["buttermilk", 1, "cup", 240, "essential", ["curd", "coconut-milk"]], "rice"]);
@@ -95,10 +113,18 @@ describe("serving sizes", () => {
   const s = (quantity: number | null, unit: string, from: number, to: number, ingredient = "tomato") => scaleAmount({ ingredient, quantity, unit: unit as "g" }, from, to).text;
   it.each([
     [1.5, "tsp", 4, 2, "¾ tsp"], [1.25, "tsp", 4, 6, "2 tsp"], [0.5, "tsp", 4, 1, "¼ tsp"], [0.25, "tsp", 4, 1, "a pinch"],
-    [3, "tbsp", 4, 2, "1½ tbsp"], [0.5, "tbsp", 4, 1, "½ tsp"], [1, "cup", 4, 6, "1½ cups"], [1, "cup", 4, 1, "¼ cup"], [0.25, "cup", 4, 1, "1 tbsp"],
+    [3, "tbsp", 4, 2, "1½ tbsp"], [0.5, "tbsp", 4, 1, "½ tsp"], [1, "cup", 4, 6, "1½ cups"], [1, "cup", 4, 1, "¼ cup"], [0.75, "cup", 4, 2, "¼ cup + 2 tbsp"], [1.5, "cup", 4, 3, "1 cup + 2 tbsp"], [1.25, "cup", 4, 1, "¼ cup + 1 tbsp"], [2.25, "cup", 4, 5, "2¾ cups"], [0.25, "cup", 4, 1, "1 tbsp"],
     [500, "g", 4, 3, "375 g"], [225, "g", 4, 3, "170 g"], [50, "g", 4, 3, "38 g"], [1, "g", 12, 1, "1 g"], [500, "ml", 4, 5, "625 ml"],
     [2, "piece", 4, 3, "1½"], [1, "piece", 4, 1, "½"], [5, "clove", 4, 1, "1½ cloves"], [null, "to_taste", 4, 8, "to taste"],
   ] as const)("%s %s for %i becomes %i: %s", (q, u, from, to, text) => { expect(s(q, u, from, to)).toBe(text); });
+  it("keeps cups within 13% at every serving size", () => {
+    for (const r of loadAllRecipes()) for (let n = 1; n <= 12; n++) for (const l of scaleRecipe(r, n).ingredients) {
+      if (l.unit !== "cup" || l.amount.unit !== "cup") continue;
+      const exact = (l.quantity! * n) / r.servings;
+      expect(Math.abs(l.amount.quantity! / exact - 1), `${r.id} ${n} ${l.ingredient}`).toBeLessThan(0.13);
+    }
+  });
+  it("keeps weights of exactly 50 and rounds above it", () => { expect([s(50, "g", 1, 1), s(52, "g", 1, 1), s(53, "g", 1, 1)]).toEqual(["50 g", "50 g", "55 g"]); });
   it("rounds eggs up", () => {
     expect(s(3, "piece", 4, 2, "egg")).toBe("2");
     expect(s(4, "piece", 4, 2, "egg")).toBe("2");
@@ -110,5 +136,28 @@ describe("serving sizes", () => {
     expect(scaleRecipe(four, 3).largeBatchNote).toBeUndefined();
     expect(scaleRecipe(four, 4).largeBatchNote).toMatch(/bigger pan/);
     for (const n of [0, 13, 1.5, NaN]) expect(() => scaleRecipe(four, n)).toThrow();
+  });
+});
+
+describe("kitchen amounts, notes and tastes", () => {
+  it("refuses amounts that are not above 0", () => {
+    for (const quantity of [0, -5, NaN, Infinity]) expect(() => addToKitchen(emptyKitchen(), "paneer", ingredients, { quantity, unit: "g" })).toThrow(/above 0/);
+  });
+  it("treats nothing left as not at home, and an unknown amount as at home", () => {
+    const k = (quantity?: number) => kitchen({ items: [{ ingredient: "paneer", ...(quantity === undefined ? {} : { quantity, unit: "g" as const }) }] });
+    expect([k(0), k(-1), k(NaN), k(5), k()].map((x) => atHome(x, ingredients).has("paneer"))).toEqual([false, false, false, true, true]);
+    expect(addToKitchen(k(0), "paneer", ingredients, { quantity: 100, unit: "g" })).toMatchObject({ result: "added", kitchen: { items: [{ ingredient: "paneer", quantity: 100 }] } });
+  });
+  it("keeps every note, whatever the script", () => {
+    let k = emptyKitchen();
+    for (const n of ["ખાખરા", "कढ़ी पाउडर", "!!!", "???"]) { const r = addToKitchen(k, n, ingredients); expect(r.result).toBe("kept_as_note"); k = r.kitchen; }
+    expect(k.notes).toHaveLength(4);
+    expect(addToKitchen(k, " ખાખરા ", ingredients).result).toBe("already_listed");
+  });
+  it("never keeps a food as both a favourite and Show less", () => {
+    const t = setFoodTaste(setFoodTaste(tastesSchema.parse({ favourites: ["egg"] }), "paneer", "favourite"), "paneer", "show_less");
+    expect(t).toMatchObject({ favourites: ["egg"], showLess: ["paneer"] });
+    expect(setFoodTaste(t, "paneer", "none").showLess).toEqual([]);
+    expect(() => tastesSchema.parse({ favourites: ["paneer"], showLess: ["paneer"] })).toThrow();
   });
 });

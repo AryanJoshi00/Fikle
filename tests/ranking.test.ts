@@ -177,6 +177,8 @@ describe("Surprise me", () => {
     const seen: string[] = [];
     for (let i = 0; i < 5; i++) { const s = surpriseMe(person(), c, NOW, seen, () => 0.99)!; expect(s.seenAll).toBe(false); expect(seen).not.toContain(s.pick.recipe.id); seen.push(s.pick.recipe.id); }
     expect(surpriseMe(person(), c, NOW, seen, () => 1)!.seenAll).toBe(true);
+    for (let i = 0; i < 20; i++) expect(surpriseMe(person(), c, NOW, seen, () => i / 20)!.pick.recipe.id).not.toBe(seen.at(-1));
+    expect(surpriseMe(person(), catalogue(many(1)), NOW, ["r00"])!.pick.recipe.id).toBe("r00");
   });
   it("skips recently cooked and dismissed recipes", () => {
     const p = person({ activity: { cooked: Object.fromEntries(many(9).map((r) => [r.id, NOW - DAY])), notNow: { r09: NOW } } });

@@ -5,7 +5,7 @@ import { loadAllRecipes } from "../src/catalogue.ts";
 import { addDays, weekDays, weekStart } from "../src/domain/dates.ts";
 import { IngredientList } from "../src/domain/ingredients.ts";
 import { emptyKitchen, type Kitchen } from "../src/domain/person.ts";
-import { addDish, markCooked, moveDish, planSuggestions, planWeek, PlanError, profileChangeImpact, removeDish, replaceDish, setServings, type Plan, type PlanContext, type PlannedDish } from "../src/domain/plan.ts";
+import { addDish, markCooked, moveDish, planSuggestions, planWeek, PlanError, profileChangeImpact, removeDish, replaceDish, setServings, undoRemove, type Plan, type PlanContext, type PlannedDish } from "../src/domain/plan.ts";
 import { addExtras, buildShoppingList, copyText, emptyShopping, moveTickedToKitchen, shoppingText, tick, type ShoppingList, type ShoppingState } from "../src/domain/shopping.ts";
 import { allergicTo, catalogue, mk, person, profile } from "./helpers.ts";
 
@@ -53,7 +53,22 @@ describe("weekly plan", () => {
   it("can undo a removal", () => {
     const p = plan(dish("1"), dish("2", "sabzi", { servings: 5 }));
     const r = removeDish(p, "2", TODAY);
-    expect(addDish(r.plan, r.removed, x)).toEqual(p);
+    expect(undoRemove(r.plan, r, TODAY)).toEqual(p);
+    const first = removeDish(p, "1", TODAY);
+    expect(undoRemove(first.plan, first, TODAY)).toEqual(p);
+    expect(problem(() => undoRemove(p, first, TODAY))).toBe("duplicate_id");
+    const full = plan(dish("a"), dish("b"), dish("c"), dish("d")), gone = removeDish(full, "a", TODAY);
+    expect(problem(() => undoRemove(addDish(gone.plan, dish("e"), x), gone, TODAY))).toBe("meal_full");
+    expect(undoRemove([], removeDish(plan(dish("1", "dal"), dish("2", "sabzi")), "2", TODAY), TODAY)).toHaveLength(1);
+  });
+  it("can undo removing a dish that is no longer available", () => {
+    const p = plan(dish("1", "kheer", { meal: "dessert" }), dish("2"));
+    const vegan = { ...x, safety: profile({ diet: { pattern: "vegan" } }) };
+    const r = removeDish(p, "1", TODAY);
+    const back = undoRemove(r.plan, r, TODAY);
+    expect(back).toEqual(p);
+    const thursday = planWeek(back, TODAY, [], vegan).days.find((d) => d.isToday)!;
+    expect(thursday.meals.find((m) => m.meal === "dessert")!.dishes[0]!.unavailable).toBe(true);
   });
   it("protects past weeks, except for marking cooked", () => {
     const old: Plan = [dish("1", "dal", { date: "2026-12-20" })];
@@ -217,7 +232,11 @@ describe("random weeks", () => {
           const short = Math.max(0, need - (stock.find((s) => s.ingredient === id)?.quantity ?? 0));
           // Another variety at home (jasmine rice for rice) means "Please check", with the full amount.
           const ask = !stock.some((s) => s.ingredient === id) && stock.some((s) => ingredients.get(s.ingredient)!.varietyOf === id);
-          const found = ask ? l.pleaseCheck.find((i) => i.ingredient === id) : item(l, id);
+          // SHP-12: every dish that needs it has a recorded substitute at home.
+          const lines = dishes.flatMap((d) => d.r.ingredients.filter((ln) => ln.ingredient === id));
+          const has = (z: string) => ingredients.get(z)!.kind === "basic" || stock.some((s) => s.ingredient === z || ingredients.get(s.ingredient)!.varietyOf === z);
+          const swap = !stock.some((s) => s.ingredient === id) && lines.length > 0 && lines.every((ln) => ln.substitutes.some((z) => has(z.ingredient)));
+          const found = ask || swap ? l.pleaseCheck.find((i) => i.ingredient === id) : item(l, id);
           expect(found?.grams ?? 0).toBeCloseTo(short, 3);
         }
         for (const i of [...l.main.flatMap((g) => g.items), ...l.pleaseCheck]) st = tick(st, l, i.ingredient, true);
@@ -226,5 +245,41 @@ describe("random weeks", () => {
         expect([...left.main.flatMap((g) => g.items), ...left.pleaseCheck].filter((i) => !i.ticked).map((i) => i.ingredient)).toEqual([]);
       },
     ), { numRuns: 300 });
+  });
+});
+
+describe("dinner variety", () => {
+  const cat = catalogue(["p1", "p2", "p3"].map((id) => mk(id, ["paneer"])));
+  const score = (...on: [string, string, "lunch" | "dinner"][]) => planSuggestions(on.map(([r, date, meal], i) => dish(String(i), r, { date, meal })), "2026-12-26", "dinner", person(), cat).find((s) => s.recipe.id === "p3")!.score;
+  it("counts evenings, not dishes", () => {
+    expect(score(["p1", "2026-12-24", "dinner"], ["p2", "2026-12-24", "dinner"])).toBe(0);
+    expect(score(["p1", "2026-12-24", "dinner"], ["p1", "2026-12-25", "dinner"])).toBe(-15);
+    expect(score(["p1", "2026-12-24", "lunch"], ["p1", "2026-12-25", "lunch"])).toBe(0);
+    expect(score(["p1", "2026-12-17", "dinner"], ["p1", "2026-12-18", "dinner"])).toBe(0);
+  });
+});
+
+describe("substitutes at home (SHP-12)", () => {
+  const cat = catalogue([
+    mk("kadhi", [["buttermilk", 1, "cup", 240, "essential", ["curd"]], ["ginger", 5, "g", 5]]), mk("chaas", [["buttermilk", 1, "cup", 240]]),
+    mk("dal-ghee", [["ghee", 1, "tbsp", 14, "essential", ["neutral-oil"]]]),
+  ]);
+  const build = (ids: string[], kitchen: Partial<Kitchen>, safety = profile()) => buildShoppingList({ week: TODAY, today: TODAY, plan: ids.map((r, i) => dish(String(i), r)), kitchen: { ...emptyKitchen(), ...kitchen }, safety, state: emptyShopping() }, cat);
+  const bought = (l: ShoppingList) => l.main.flatMap((g) => g.items.map((i) => i.ingredient));
+  const curd = { items: [{ ingredient: "curd" }] };
+  it("asks instead of telling someone to buy the original", () => {
+    const l = build(["kadhi"], curd);
+    expect(bought(l)).toEqual(["ginger"]);
+    expect(l.pleaseCheck).toMatchObject([{ ingredient: "buttermilk", note: "You have curd, which also works", text: "240 ml" }]);
+    expect(copyText(l)).toContain("- Buttermilk: 240 ml (you have curd, which also works)");
+    expect(build(["dal-ghee"], {}).pleaseCheck[0]!.note).toBe("You have neutral cooking oil, which also works");
+  });
+  it("still buys it when one dish has no substitute, or the profile excludes the substitute", () => {
+    expect(bought(build(["kadhi", "chaas"], curd))).toContain("buttermilk");
+    expect(bought(build(["dal-ghee"], {}, profile({ neverEat: [{ ingredient: "neutral-oil" }] })))).toEqual(["ghee"]);
+    expect(bought(build(["kadhi"], { items: [{ ingredient: "curd", finished: true }] }))).toContain("buttermilk");
+  });
+  it("buys again when the kitchen has nothing left", () => {
+    expect(bought(build(["chaas"], { items: [{ ingredient: "buttermilk", quantity: 0, unit: "ml" }] }))).toEqual(["buttermilk"]);
   });
 });

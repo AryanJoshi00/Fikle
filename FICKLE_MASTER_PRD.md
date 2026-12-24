@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0.5 |
+| Version | 1.0.6 |
 | Date | 24 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. Design and app logic are in progress side by side. No screens are coded until the design is added. |
@@ -251,6 +251,7 @@ Practice varies by person, family and tradition. Fickle suggests and the person 
 
 - **PRO-01** Allergy choices are milk, egg, fish, crustaceans, molluscs, peanut, tree nuts, wheat/gluten, soy, sesame, mustard and sulphites, plus a search for any other ingredient in Fickle's ingredient list.
 - **PRO-02** If someone searches for an allergy Fickle does not recognise, it says: "We can't check recipes for this yet." It must not save the text as though the person were protected.
+- **PRO-10** Everyday words lead to the matching allergy choice: "nuts" selects peanuts and tree nuts, "shellfish" selects crustaceans and molluscs, "gluten" selects wheat/gluten. If a word could mean several ingredients, such as "chilli", list them and ask the person to choose.
 - **PRO-03** O3 asks people to include the allergies of anyone they usually cook for. A profile holds one combined set.
 - **PRO-04** A disliked ingredient is set to **Show less** (lower ranking) or **Never show** (hard exclusion). Show less is the default.
 - **PRO-05** Each cuisine is Like, Explore, Show less, Hide or not set. Hide removes it from Home, Kitchen results, Surprise me and plan suggestions; it remains findable in Discover.
@@ -258,6 +259,7 @@ Practice varies by person, family and tradition. Fickle suggests and the person 
 - **PRO-07** Equipment choices: stove, pressure cooker, mixer-grinder or blender, oven or OTG, microwave, air fryer, steamer or idli stand, tawa, kadhai, rice cooker, grill.
 - **PRO-08** Everything can be edited later. Changes to safety answers take effect everywhere immediately.
 - **PRO-09** The same food cannot be both a favourite and an exclusion. The exclusion wins and the app says so.
+- **PRO-11** The same food cannot be both a favourite and "Show less". The latest choice wins.
 
 ---
 
@@ -282,6 +284,8 @@ This section overrides every other section.
 - **SAF-05** A substitution never makes a blocked recipe eligible. A substitute that conflicts with the profile is never shown.
 - **SAF-06** If the profile cannot be loaded, show an error. Never show unfiltered recipes.
 - **SAF-07** Search says when results were withheld, for example: "3 recipes hidden because of your profile." It does not name them.
+- **SAF-11** An allergy or never-eat choice for one ingredient also covers ready-made products that contain or often include it. Garlic covers curry paste and stock; onion also covers spring onion, shallot and leek.
+- **SAF-12** An allergy to one kind of fish or shellfish also blocks products that do not name the kind, such as fish sauce and oyster sauce.
 
 ### 6.2 Wording
 
@@ -328,6 +332,7 @@ Reviewers must check these explicitly:
 
 - **DIS-01** Search covers recipe name, ingredient, cuisine and region, including other names (brinjal, eggplant, baingan) and small spelling mistakes.
 - **DIS-10** Whole-word matches come before partial words, and partial words before spelling mistakes, so "egg" does not bring up eggplant.
+- **DIS-11** Words after "no" or "without", or before "free", leave those foods out: "no onion garlic", "gluten free". If the food is not recognised, show no results and never ignore the word. Text Fickle cannot read finds nothing; it never shows everything.
 - **DIS-02** D1 shows Surprise me, browse by meal, Indian regions and international cuisines.
 - **DIS-03** Filters: diet, meal, cuisine and region, difficulty, equipment, nutrition tag. There is no time filter or time sort.
 - **DIS-04** Within a filter group, choices widen the results (Punjabi *or* Gujarati). Across groups they narrow them (Punjabi *and* Easy).
@@ -335,7 +340,7 @@ Reviewers must check these explicitly:
 - **DIS-06** The Filters sheet shows a live result count. Active filters show as removable chips with "Clear all".
 - **DIS-07** Default order is the recommendation order. The only other sort is A to Z.
 - **DIS-08** With no results, name the likely cause (the search, a filter or the profile) and offer one matching action.
-- **DIS-09** Surprise me picks randomly from the better-scoring half of eligible recipes, leaving out anything cooked or dismissed in the last 7 days. It shows a reason, and "Try another" does not repeat until all have been shown.
+- **DIS-09** Surprise me picks randomly from the better-scoring half of eligible recipes, leaving out anything cooked or dismissed in the last 7 days. It shows a reason, and "Try another" does not repeat until all have been shown. Starting again never repeats the recipe just shown.
 
 ### 7.3 Ranking
 
@@ -360,7 +365,7 @@ Only eligible recipes are scored. The score is never shown.
 - **REC-05** When available, Home includes at least one recipe from a liked cuisine and one from a cuisine the person has not cooked. If neither the lead nor a collection has one, the best such recipe becomes the lead.
 - **REC-06** The reason shown comes from the largest positive signal, for example "Uses 5 ingredients you have" or "Because you like Gujarati food". If nothing is positive, show "Fits your profile".
 - **REC-08** For Indian food, each region counts as its own cuisine. A choice made for a region beats the choice made for Indian food overall. A cuisine set to Hide leaves all suggestions but can still be found in Discover.
-- **REC-07** In plan suggestions, a main ingredient already used in 2 dinners that week loses 15 points.
+- **REC-07** In plan suggestions, a main ingredient already used on 2 evenings that week loses 15 points. Two dishes in one dinner count once.
 
 ---
 
@@ -392,8 +397,9 @@ Only eligible recipes are scored. The score is never shown.
 | **Needs shopping** | 3 or more, with at least one essential at home |
 
 - **KIT-07** Only essential ingredients count. Basics, optional ingredients and garnishes do not.
-- **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk".
+- **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk". A basic, such as cooking oil, counts as a substitute at home.
 - **KIT-14** A specific variety counts as the general ingredient, but not the reverse: basmati covers "rice", while plain rice does not cover "basmati".
+- **KIT-15** Amounts must be above 0. An item with nothing left does not count as at home; an item with no amount does.
 - **KIT-09** Matching checks whether an ingredient is present, not how much. If both amounts are known and the kitchen has less, show "You may need more tomatoes".
 - **KIT-10** Every result names its missing ingredients and can add them to the shopping list.
 - **KIT-11** Within a group, order by fewest missing, then recommendation score.
@@ -425,7 +431,7 @@ Only eligible recipes are scored. The score is never shown.
 ### 9.2 Servings
 
 - **RCP-04** Servings run from 1 to 12, starting from the person's default.
-- **RCP-05** Quantities scale from the recipe's base servings and round sensibly: spoons to the nearest ¼; weights and volumes over 50 to the nearest 5; countable items to the nearest ½, with eggs rounded up. "To taste" does not scale.
+- **RCP-05** Quantities scale from the recipe's base servings and round sensibly: spoons to the nearest ¼; cups to the nearest ¼ when that is within 5%, otherwise with tablespoons added, such as "¼ cup + 2 tbsp"; weights and volumes over 50 to the nearest 5; countable items to the nearest ½, with eggs rounded up. "To taste" does not scale.
 - **RCP-06** Steps refer to ingredients without repeating quantities, so scaled amounts never disagree with the text.
 - **RCP-07** At twice the base servings or more, show "Larger batches may need a bigger pan and more time". Times do not change automatically.
 - **RCP-08** Nutrition is per serving, so it does not change with servings.
@@ -461,7 +467,7 @@ Only eligible recipes are scored. The score is never shown.
 - **PLN-02** Breakfast, lunch and dinner are on by default. Snacks and dessert can be switched on in Settings.
 - **PLN-03** Each meal holds **up to 4 dishes**, because dal, rice and sabzi are one meal.
 - **PLN-04** Each dish has its own servings, starting from the person's default.
-- **PLN-05** Dishes can be added, moved, replaced, removed or marked cooked. Removal can be undone.
+- **PLN-05** Dishes can be added, moved, replaced, removed or marked cooked. Removal can be undone. Undo puts the dish back in its place, even if it no longer fits the profile; it then shows as unavailable.
 - **PLN-06** Changing one dish never changes another.
 - **PLN-07** P2 shows suggestions suited to that meal, plus Saved and Search. All obey section 6.
 - **PLN-08** Moving works through "Move to…" with a day and meal. Dragging is not required.
@@ -487,6 +493,7 @@ Only eligible recipes are scored. The score is never shown.
 - **SHP-08** "Copy list" produces plain text that can be pasted into WhatsApp or notes.
 - **SHP-09** *Should.* "Add ticked items to my kitchen" moves purchases into Kitchen after confirmation.
 - **SHP-11** Amounts to buy always round up. If the kitchen amount was unknown, it stays unknown after buying.
+- **SHP-12** If every dish that needs an ingredient can use a recorded substitute already at home, the ingredient goes under "Please check" with a note: "You have curd, which also works".
 - **SHP-10** Ingredients added from recipes that are not planned join the current week's list and show the recipe's name.
 
 ---
@@ -791,6 +798,7 @@ No screen is coded until this is filled in. Logic, data and recipes do not wait 
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.0.6 | 24 December 2026 | Full check of the logic. New rules: PRO-10, PRO-11, SAF-11, SAF-12, DIS-11, KIT-15 and SHP-12. Made exact: DIS-09, REC-07, KIT-08, RCP-05 and PLN-05. Vegetable stock may contain milk, so Minestrone no longer counts as vegan |
 | 1.0.3 | 23 December 2026 | App logic may start before the design (DEC-21); dataset approach set (DEC-22); DEC-16 approved |
 | 1.0.2 | 23 December 2026 | Design reduced to 14 key pages (DEC-20); separate Figma brief removed; first name added for the Home greeting |
 | 1.0.1 | 23 December 2026 | DEC-14 (online database for accounts and tester data) approved by the owner |

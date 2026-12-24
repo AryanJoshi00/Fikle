@@ -46,7 +46,7 @@ const EXPECTED: Record<string, { allergens: Allergen[]; diets: string[]; jain: b
   "mushroom-risotto": { allergens: ["milk", "wheat_gluten", "soy", "mustard"], diets: ["vegetarian", "eggetarian", "pescatarian", "non_vegetarian"], jain: false },
   "black-bean-tacos": { allergens: ["wheat_gluten"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
   "falafel-bowl": { allergens: ["sesame"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
-  "minestrone": { allergens: ["wheat_gluten", "milk", "soy", "mustard"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
+  "minestrone": { allergens: ["wheat_gluten", "milk", "soy", "mustard"], diets: ["vegetarian", "eggetarian", "pescatarian", "non_vegetarian"], jain: false },
   "veg-hakka-noodles": { allergens: ["wheat_gluten", "egg", "soy"], diets: ["vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian"], jain: false },
   "shakshuka": { allergens: ["egg"], diets: ["eggetarian", "pescatarian", "non_vegetarian"], jain: false },
   "egg-fried-rice": { allergens: ["egg", "soy", "wheat_gluten"], diets: ["eggetarian", "pescatarian", "non_vegetarian"], jain: false },
@@ -107,6 +107,29 @@ describe("safety rules", () => {
     expect(statusOf(["milk"], p("paneer"))).toBe("eligible");
     expect(statusOf(["paneer"], p("milk"))).toBe("blocked");
   });
+  it("finds foods inside ready-made products", () => {
+    const never = (id: string) => profile({ neverEat: [{ ingredient: id }] });
+    for (const [id, products] of Object.entries({
+      garlic: ["green-curry-paste", "vegetable-stock", "worcestershire-sauce"], onion: ["spring-onion", "shallot", "leek", "green-curry-paste", "vegetable-stock"],
+      carrot: ["vegetable-stock"], pork: ["gelatine"], celery: ["vegetable-stock"], lemongrass: ["green-curry-paste"], corn: ["baking-powder"], "fennel-seeds": ["garam-masala"],
+    })) for (const product of products) {
+      expect(statusOf([product], allergicTo([], [id])), `${id} allergy, ${product}`).toBe("blocked");
+      expect(statusOf([product], never(id)), `never ${id}, ${product}`).toBe("blocked");
+    }
+    expect(assess(recipe("thai-green-chicken-curry"), allergicTo([], ["garlic"]), ingredients).status).toBe("blocked");
+    expect(statusOf(["onion"], allergicTo([], ["shallot"]))).toBe("blocked");
+    expect(statusOf(["onion"], never("shallot"))).toBe("eligible");
+    expect(assess(dish(["vegetable-stock"]), never("celery"), ingredients).blocks[0]!.message).toBe("May contain celery (Vegetable stock). It's in your never-eat list.");
+  });
+  it("links one kind of fish or shellfish to sauces that don't name the kind", () => {
+    for (const [id, sauce] of [["salmon", "fish-sauce"], ["rohu", "worcestershire-sauce"], ["mussels", "oyster-sauce"]] as const) {
+      const a = assess(dish([sauce]), allergicTo([], [id]), ingredients);
+      expect(a.status).toBe("blocked");
+      expect(a.blocks[0]!.message).toMatch(/^May contain/);
+    }
+    expect(statusOf(["salmon"], allergicTo([], ["rohu"]))).toBe("eligible");
+    expect(statusOf(["fish-sauce"], allergicTo([], ["prawns"]))).toBe("eligible");
+  });
   it("applies only the Jain exclusions the person confirmed", () => {
     expect(statusOf(["potato"], profile({ diet: jain([{ trait: "onion" }]) }))).toBe("eligible");
     expect(statusOf(["spring-onion"], profile({ diet: jain([{ trait: "onion" }]) }))).toBe("blocked");
@@ -155,8 +178,20 @@ describe("damaged or unfinished profiles are refused", () => {
   ];
   it.each(bad)("%s", (_n, input) => { expect(() => readSafetyProfile(input, ingredients)).toThrow(); });
   it("never pretends to recognise an unknown allergy", () => {
-    expect(searchAllergy("kiwi", ingredients)).toEqual({ recognised: false, message: "We can't check recipes for this yet." });
-    expect(searchAllergy("Groundnuts", ingredients)).toMatchObject({ recognised: true, ingredient: { id: "peanuts" } });
+    expect(searchAllergy("kiwi", ingredients)).toEqual({ recognised: false, related: [], message: "We can't check recipes for this yet." });
+    expect(searchAllergy("", ingredients).recognised).toBe(false);
+  });
+  it.each([
+    ["nuts", ["peanut", "tree_nut"]], ["Tree nuts", ["tree_nut"]], ["Groundnuts", ["peanut"]], ["peanut", ["peanut"]], ["gluten", ["wheat_gluten"]],
+    ["dairy", ["milk"]], ["lactose", ["milk"]], ["eggs", ["egg"]], ["fish", ["fish"]], ["shellfish", ["crustacean", "mollusc"]], ["Shrimps", ["crustacean"]],
+    ["soya", ["soy"]], ["sesame", ["sesame"]], ["mustard", ["mustard"]], ["sulfites", ["sulphite"]],
+  ])("understands the allergy word %s", (word, allergens) => { expect(searchAllergy(word, ingredients)).toEqual({ recognised: true, allergens }); });
+  it.each([["almond", "almonds"], ["cashew", "cashews"], ["chickpea", "chickpeas"], ["tomatoes", "tomato"], ["mushrooms", "mushroom"], ["salmon", "salmon"]])(
+    "finds one ingredient for %s", (word, id) => { expect(searchAllergy(word, ingredients)).toMatchObject({ recognised: true, ingredient: { id } }); });
+  it("offers choices when a word could mean several ingredients", () => {
+    const r = searchAllergy("chilli", ingredients);
+    expect(r).toMatchObject({ recognised: false, message: "Choose every one that applies." });
+    expect("related" in r && r.related.map((i) => i.id)).toEqual(expect.arrayContaining(["green-chilli", "dried-red-chilli", "chilli-powder", "chilli-flakes"]));
   });
 });
 
@@ -196,8 +231,15 @@ describe("random profiles and dishes", () => {
   /** A second, deliberately simple version of the rules that reads the raw rows. */
   const rows = new Map(INGREDIENT_ROWS.map((r) => [r.id, r]));
   const family = (id: string): string[] => [id, ...rows.get(id)!.madeFrom.flatMap(family)];
+  const SAME_FOOD: Record<string, Trait> = {
+    onion: "onion", garlic: "garlic", potato: "potato", carrot: "carrot", beetroot: "beetroot", radish: "radish", mushroom: "mushroom",
+    brinjal: "brinjal", ginger: "fresh_ginger", "fresh-turmeric": "fresh_turmeric", honey: "honey", beef: "beef", pork: "pork",
+  };
   const conflicts = (id: string, allergens: Allergen[], ids: string[], traits: Trait[], never: string[]) => {
     const fam = family(id);
+    const may = fam.flatMap((f) => (rows.get(f)!.mayInclude ?? []).flatMap(family));
+    if (never.some((x) => may.includes(x)) || ids.some((x) => family(x).some((f) => may.includes(f)))) return true;
+    if ([...never, ...ids].some((x) => SAME_FOOD[x] && fam.some((f) => [...rows.get(f)!.traits, ...rows.get(f)!.mayTraits].includes(SAME_FOOD[x]!)))) return true;
     return fam.some((f) => {
       const r = rows.get(f)!;
       return [...r.contains, ...r.mayContain, ...r.unknown].some((a) => allergens.includes(a))

@@ -13,8 +13,22 @@ export interface ScaledAmount { quantity: number | null; unit: RecipeUnit; text:
 
 const nearest = (n: number, step: number) => Math.round(n / step) * step;
 const words: Partial<Record<RecipeUnit, [string, string]>> = {
-  cup: ["cup", "cups"], clove: ["clove", "cloves"], sprig: ["sprig", "sprigs"],
+  clove: ["clove", "cloves"], sprig: ["sprig", "sprigs"],
 };
+
+/**
+ * Cups go to the nearest quarter when that is within 5%. Otherwise tablespoons make up the difference,
+ * because a quarter cup too much water or flour can spoil a batter.
+ */
+function cups(q: number): ScaledAmount {
+  const show = (n: number) => `${formatNumber(n)} cup${n > 1 ? "s" : ""}`;
+  const close = nearest(q, 0.25);
+  if (Math.abs(close - q) <= q * 0.05) return { quantity: close, unit: "cup", text: show(close) };
+  const spoons = Math.round(q * 16);
+  const whole = Math.floor(spoons / 4) / 4;
+  const extra = spoons % 4;
+  return { quantity: spoons / 16, unit: "cup", text: extra ? `${show(whole)} + ${extra} tbsp` : show(whole) };
+}
 
 /** RCP-05. Scales one amount and rounds it to something a cook can measure. */
 export function scaleAmount(
@@ -26,7 +40,8 @@ export function scaleAmount(
   // Too little to measure in this spoon or cup: step down to a smaller one.
   if (unit === "cup" && q < 0.25) { unit = "tbsp"; q *= 16; }
   if (unit === "tbsp" && q < 0.25) { unit = "tsp"; q *= 3; }
-  if (unit === "cup" || unit === "tbsp" || unit === "tsp") {
+  if (unit === "cup") return cups(q);
+  if (unit === "tbsp" || unit === "tsp") {
     q = nearest(q, 0.25);
     if (q === 0) return { quantity: 0, unit, text: "a pinch" };
   } else if (unit === "g" || unit === "ml") {

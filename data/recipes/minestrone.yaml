@@ -58,7 +58,7 @@ record:
     - { url: "https://www.onceuponachef.com/recipes/minestrone-soup.html", usedFor: "Thickening tip and vegetable cooking time" }
     - { url: "https://www.melskitchencafe.com/classic-minestrone-soup/", usedFor: "Cross-check of pasta to stock ratio" }
   decisions:
-    - "Cheese is served on the side so that the soup itself is vegan."
+    - "Cheese is served on the side so that the soup itself is vegan when the stock is. Some stocks contain milk, so Fickle does not label it vegan."
   cookedOn: null
   allergenReviewer: null
   reviewedOn: null

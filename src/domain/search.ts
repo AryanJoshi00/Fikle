@@ -1,9 +1,10 @@
-import { normalise } from "./ingredients.ts";
+import { normalise, type Ingredient } from "./ingredients.ts";
 import { estimateNutrition, nutritionTags } from "./nutrition.ts";
 import { type Catalogue, type Person } from "./person.ts";
+import { allergensNamed, findFood } from "./profile.ts";
 import { rank, type Ranked } from "./ranking.ts";
 import type { Recipe } from "./recipe.ts";
-import { assess, equipmentNote, mayAppear } from "./safety.ts";
+import { assess, equipmentNote, mayAppear, mayInvolve } from "./safety.ts";
 import {
   CUISINE_KEYS, CUISINE_WORD, DIET_EXCLUSIONS, JAIN_SUGGESTED, type CuisineKey, type Difficulty, type DietPattern,
   type Equipment, type Meal, type NutritionTag, type Trait,
@@ -63,6 +64,51 @@ function searchWords(r: Recipe, c: Catalogue): Set<string> {
   ].flatMap(wordsOf));
 }
 
+const JOINERS = new Set(["or", "and", "nor", "any"]);
+
+/** DIS-11: splits "paneer without onion or garlic" and "gluten free pasta" into what is wanted and what is not. */
+export function splitQuery(query: string, c: Catalogue): { wanted: string; unwanted: string[] } {
+  const words = normalise(query).split(" ").filter(Boolean);
+  const wanted: string[] = [], unwanted: string[] = [];
+  // The longest known food starting here, so "no soy sauce" is one food and "no onion paneer" is not.
+  const known = (i: number, n: number) => {
+    const text = words.slice(i, i + n).join(" ");
+    return i + n <= words.length && (allergensNamed(text).length > 0 || findFood(text, c.ingredients) !== undefined);
+  };
+  const foodAt = (i: number): number => [3, 2].find((n) => known(i, n)) ?? 1;
+  for (let i = 0; i < words.length;) {
+    if (words[i] === "no" || words[i] === "without") {
+      i++;
+      for (let first = true; i < words.length; first = false) {
+        let at = i;
+        while (JOINERS.has(words[at]!)) at++;
+        if ((!first && at === i) || at >= words.length || words[at] === "no" || words[at] === "without") { i = at; break; }
+        const n = foodAt(at);
+        unwanted.push(words.slice(at, at + n).join(" "));
+        i = at + n;
+        // "No onion garlic" is the usual way of saying neither.
+        const pair = words[at] === "onion" ? "garlic" : words[at] === "garlic" ? "onion" : undefined;
+        if (n === 1 && pair && words[i] === pair) { unwanted.push(pair); i++; }
+      }
+      continue;
+    }
+    const free = [3, 2].find((n) => words[i + n] === "free" && known(i, n)) ?? (words[i + 1] === "free" ? 1 : 0);
+    if (free) { unwanted.push(words.slice(i, i + free).join(" ")); i += free + 1; } else wanted.push(words[i++]!);
+  }
+  return { wanted: wanted.join(" "), unwanted };
+}
+
+/** Tests an ingredient for an unwanted food, or undefined if we do not know that food. */
+function involves(food: string, c: Catalogue): ((i: Ingredient) => boolean) | undefined {
+  const allergens = allergensNamed(food);
+  if (allergens.length) return (i) => allergens.some((a) => i.allergens.get(a) !== "not_listed");
+  const known = findFood(food, c.ingredients);
+  if (known) return (i) => mayInvolve(known.id, i);
+  const words = wordsOf(food);
+  const named = (i: Ingredient) => [i.name, ...i.aliases].some((n) => { const has = wordsOf(n); return words.every((w) => has.includes(w)); });
+  return c.ingredients.all().some(named) ? named : undefined;
+}
+
 /**
  * Recipes containing every word searched for. For each word, whole-word matches win over
  * beginnings, and beginnings win over spelling mistakes, so "egg" does not bring up eggplant.
@@ -70,7 +116,15 @@ function searchWords(r: Recipe, c: Catalogue): Set<string> {
 export function textMatches(query: string, c: Catalogue): Set<string> {
   const index = c.recipes.map((r) => ({ id: r.id, words: searchWords(r, c) }));
   let found = new Set(index.map((x) => x.id));
-  for (const q of wordsOf(query).filter((w) => !FILLER.has(w))) {
+  const { wanted, unwanted } = splitQuery(query, c);
+  if (query.trim() && !normalise(query)) return new Set(); // only symbols
+  for (const food of unwanted) {
+    const test = involves(food, c);
+    if (!test) return new Set(); // never show results as though an unknown food had been left out
+    const without = c.recipes.filter((r) => !r.ingredients.some((l) => test(c.ingredients.get(l.ingredient)!)));
+    found = new Set(without.map((r) => r.id).filter((id) => found.has(id)));
+  }
+  for (const q of wordsOf(wanted).filter((w) => !FILLER.has(w))) {
     const allowed = q.length >= 8 ? 2 : q.length >= 4 ? 1 : 0;
     const tests: ((w: string) => boolean)[] = [
       (w) => w === q, (w) => w.startsWith(q),

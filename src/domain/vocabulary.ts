@@ -29,6 +29,18 @@ export const TRAIT_LABEL: Record<Trait, string> = {
   brinjal: "brinjal", fresh_ginger: "fresh ginger", fresh_turmeric: "fresh turmeric",
 };
 
+/**
+ * Food groups that are one food in several forms. Refusing the ingredient on the left, such as "Garlic",
+ * refuses the whole group, so it also covers products recorded only by group, such as curry paste.
+ */
+export const GROUP_OF_INGREDIENT: Readonly<Record<string, Trait>> = {
+  onion: "onion", garlic: "garlic", potato: "potato", carrot: "carrot", beetroot: "beetroot", radish: "radish",
+  mushroom: "mushroom", brinjal: "brinjal", ginger: "fresh_ginger", "fresh-turmeric": "fresh_turmeric",
+  honey: "honey", beef: "beef", pork: "pork",
+};
+/** An allergy to any member of these groups covers the rest: shallot and onion, for example. */
+export const SINGLE_FOOD_GROUPS: ReadonlySet<Trait> = new Set(Object.values(GROUP_OF_INGREDIENT));
+
 export const DIET_PATTERNS = [
   "vegetarian", "eggetarian", "vegan", "pescatarian", "non_vegetarian", "jain", "custom",
 ] as const;

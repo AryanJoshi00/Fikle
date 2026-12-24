@@ -1,5 +1,5 @@
 import {
-  ALLERGEN_LABEL, EQUIPMENT_LABEL, TRAIT_LABEL, type Allergen, type Equipment,
+  ALLERGEN_LABEL, EQUIPMENT_LABEL, GROUP_OF_INGREDIENT, SINGLE_FOOD_GROUPS, TRAIT_LABEL, type Allergen, type Equipment,
 } from "./vocabulary.ts";
 import type { Ingredient, IngredientList } from "./ingredients.ts";
 import { dietExclusions, type FoodRef, type SafetyProfile } from "./profile.ts";
@@ -29,9 +29,35 @@ const from = (i: Ingredient, label: string) => (i.name.toLowerCase() === label ?
 
 function matches(ref: FoodRef, i: Ingredient): "certain" | "possible" | false {
   // One direction only: refusing paneer must not refuse milk, but refusing milk refuses paneer.
-  if ("ingredient" in ref) return i.sources.has(ref.ingredient) ? "certain" : false;
+  if ("ingredient" in ref) {
+    if (i.sources.has(ref.ingredient)) return "certain";
+    const group = Object.hasOwn(GROUP_OF_INGREDIENT, ref.ingredient) ? GROUP_OF_INGREDIENT[ref.ingredient] : undefined;
+    return (group && matches({ trait: group }, i)) || (i.possibleSources.has(ref.ingredient) && "possible");
+  }
   if (i.certainTraits.has(ref.trait)) return "certain";
   return i.allTraits.has(ref.trait) ? "possible" : false;
+}
+
+/** Whether an ingredient is, or may include, the food named by an ingredient id. */
+export const mayInvolve = (id: string, i: Ingredient): boolean => matches({ ingredient: id }, i) !== false;
+
+const overlap = (a: ReadonlySet<string>, b: ReadonlySet<string>) => [...a].some((x) => b.has(x));
+
+/**
+ * An allergy to one ingredient. It matches in both directions: besan is blocked for chickpeas, and
+ * chickpeas for besan. When a product might contain it, the answer is "possible", which also blocks.
+ */
+function allergyMatch(allergy: Ingredient, i: Ingredient): "certain" | "possible" | false {
+  if (overlap(i.sources, allergy.sources)) return "certain";
+  const groups = [...allergy.certainTraits].filter((t) => SINGLE_FOOD_GROUPS.has(t));
+  if (groups.some((t) => i.certainTraits.has(t))) return "certain";
+  if (groups.some((t) => i.allTraits.has(t)) || overlap(i.possibleSources, allergy.sources)) return "possible";
+  // Salmon and fish sauce, or cashews and "may contain tree nuts": the exact kind is not stated.
+  const vague = [...allergy.allergens].some(([a, s]) => {
+    const status = i.allergens.get(a);
+    return s === "contains" && (status === "may_contain" || status === "unknown" || (status === "contains" && i.unnamedKind));
+  });
+  return vague ? "possible" : false;
 }
 
 function allergenBlock(a: Allergen, i: Ingredient): Block | undefined {
@@ -57,14 +83,10 @@ export function ingredientBlocks(id: string, profile: SafetyProfile, list: Ingre
     }
     for (const allergyId of profile.allergies.ingredients) {
       const allergy = list.get(allergyId);
-      // Allergies match in both directions: besan is blocked for chickpeas, and chickpeas for besan.
-      const shared = !allergy || [...i.sources].some((s) => allergy.sources.has(s));
-      // A cashew allergy also blocks anything that may contain unnamed tree nuts.
-      const vague = allergy && [...allergy.allergens].some(([a, s]) =>
-        s === "contains" && (i.allergens.get(a) === "may_contain" || i.allergens.get(a) === "unknown"));
-      if (shared || vague) {
+      const m = allergy ? allergyMatch(allergy, i) : "certain"; // an allergy we cannot look up blocks everything
+      if (m) {
         const name = (allergy?.name ?? allergyId).toLowerCase();
-        out.push({ kind: "allergy", ingredient: i.id, message: `${shared ? "Contains" : "May contain"} ${name} or a related ingredient${from(i, name)}. You listed ${name} as an allergy.` });
+        out.push({ kind: "allergy", ingredient: i.id, message: `${m === "certain" ? "Contains" : "May contain"} ${name} or a related ingredient${from(i, name)}. You listed ${name} as an allergy.` });
       }
     }
   }

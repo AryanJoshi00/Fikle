@@ -1,8 +1,8 @@
 import type { IngredientList } from "./ingredients.ts";
 import { toAmount } from "./measure.ts";
-import type { Catalogue, Kitchen, KitchenItem } from "./person.ts";
+import { isAtHome, type Catalogue, type Kitchen, type KitchenItem } from "./person.ts";
 import type { SafetyProfile } from "./profile.ts";
-import type { Recipe } from "./recipe.ts";
+import type { Recipe, RecipeLine } from "./recipe.ts";
 import { allowedSubstitutes } from "./safety.ts";
 
 export type MatchGroup = "make_it_now" | "almost_there" | "needs_shopping";
@@ -21,12 +21,18 @@ export interface Match {
 
 /** Everything that counts as being at home, including ticked staples and general names for varieties. */
 export function atHome(k: Pick<Kitchen, "items" | "staples">, list: IngredientList): Set<string> {
-  const ids = [...k.items.filter((i) => !i.finished).map((i) => i.ingredient), ...k.staples];
+  const ids = [...k.items.filter(isAtHome).map((i) => i.ingredient), ...k.staples];
   return new Set(ids.flatMap((id) => {
     const general = list.get(id)?.varietyOf;
     return general ? [id, general] : [id];
   }));
 }
+
+/** KIT-08: a recorded substitute the person can use. Basics such as oil are assumed to be at home. */
+export const substituteAtHome = (l: RecipeLine, home: ReadonlySet<string>, safety: SafetyProfile, list: IngredientList): string | undefined => {
+  const options = allowedSubstitutes(l, safety, list).map((s) => s.ingredient);
+  return options.find((id) => home.has(id)) ?? options.find((id) => list.get(id)?.kind === "basic");
+};
 
 /** KIT-12: a temporary kitchen that never touches the saved one. */
 export const oneTimeKitchen = (ingredients: string[], saved: Kitchen, includeStaples: boolean): Kitchen => ({
@@ -60,11 +66,11 @@ export function matchRecipe(
     done.add(l.ingredient);
     if (home.has(l.ingredient)) {
       have.push(l.ingredient);
-      if (shortOf(kitchen.items.find((i) => i.ingredient === l.ingredient && !i.finished), r, l.ingredient, servings)) mayNeedMore.push(l.ingredient);
+      if (shortOf(kitchen.items.find((i) => i.ingredient === l.ingredient && isAtHome(i)), r, l.ingredient, servings)) mayNeedMore.push(l.ingredient);
       continue;
     }
-    const swap = allowedSubstitutes(l, safety, list).find((s) => home.has(s.ingredient));
-    if (swap) { have.push(l.ingredient); using.push({ insteadOf: l.ingredient, use: swap.ingredient }); }
+    const swap = substituteAtHome(l, home, safety, list);
+    if (swap) { have.push(l.ingredient); using.push({ insteadOf: l.ingredient, use: swap }); }
     else missing.push(l.ingredient);
   }
   const total = have.length + missing.length;

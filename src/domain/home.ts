@@ -84,13 +84,15 @@ export function buildHome(p: Person, c: Catalogue, clock: Clock, previous?: DayO
   return { lead, collections, suggestReviewingPreferences: false, dayOrder };
 }
 
-/** DIS-09. `seen` holds the ids already offered in this visit. */
+/** DIS-09. `seen` holds the ids already offered in this visit, latest last. */
 export function surpriseMe(p: Person, c: Catalogue, now: number, seen: readonly string[] = [], random: () => number = Math.random) {
   const ranked = rank(suggestible(p, c, "surprise")
     .filter((r) => !isResting(p.activity.cooked[r.id], now) && !isResting(p.activity.notNow[r.id], now)), p, c);
   const pool = ranked.slice(0, Math.ceil(ranked.length / 2));
   if (!pool.length) return null;
   const fresh = pool.filter((x) => !seen.includes(x.recipe.id));
-  const from = fresh.length ? fresh : pool;
+  // Once everything has been offered, start again, but not with the one just shown.
+  const again = pool.length > 1 ? pool.filter((x) => x.recipe.id !== seen.at(-1)) : pool;
+  const from = fresh.length ? fresh : again;
   return { pick: from[Math.min(from.length - 1, Math.floor(random() * from.length))]!, seenAll: fresh.length === 0 };
 }
