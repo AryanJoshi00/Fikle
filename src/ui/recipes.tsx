@@ -5,7 +5,7 @@ import type { Card as CardData } from "@/server/views";
 import { neverRecommendAction, notNowAction, planDishAction, restoreSavedAction, saveRecipeAction, undoNotNowAction, unsaveRecipeAction } from "@/actions/food";
 import { useMessages } from "./messages";
 import { useAppInfo } from "./navigation";
-import { Button, Choice, Choices, cx, Field, FieldError, IconButton, input, Photo, Tag } from "./parts";
+import { Button, Choice, Choices, cx, DietTag, Field, FieldError, IconButton, input, MenuRow, Photo, Reason, Tag } from "./parts";
 import { Sheet, useCloseSheet } from "./sheet";
 import { Servings } from "./stepper";
 
@@ -57,8 +57,6 @@ export function AddToPlan({ recipe, servings }: { recipe: { id: string; planMeal
 }
 
 const REASONS = [["too_long", "Too long"], ["too_difficult", "Too difficult"], ["missing_ingredients", "Missing ingredients"], ["not_in_the_mood", "Not in the mood"], ["other", "Other"]] as const;
-const menuRow = "flex min-h-12 w-full items-center border-b border-line py-3 text-left last:border-0";
-
 /** H2: what can be done with a suggested recipe. */
 function Menu({ card, step, setStep }: { card: CardData; step: Step; setStep: (s: Step) => void }) {
   const { run } = useMessages(), close = useCloseSheet();
@@ -75,12 +73,10 @@ function Menu({ card, step, setStep }: { card: CardData; step: Step; setStep: (s
   }
   return (
     <div>
-      <button type="button" className={menuRow} onClick={() => close(toggle)}>{on ? "Remove from Cookbook" : "Save to Cookbook"}</button>
-      <button type="button" className={menuRow} onClick={() => setStep("plan")}>Add to plan</button>
-      <button type="button" className={menuRow} onClick={() => setStep("not_now")}><span>Not now<span className="block text-small text-muted">Hide from Home for 7 days</span></span></button>
-      <button type="button" className={menuRow} onClick={() => close(() => void run(() => neverRecommendAction(card.id, true), { done: `${card.name} won't be suggested again`, undo: () => neverRecommendAction(card.id, false) }))}>
-        <span>Never recommend<span className="block text-small text-muted">You can undo this in your profile</span></span>
-      </button>
+      <MenuRow icon="book" filled={on} onClick={() => close(toggle)}>{on ? "Remove from Cookbook" : "Save to Cookbook"}</MenuRow>
+      <MenuRow icon="plan" onClick={() => setStep("plan")}>Add to plan</MenuRow>
+      <MenuRow icon="clock" hint="Hide from Home for 7 days" onClick={() => setStep("not_now")}>Not now</MenuRow>
+      <MenuRow icon="hide" hint="You can undo this in your profile" onClick={() => close(() => void run(() => neverRecommendAction(card.id, true), { done: `${card.name} won’t be suggested again`, undo: () => neverRecommendAction(card.id, false) }))}>Never recommend</MenuRow>
     </div>
   );
 }
@@ -95,33 +91,39 @@ export function MoreButton({ card }: { card: CardData }) {
   );
 }
 
-/** THE recipe card (HOM-07). `lead` is the large one on Home, `row` the compact one in lists. */
+/** THE recipe card (HOM-07). `lead` is the large one on Home, `tile` stands in a sideways row, `row` is the compact one in lists. */
 export function RecipeCard({ card, look = "row", children }: { card: CardData; look?: "lead" | "tile" | "row"; children?: ReactNode }) {
-  const row = look === "row";
+  const row = look === "row", lead = look === "lead";
+  const save = <SaveButton id={card.id} name={card.name} saved={card.saved} {...(row ? {} : { className: "bg-surface text-accent shadow-float" })} />, more = <MoreButton card={card} />;
   return (
-    <article className={cx("relative overflow-hidden rounded-card border border-line bg-surface", look === "tile" && "h-full")}>
-      <div className={cx(row && "flex")}>
-        <Photo photo={card.photo} eager={look === "lead"} {...(look === "lead" ? {} : { width: row ? "6rem" : "15rem" })} className={row ? "w-24 shrink-0" : look === "lead" ? "aspect-[16/10] w-full" : "aspect-[4/3] w-full"} />
-        <div className="min-w-0 flex-1 p-3">
-          <div className="flex items-start gap-1">
-            <h3 className={cx("min-w-0 flex-1 font-semibold", look === "lead" && "text-heading")}>
+    <article className="relative">
+      <div className={cx(row && "flex gap-3")}>
+        <div className={cx("relative", row ? "w-(--thumb) shrink-0" : "w-full")}>
+          <Photo of={card} eager={lead} zoom={row} {...(lead ? {} : { width: row ? "6rem" : "12rem" })} className={cx("w-full rounded-card", lead ? "aspect-[6/5]" : "aspect-square", lead && "animate-serve")} />
+          {!row && <div className="absolute top-2 right-2 z-1">{save}</div>}
+          {!row && card.draft && <span className="absolute bottom-2 left-2"><Draft /></span>}
+        </div>
+        <div className={cx("min-w-0 flex-1", !row && "mt-2.5")}>
+          <div className="flex flex-wrap items-start justify-end gap-x-1">
+            <h3 className={cx("min-w-1/2 flex-1 font-semibold", lead ? "text-heading" : "leading-snug")}>
               {/* The whole card opens the recipe. The buttons sit above this link. */}
               <Link href={`/recipe/${card.id}`} prefetch={false} className="after:absolute after:inset-0">{card.name}</Link>
             </h3>
-            <div className="relative z-1 -mt-2 -mr-2 flex"><SaveButton id={card.id} name={card.name} saved={card.saved} /><MoreButton card={card} /></div>
+            <div className="relative z-1 -mt-2 -mr-2 -mb-3 flex text-accent">{row && save}{more}</div>
           </div>
-          <p className="text-small text-muted">{card.time} · {card.cuisine}</p>
-          {card.reason && <p className="mt-1 text-small font-semibold">{card.reason}</p>}
-          <p className="mt-2 flex flex-wrap gap-1">{card.draft && <Tag>Draft</Tag>}{card.tags.map((t) => <Tag key={t}>{t}</Tag>)}{card.note && <Tag>{card.note}</Tag>}</p>
+          <p className={cx("flex flex-wrap gap-x-3 text-small text-muted", row ? "pr-1" : "mt-1")}><span>{card.time}</span>{" "}<span>{card.cuisine}</span></p>
+          {card.reason && <p className="mt-1.5"><Reason>{card.reason}</Reason></p>}
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">{card.tags.map((t, i) => (i ? <span key={t} className="text-small">{t}</span> : <DietTag key={t}>{t}</DietTag>))}{row && card.draft && <Tag>Draft</Tag>}{card.note && <Tag tone="haldi">{card.note}</Tag>}</p>
         </div>
       </div>
-      {children && <div className="relative z-1 border-t border-line px-3 py-2">{children}</div>}
+      {children && <div className="relative z-1 mt-3">{children}</div>}
     </article>
   );
 }
-export const CardList = ({ cards }: { cards: CardData[] }) => <ul className="space-y-3">{cards.map((c) => <li key={c.id}><RecipeCard card={c} /></li>)}</ul>;
+const Draft = () => <span className="rounded-small bg-surface px-2 py-0.5 text-small">Draft</span>;
+export const cardRow = "border-b border-line pb-5 last:border-0";
+export const CardList = ({ cards }: { cards: CardData[] }) => <ul className="space-y-5">{cards.map((c) => <li key={c.id} className={cardRow}><RecipeCard card={c} /></li>)}</ul>;
 /** A sideways row. Part of the next card shows, which hints that there is more. */
 export function CardStrip({ cards }: { cards: CardData[] }) {
-  return <ul className="no-bar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">{cards.map((c) => <li key={c.id} className="w-(--tile-width) max-w-[80%] shrink-0 snap-start"><RecipeCard card={c} look="tile" /></li>)}</ul>;
+  return <ul className="no-bar -mx-4 flex snap-x scroll-px-4 gap-3.5 overflow-x-auto px-4 py-1">{cards.map((c) => <li key={c.id} className="w-(--tile-width) max-w-[80%] shrink-0 snap-start"><RecipeCard card={c} look="tile" /></li>)}</ul>;
 }
-

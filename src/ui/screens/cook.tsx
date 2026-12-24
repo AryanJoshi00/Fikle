@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stepTimers } from "@/domain/timers";
 import { BackButton, useBack } from "@/ui/navigation";
-import { Button, Notice, Row } from "@/ui/parts";
+import { Button, cx, Notice, Row } from "@/ui/parts";
 import { Sheet } from "@/ui/sheet";
 import { RunningTimers, StartTimers, useTimers } from "@/ui/timers";
 
@@ -31,6 +31,8 @@ function useScreenOn(): boolean {
   return on;
 }
 
+/** One piece for each step. The words say which step it is, so screen readers skip this. */
+const Steps = ({ at, of }: { at: number; of: number }) => <div aria-hidden="true" className="flex gap-1">{Array.from({ length: of }, (_, i) => <span key={i} className={cx("h-1.5 flex-1 rounded-round transition-colors duration-300", i <= at ? "bg-haldi" : "bg-tint")} />)}</div>;
 /** R7: one step at a time. It needs no connection once open, and remembers the step if the phone reloads the page. */
 export function CookScreen({ v }: { v: CookView }) {
   const key = `fickle-step-${v.id}`, last = v.method.length - 1;
@@ -44,21 +46,20 @@ export function CookScreen({ v }: { v: CookView }) {
   };
   const back = `/recipe/${v.id}`, leave = useBack(back);
   return (
-    <>
-      <header className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-1 border-b border-line bg-surface px-2 py-1">
-        <BackButton fallback={back} /><h1 className="min-w-0 flex-1 text-title font-semibold">{v.name}</h1>
+    <div className="night -mx-4 -mb-[calc(var(--dock)+2rem)] flex min-h-dvh flex-col bg-surface px-4 pb-(--dock) text-ink">
+      <header className="sticky top-0 z-10 -mx-4 flex min-h-16 flex-wrap items-center justify-end gap-x-1 bg-surface px-2 py-1.5">
+        <BackButton fallback={back} /><h1 className="min-w-1/3 flex-1 text-title font-semibold">{v.name}</h1>
         <Button look="quiet" aria-haspopup="dialog" onClick={() => setList(true)}>Ingredients</Button>
       </header>
-      <div className="mt-6 space-y-4">
+      <div className="mt-2 flex-1 space-y-6">
+        <Steps at={step} of={last + 1} />
         {step === 0 && v.draft && <Notice><p><strong>Draft recipe.</strong> Its steps and allergens haven’t been checked yet.</p></Notice>}
         {step === 0 && v.safetyNotes.map((s) => <Notice key={s}><p>{s}</p></Notice>)}
         <div ref={text} tabIndex={-1} aria-live="polite" className="outline-none">
-          <h2 className="text-muted">Step {step + 1} of {last + 1}</h2>
-          <p className="mt-2 text-heading">{v.method[step]}</p>
+          <h2 className="font-semibold text-haldi">Step {step + 1} of {last + 1}</h2>
+          <p key={step} className="mt-3 animate-rise text-heading leading-snug">{v.method[step]}</p>
         </div>
         <StartTimers of={stepTimers(v.method[step]!)} step={step + 1} use={timers} />
-        {/* The words above already say which step it is, so screen readers skip the bar. */}
-        <div aria-hidden="true" className="h-2 overflow-hidden rounded-round bg-soft"><div className="h-full bg-accent" style={{ width: `${((step + 1) / (last + 1)) * 100}%` }} /></div>
         {on && <p className="text-small text-muted">Your screen will stay on.</p>}
       </div>
       <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 border-t border-line bg-surface px-4 py-3">
@@ -70,6 +71,6 @@ export function CookScreen({ v }: { v: CookView }) {
       <Sheet open={list} onClose={() => setList(false)} title={`Ingredients for ${v.serves}`}>
         <ul>{v.ingredients.map((l, i) => <Row key={i}><p className="py-2"><strong>{l.amount}</strong> {l.name}{l.note && <span className="text-muted">, {l.note}</span>}</p></Row>)}</ul>
       </Sheet>
-    </>
+    </div>
   );
 }

@@ -3,21 +3,41 @@
 @source "../src/ui";
 
 @layer base {
-  html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-page); -webkit-text-size-adjust: 100%; scroll-padding: 3.5rem 0 9rem; }
-  body { font-size: var(--text-body); line-height: 1.5; overflow-wrap: break-word; }
-  h1, h2, h3, legend { font-family: var(--font-heading); }
+  html { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-page); -webkit-text-size-adjust: 100%; scroll-padding: 4.5rem 0 9rem; -webkit-tap-highlight-color: transparent; }
+  body { font-size: var(--text-body); line-height: 1.5; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, legend { font-family: var(--font-heading); font-stretch: 112%; text-wrap: balance; }
+  p { text-wrap: pretty; }
   /* A sheet is open: the page behind it stays still. */
   html:has(dialog[open]) { overflow: hidden; }
   :focus-visible, .peer:focus-visible + * { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  [tabindex="-1"]:focus-visible { outline: none; } /* moved to by the app, not by the person */
   button, summary, label:has(input:enabled), select:enabled { cursor: pointer; }
   button:disabled { cursor: default; }
   dialog { color: inherit; }
-  input, select, textarea { font-size: max(1rem, 16px); } /* smaller text makes iPhones zoom in */
+  input, select, textarea { font-size: max(1.0625rem, 16px); } /* smaller text makes iPhones zoom in */
+  ::placeholder { color: var(--color-muted); opacity: 1; }
+  input[type="search"]::-webkit-search-cancel-button { display: none; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+
+  /* Room for an arrow, drawn in the text colour. */
+  select { appearance: none; padding-right: 2.5rem !important; background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b1f63' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+}
+@layer components {
+  /* Tick boxes in lists. Still real boxes, so keyboards and screen readers work. */
+  .tick { appearance: none; flex-shrink: 0; width: 1.625rem; height: 1.625rem; border: 2px solid var(--color-edge); border-radius: var(--radius-small); background: var(--color-surface) center / 1.125rem no-repeat; }
+  .tick:checked { border-color: var(--color-leaf); background-color: var(--color-leaf); animation: var(--animate-tick);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4.5 4.500L19 7'/%3E%3C/svg%3E"); }
+  @media (forced-colors: active) { .tick { appearance: auto; } }
+  /* Sheets slide up from the bottom. Browsers without this simply show them. */
+  dialog[open] { transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); @starting-style { transform: translateY(40%); } }
+  dialog::backdrop { transition: opacity 0.28s; @starting-style { opacity: 0; } }
 }
 @layer utilities {
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

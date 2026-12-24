@@ -94,9 +94,9 @@ describe("a person's records", () => {
   });
   it("refuses to save, rate, cook, plan or shop for a blocked recipe", async () => {
     const x = await someone({ allergies: { answer: "some", allergens: ["peanut"], ingredients: [] } });
-    for (const f of [() => s.saveRecipe(x, "kanda-poha", true), () => s.rate(x, "kanda-poha", "liked"), () => s.cookedRecipe(x, "kanda-poha"), () => s.addMissing(x, "kanda-poha", ["poha"], 2)]) await fails(f(), /isn't available/);
-    await fails(s.planDish(x, { date: TODAY, meal: "lunch", recipeId: "kanda-poha" }), /doesn't fit/);
-    await fails(s.saveRecipe(x, "nope", true), /isn't available/);
+    for (const f of [() => s.saveRecipe(x, "kanda-poha", true), () => s.rate(x, "kanda-poha", "liked"), () => s.cookedRecipe(x, "kanda-poha"), () => s.addMissing(x, "kanda-poha", ["poha"], 2)]) await fails(f(), /isn’t available/);
+    await fails(s.planDish(x, { date: TODAY, meal: "lunch", recipeId: "kanda-poha" }), /doesn’t fit/);
+    await fails(s.saveRecipe(x, "nope", true), /isn’t available/);
     expect((await see(x)).plan).toEqual([]);
   });
   it("counts when recipes were last shown", async () => {

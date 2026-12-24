@@ -49,10 +49,10 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-(--app-width) overflow-y-auto overscroll-contain rounded-t-sheet bg-surface shadow-raised backdrop:bg-ink/50">
       {open && (
         <Close value={close}>
-          <div className="px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-            <div className="sticky top-0 z-10 -mx-4 flex items-start gap-2 bg-surface py-1 pr-1 pl-4">
+          <div className="px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            <div className="sticky top-0 z-10 -mx-5 mb-2 flex items-start gap-2 bg-surface py-1.5 pr-3 pl-5">
               <h2 id={id} tabIndex={-1} className="min-w-0 flex-1 py-2 text-title font-semibold">{title}</h2>
-              <IconButton icon="close" label="Close" onClick={() => close()} />
+              <IconButton icon="close" label="Close" className="bg-soft" onClick={() => close()} />
             </div>
             {children}
           </div>

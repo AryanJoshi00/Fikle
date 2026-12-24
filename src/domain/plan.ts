@@ -29,7 +29,7 @@ const find = (plan: Plan, id: string): PlannedDish => {
 
 function checkEditable(date: string, today: string): void {
   const week = weekStart(date);
-  if (week < weekStart(today)) throw new PlanError("past_week", "Past weeks can't be changed.");
+  if (week < weekStart(today)) throw new PlanError("past_week", "Past weeks can’t be changed.");
   if (week > addDays(weekStart(today), 7 * WEEKS_EITHER_SIDE)) throw new PlanError("too_far_ahead", "You can plan up to 4 weeks ahead.");
 }
 
@@ -43,8 +43,8 @@ function checkRoom(plan: Plan, date: string, meal: Meal, ignoring?: string): voi
 
 function checkAllowed(recipeId: string, safety: SafetyProfile, c: Catalogue): void {
   const r = c.recipes.find((x) => x.id === recipeId);
-  if (!r) throw new PlanError("unknown_recipe", "We can't find that recipe.");
-  if (assess(r, safety, c.ingredients).status === "blocked") throw new PlanError("blocked", "This recipe doesn't fit your profile.");
+  if (!r) throw new PlanError("unknown_recipe", "We can’t find that recipe.");
+  if (assess(r, safety, c.ingredients).status === "blocked") throw new PlanError("blocked", "This recipe doesn’t fit your profile.");
 }
 
 export interface PlanContext { today: string; safety: SafetyProfile; catalogue: Catalogue }

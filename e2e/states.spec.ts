@@ -78,7 +78,7 @@ test("online: drafts stay hidden, and losing the database shows an error, never 
 
     await page.goto("/profile/feedback"); await page.getByLabel("Your message").fill("Typed before the fault"); await page.waitForLoadState("networkidle");
     await server.stop();
-    await page.getByRole("button", { name: "Send feedback" }).click(); await expect(page.getByRole("alert").filter({ hasText: "Something went wrong. Your change wasn't saved." })).toBeVisible({ timeout: 25_000 });
+    await page.getByRole("button", { name: "Send feedback" }).click(); await expect(page.getByRole("alert").filter({ hasText: "Something went wrong. Your change wasn’t saved." })).toBeVisible({ timeout: 25_000 });
     await expect(page.getByLabel("Your message")).toHaveValue("Typed before the fault"); // QLT-09
     await page.goto("/discover?show=all"); await expect(page.getByText("Something went wrong")).toBeVisible({ timeout: 25_000 }); await tidy(page, "error page"); // X3, SAF-06
     expect(await page.locator('a[href^="/recipe/"]').count()).toBe(0);

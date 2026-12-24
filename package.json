@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm test",
     "recipe": "node --experimental-strip-types --no-warnings scripts/recipe.ts",
+    "art": "node --experimental-strip-types --no-warnings scripts/art.ts",
     "icons": "node --experimental-strip-types --no-warnings scripts/app-icons.ts",
     "review": "node --experimental-strip-types --no-warnings scripts/review-page.ts",
     "db:migrate": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/db-migrate.ts",

@@ -17,7 +17,8 @@ const config: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   // Recipes and database files are read while the app runs, so they must be shipped with it.
   outputFileTracingIncludes: { "/*": ["./data/recipes/*.yaml", "./data/nutrition/usda.json", "./db/migrations/*.sql"] },
-  headers: async () => [{
+  // The drawings change only with a new version, so phones may keep them for a day.
+  headers: async () => [{ source: "/dishes/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }, {
     source: "/(.*)",
     headers: [
       { key: "Content-Security-Policy", value: csp },

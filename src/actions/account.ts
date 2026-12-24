@@ -20,9 +20,9 @@ export async function signInAction(_: SignInState, form: FormData): Promise<Sign
     result = await signIn(await getDb(), username, password, network);
   } catch (e) {
     console.error("Sign-in failed:", e instanceof Error ? e.message : "unknown");
-    return { username, message: "We couldn't sign you in just now. Please try again." };
+    return { username, message: "We couldn’t sign you in just now. Please try again." };
   }
-  if (!result.ok) return { username, message: result.reason === "slow_down" ? "Too many tries. Wait a few minutes, then try again." : "That username or password doesn't match." };
+  if (!result.ok) return { username, message: result.reason === "slow_down" ? "Too many tries. Wait a few minutes, then try again." : "That username or password doesn’t match." };
   (await cookies()).set(sessionCookie(), result.token, { httpOnly: true, sameSite: "lax", secure: isOnline(), path: "/", maxAge: SESSION_DAYS * 86_400 });
   // Only ever return to a page of this app.
   const next = String(form.get("next") ?? "");
@@ -45,7 +45,7 @@ export async function agreeAction(): Promise<void> {
 /** Saves one onboarding answer and says where to go next. `input` left out means skipped. */
 export async function answerAction(step: string, input?: unknown) {
   return act(async (x) => {
-    if (!isStep(step)) throw new s.UserError("We can't find that question.");
+    if (!isStep(step)) throw new s.UserError("We can’t find that question.");
     const next = nextStep(await s.answerStep(x, step, input));
     return next === "review" ? "/start/review" : `/start/${next}`;
   }, { ready: "agreed" });
@@ -62,6 +62,6 @@ export async function findAllergyAction(text: string) {
 }
 
 export async function editProfileAction(step: string, input: unknown, confirmed: boolean) {
-  return act((x) => { if (!isStep(step)) throw new s.UserError("We can't find that question."); return s.editProfile(x, step, input, confirmed === true); });
+  return act((x) => { if (!isStep(step)) throw new s.UserError("We can’t find that question."); return s.editProfile(x, step, input, confirmed === true); });
 }
 export async function becomeJainAction(input: { exclusions: unknown }, confirmed: boolean) { return act((x) => s.editDietToJain(x, input?.exclusions, confirmed === true)); }

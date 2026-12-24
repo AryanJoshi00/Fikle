@@ -4,7 +4,8 @@ import { addMissingAction, cookedAction, neverRecommendAction, rateAction, undoC
 import type { RecipeView } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { BackButton } from "@/ui/navigation";
-import { Button, ButtonLink, Choice, Choices, FieldError, Notice, Photo, Row, Section, Tag } from "@/ui/parts";
+import { Icon } from "@/ui/icons";
+import { Button, ButtonLink, Choice, Choices, DietTag, FieldError, Notice, Photo, Row, Section, Tag } from "@/ui/parts";
 import { AddToPlan, SaveButton } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
@@ -21,7 +22,7 @@ function Rate({ v, event, next }: { v: RecipeView; event?: string | undefined; n
   const finish = () => (next ? next() : close());
   return (
     <div className="space-y-6">
-      {event && <p>Marked as cooked. <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => close(() => void run(() => undoCookedAction(event), { done: "Undone" }))}>Undo</button></p>}
+      {event && <p>Marked as cooked. <button type="button" className="min-h-11 font-semibold text-accent underline underline-offset-4" onClick={() => close(() => void run(() => undoCookedAction(event), { done: "Undone" }))}>Undo</button></p>}
       <Choices legend="How was it?">{RATINGS.map(([k, l]) => <Choice key={k} type="radio" name="rating" checked={rating === k} onChange={() => setRating(k)}>{l}</Choice>)}</Choices>
       {rating && <Choices legend="Anything to tell us? (optional)">{REASONS.map(([k, l]) => <Choice key={k} type="checkbox" checked={reason === k} onChange={() => setReason(reason === k ? undefined : k)}>{l}</Choice>)}</Choices>}
       <FieldError>{error}</FieldError>
@@ -45,6 +46,7 @@ function Used({ items }: { items: { id: string; name: string }[] }) {
 }
 
 const STATUS = { home: "At home", basic: "Basic", swap: "", missing: "Missing" };
+const HEAT: Record<string, number> = { Mild: 1, Medium: 2, Hot: 3 };
 /** R1 */
 export function RecipeScreen({ v }: { v: RecipeView }) {
   const { run } = useMessages(), [go, busy] = useRun();
@@ -58,42 +60,45 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
   const title = open?.kind === "plan" ? `Plan ${v.name}` : open?.kind === "swap" ? `Instead of ${open.line.name.toLowerCase()}` : open?.kind === "used" ? "What did you use up?" : `Rate ${v.name}`;
   return (
     <>
-      <div className="relative -mx-4"><Photo photo={v.photo} eager className="aspect-[4/3] w-full" />
-        <div className="absolute inset-x-2 top-2 flex justify-between"><span className="rounded-round bg-surface"><BackButton fallback="/" /></span><span className="rounded-round bg-surface"><SaveButton id={v.id} name={v.name} saved={v.saved} /></span></div></div>
-      <h1 className="mt-4 text-heading font-semibold">{v.name}</h1>
-      <p className="text-muted">{v.region}{v.otherNames.length > 0 && ` · Also called ${v.otherNames.join(", ")}`}</p>
-      <p className="mt-2">{v.description}</p>
-      <p className="mt-3 flex flex-wrap gap-1">{v.allTags.map((t) => <Tag key={t}>{t}</Tag>)}{v.note && <Tag>{v.note}</Tag>}{v.neverRecommend && <Tag>Hidden by you</Tag>}</p>
+      <div className="relative -mx-4"><Photo of={v} eager className="aspect-[10/9] w-full" />
+        <div className="absolute inset-x-3 top-3 flex justify-between"><span className="rounded-round bg-surface shadow-float"><BackButton fallback="/" /></span><span className="rounded-round bg-surface text-accent shadow-float"><SaveButton id={v.id} name={v.name} saved={v.saved} /></span></div></div>
+      <div className="relative -mx-4 -mt-7 rounded-t-sheet bg-surface px-4 pt-6">
+        <p className="font-semibold text-accent">{v.region}</p>
+        <h1 className="mt-1 text-display font-semibold">{v.name}</h1>
+        {v.otherNames.length > 0 && <p className="mt-1.5 text-muted">Also called {v.otherNames.join(", ")}</p>}
+        <p className="mt-3">{v.description}</p>
+        <p className="mt-3 flex flex-wrap items-center gap-2">{v.allTags.map((t, i) => (i ? <Tag key={t}>{t}</Tag> : <DietTag key={t}>{t}</DietTag>))}{v.note && <Tag tone="haldi">{v.note}</Tag>}{v.neverRecommend && <Tag tone="haldi">Hidden by you</Tag>}</p>
+      </div>
       <div className="mt-4 space-y-3">
         {v.draft && <Notice><p><strong>Draft recipe.</strong> Nobody has cooked it from these steps yet, and its allergens haven’t been checked by a second person. Please don’t rely on it.</p></Notice>}
         {v.allergyNotice && <Notice icon="shield"><p>{v.allergyNotice}</p></Notice>}
         {v.safetyNotes.map((s) => <Notice key={s}><p>{s}</p></Notice>)}
       </div>
-      <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-3 rounded-card bg-soft p-4">
-        {([["Prep", v.prep], ["Cook", v.cook], ...(v.waiting ? [["Soak or rest", v.waiting]] : []), ["Total", v.total], ["Difficulty", v.difficulty], ["Spice", v.spice]] as [string, string][]).map(([k, t]) => <div key={k}><dt className="text-small text-muted">{k}</dt><dd className="font-semibold">{t}</dd></div>)}
+      <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-x-3 gap-y-4 border-y border-line py-5">
+        {([["Prep", v.prep], ["Cook", v.cook], ...(v.waiting ? [["Soak or rest", v.waiting]] : []), ["Total", v.total], ["Difficulty", v.difficulty], ["Spice", v.spice]] as [string, string][]).map(([k, t]) => <div key={k}><dt className="text-small text-muted">{k}</dt><dd className="font-semibold">{t}{k === "Spice" && HEAT[t] && <span aria-hidden="true" className="ml-1 inline-flex align-middle text-danger">{Array.from({ length: HEAT[t] }, (_, i) => <Icon key={i} name="chilli" filled className="-mr-1 size-4" />)}</span>}</dd></div>)}
       </dl>
 
       <Section title="Ingredients">
-        <Servings value={n} onChange={setN} />
+        <div className="rounded-card bg-soft py-2 pr-2 pl-4"><Servings value={n} onChange={setN} /></div>
         {n >= v.baseServings * 2 && <p className="mt-2 text-small">Larger batches may need a bigger pan and more time.</p>}
         <ul className="mt-3">{v.ingredients.map((l, i) => (
           <Row key={i} className="flex-wrap items-start! py-3!">
             <div className="min-w-1/2 flex-1">
               <p><strong>{l.amounts[at]}</strong> {l.name}{l.preparation && `, ${l.preparation}`}</p>
-              <p className="text-small text-muted">{[l.role !== "essential" && (l.role === "garnish" ? "Garnish" : "Optional"), l.status === "swap" ? `You have ${l.swap}, which also works` : l.status === "missing" && l.role !== "essential" ? "Not in your kitchen" : STATUS[l.status], l.needMore[at] && "You may need more"].filter(Boolean).join(" · ")}</p>
-              {l.substitutes.length > 0 && <button type="button" aria-haspopup="dialog" className="min-h-11 text-small underline underline-offset-4" onClick={() => setOpen({ kind: "swap", line: l })}>What else works?<span className="sr-only"> For {l.name}</span></button>}
+              <p className="flex items-start gap-1 text-small text-muted">{(l.status === "home" || l.status === "swap") && <Icon name="check" className="mt-0.5 size-4 text-leaf" />}{[l.role !== "essential" && (l.role === "garnish" ? "Garnish" : "Optional"), l.status === "swap" ? `You have ${l.swap}, which also works` : l.status === "missing" && l.role !== "essential" ? "not in your kitchen" : STATUS[l.status], l.needMore[at] && "you may need more"].filter(Boolean).join(", ")}</p>
+              {l.substitutes.length > 0 && <button type="button" aria-haspopup="dialog" className="min-h-11 text-small font-semibold text-accent underline underline-offset-4" onClick={() => setOpen({ kind: "swap", line: l })}>What else works?<span className="sr-only"> For {l.name}</span></button>}
             </div>
-            {l.status === "missing" && (l.onList ? <span className="py-2 text-small">On your list</span> : <Button look="second" aria-label={`Add ${l.name} to shopping list`} busy={busy} onClick={() => shop([l.id], `${l.name} added to this week’s list`)}>Add</Button>)}
+            {l.status === "missing" && (l.onList ? <span className="py-2"><Tag tone="leaf">On your list</Tag></span> : <Button look="second" aria-label={`Add ${l.name} to shopping list`} busy={busy} onClick={() => shop([l.id], `${l.name} added to this week’s list`)}>Add</Button>)}
           </Row>))}</ul>
         {missingIds.length > 1 && <Button look="second" wide icon="list" className="mt-3" busy={busy} onClick={() => shop(missingIds, `${missingIds.length} ingredients added to this week’s list`)}>Add all {missingIds.length} missing to shopping list</Button>}
       </Section>
 
-      <Section title="Equipment"><ul className="list-disc space-y-1 pl-5">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
-      <Section title="Method" action={<ButtonLink look="quiet" prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink>}><ol className="space-y-4">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-round bg-accent font-semibold text-on-accent">{i + 1}</span><p className="pt-0.5">{s}</p></li>)}</ol></Section>
-      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["Serve with", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1 pl-5">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
-      {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card border border-line p-3"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
+      <Section title="Equipment"><ul className="list-disc space-y-1 pl-5 marker:text-accent">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
+      <Section title="Method"><ButtonLink look="haldi" wide prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink><ol className="mt-5 space-y-5">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="w-8 shrink-0 text-heading font-semibold text-accent">{i + 1}</span><p className="min-w-0 flex-1 pt-1">{s}</p></li>)}</ol></Section>
+      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["Serve with", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
+      {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card bg-soft p-4"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">
-        <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd>{t}</dd></div>)}</dl>
+        <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd className="font-semibold">{t}</dd></div>)}</dl>
         <p className="mt-2 text-small text-muted">{!v.nutrition.reliable && `Incomplete: some figures are missing for ${v.nutrition.notCounted.join(", ")}. `}Optional ingredients and garnishes are not counted.</p>
       </Section>
       <Section title="Your view">

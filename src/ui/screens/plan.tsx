@@ -6,13 +6,13 @@ import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedActi
 import type { Card } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { isRestoring, useAppInfo } from "@/ui/navigation";
-import { Button, cx, FieldError, Tag } from "@/ui/parts";
-import { PlanForm, RecipeCard } from "@/ui/recipes";
+import { Button, cx, FieldError, MenuRow, Photo, Tag, type Picture } from "@/ui/parts";
+import { cardRow, PlanForm, RecipeCard } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
-import { Icon } from "@/ui/icons";
+import { Icon, type IconName } from "@/ui/icons";
 
-export interface Dish { id: string; recipeId: string; name: string; servings: number; cooked: boolean; unavailable: boolean; date: string; meal: string }
+export interface Dish { id: string; recipeId: string; name: string; servings: number; cooked: boolean; unavailable: boolean; date: string; meal: string; picture: Picture }
 export interface Day { date: string; name: string; short: string; number: string; label: string; isToday: boolean; meals: { meal: string; label: string; full: boolean; dishes: Dish[] }[] }
 
 /** P3 */
@@ -33,25 +33,25 @@ function Options({ dish, editable, move, setMove }: { dish: Dish; editable: bool
       {dish.unavailable && <p>This recipe no longer fits your profile. Its ingredients aren’t in your shopping list.</p>}
       {change && <div className="space-y-2 pb-3"><Servings value={n} onChange={setN} /><FieldError>{error}</FieldError>
         {n !== dish.servings && <Button wide busy={busy} onClick={async () => { const r = await go(() => servePlannedAction(dish.id, n), { quiet: true }); if (r.ok) close(); else setError(r.message); }}>Save servings</Button>}</div>}
-      <ButtonLinkIn href={`/recipe/${dish.recipeId}`}>{dish.unavailable ? "See why" : "Open recipe"}</ButtonLinkIn>
-      {!dish.unavailable && <Button look="second" wide onClick={() => close(() => void run(() => cookPlannedAction(dish.id, !dish.cooked), { done: dish.cooked ? "Marked as not cooked" : `${dish.name} marked as cooked`, undo: () => cookPlannedAction(dish.id, dish.cooked) }))}>{dish.cooked ? "Mark as not cooked" : "Mark as cooked"}</Button>}
+      <div><GoRow icon="cookbook" href={`/recipe/${dish.recipeId}`}>{dish.unavailable ? "See why" : "Open recipe"}</GoRow>
+      {!dish.unavailable && <MenuRow icon="check" onClick={() => close(() => void run(() => cookPlannedAction(dish.id, !dish.cooked), { done: dish.cooked ? "Marked as not cooked" : `${dish.name} marked as cooked`, undo: () => cookPlannedAction(dish.id, dish.cooked) }))}>{dish.cooked ? "Mark as not cooked" : "Mark as cooked"}</MenuRow>}
       {editable && <>
-        <ButtonLinkIn href={`/plan/choose?replace=${dish.id}`}>Replace</ButtonLinkIn>
-        {!dish.unavailable && <Button look="second" wide onClick={setMove}>Move to…</Button>}
-        <Button look="danger" wide onClick={() => close(() => void run(() => removePlannedAction(dish.id), { done: `${dish.name} removed`, undo: (was) => undoRemovePlannedAction(was) }))}>Remove</Button></>}
+        <GoRow icon="again" href={`/plan/choose?replace=${dish.id}`}>Replace</GoRow>
+        {!dish.unavailable && <MenuRow icon="plan" onClick={setMove}>Move to…</MenuRow>}
+        <MenuRow icon="close" danger onClick={() => close(() => void run(() => removePlannedAction(dish.id), { done: `${dish.name} removed`, undo: (was) => undoRemovePlannedAction(was) }))}>Remove</MenuRow></>}</div>
     </div>
   );
 }
-function ButtonLinkIn({ href, children }: { href: string; children: string }) {
+function GoRow({ href, icon, children }: { href: string; icon: IconName; children: string }) {
   const close = useCloseSheet(), router = useRouter();
-  return <Button look="second" wide role="link" onClick={() => close(() => router.push(href))}>{children}</Button>;
+  return <MenuRow icon={icon} role="link" onClick={() => close(() => router.push(href))}>{children}</MenuRow>;
 }
 
 const dishes = (n: number) => `${n} dish${n === 1 ? "" : "es"}`;
 /** PLN-10 */
 function Repeat({ week, count }: { week: string; count: number }) {
   const [go, busy] = useRun();
-  return <Button look="second" wide icon="again" busy={busy} className="mb-3" onClick={() => void go(() => repeatWeekAction(week), {
+  return <Button look="haldi" wide icon="again" busy={busy} className="mb-3" onClick={() => void go(() => repeatWeekAction(week), {
     done: (r) => `${dishes(r.added.length)} added${r.leftOut ? `. ${dishes(r.leftOut)} left out, because ${r.leftOut === 1 ? "it doesn’t" : "they don’t"} fit your profile` : ""}`, undo: (r) => undoRepeatAction(r.added),
   })}>Repeat last week ({dishes(count)})</Button>;
 }
@@ -69,20 +69,23 @@ export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable
   return (
     <>
       {repeat > 0 && <Repeat week={start} count={repeat} />}
-      <nav aria-label="Days" className="sticky top-0 z-5 -mx-4 flex border-b border-line bg-surface px-1">{days.map((d) => <a key={d.date} href={`#day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center text-small", d.isToday && "font-semibold underline underline-offset-4")}><span className="text-day">{d.short}</span>{" "}<span className="text-date">{d.number}</span></a>)}</nav>
+      <nav aria-label="Days" className="sticky top-0 z-5 -mx-4 flex border-b border-line bg-surface px-2 py-2">{days.map((d) => { const n = d.meals.reduce((s, m) => s + m.dishes.length, 0); return (
+        <a key={d.date} href={`#day-${d.date}`} aria-current={d.isToday ? "date" : undefined} className={cx("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center rounded-control leading-tight", d.isToday && "bg-haldi font-semibold")}>
+          <span className="text-day">{d.short}</span>{" "}<span className="text-date font-semibold">{d.number}</span><span aria-hidden="true" className={cx("mt-1 size-1.5 rounded-round", n > 0 && "bg-accent")} />{n > 0 && <span className="sr-only">, {dishes(n)}</span>}</a>); })}</nav>
       {days.map((d) => (
-        <section key={d.date} id={`day-${d.date}`} aria-label={d.label} data-today={d.isToday || undefined} className="pt-6">
+        <section key={d.date} id={`day-${d.date}`} aria-label={d.label} data-today={d.isToday || undefined} className="pt-7">
           <h2 className="text-title font-semibold">{d.isToday ? `Today, ${d.label}` : d.label}</h2>
           {d.meals.map((m) => (
-            <div key={m.meal} className="mt-3 rounded-card border border-line p-3">
-              <div className="flex flex-wrap items-center justify-between"><h3 className="font-semibold">{m.label}</h3>
-                {editable && !m.full && <Link href={`/plan/choose?date=${d.date}&meal=${m.meal}`} aria-label={`Add to ${m.label.toLowerCase()}, ${d.label}`} className="inline-flex min-h-11 items-center gap-1 px-2 font-semibold"><Icon name="plus" className="size-5" />Add</Link>}
+            <div key={m.meal} className="border-b border-line py-1.5 last:border-0">
+              <div className="flex flex-wrap items-center justify-between"><h3 className="text-muted">{m.label}</h3>
+                {editable && !m.full && <Link href={`/plan/choose?date=${d.date}&meal=${m.meal}`} aria-label={`Add to ${m.label.toLowerCase()}, ${d.label}`} className="inline-flex min-h-11 items-center gap-1 px-2 font-semibold text-accent"><Icon name="plus" className="size-5" />Add</Link>}
                 {editable && m.full && <span className="text-small text-muted">Full (4 dishes)</span>}</div>
               {m.dishes.length > 0 ? <ul>{m.dishes.map((x) => (
-                <li key={x.id}><button type="button" aria-haspopup="dialog" className="flex min-h-12 w-full items-center gap-2 border-t border-line py-2 text-left" onClick={() => setOpen({ id: x.id, move: false })}>
-                  <span className={cx("min-w-0 flex-1", x.unavailable && "text-muted line-through")}>{x.name}</span>
-                  {x.unavailable ? <Tag>Unavailable</Tag> : x.cooked ? <Tag>Cooked</Tag> : <span className="text-small text-muted">Serves {x.servings}</span>}<Icon name="more" className="size-5" /></button></li>))}</ul>
-                : !editable && <p className="text-muted">Nothing planned</p>}
+                <li key={x.id}><button type="button" aria-haspopup="dialog" className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left" onClick={() => setOpen({ id: x.id, move: false })}>
+                  <Photo of={x.picture} zoom width="3rem" className={cx("size-12 rounded-round", x.unavailable && "grayscale")} />
+                  <span className={cx("min-w-0 flex-1 font-semibold", x.unavailable && "text-muted line-through")}>{x.name}</span>
+                  {x.unavailable ? <Tag>Unavailable</Tag> : x.cooked ? <Tag tone="leaf">Cooked</Tag> : <span className="text-small text-muted">Serves {x.servings}</span>}<Icon name="more" className="size-5 text-muted" /></button></li>))}</ul>
+                : !editable && <p className="pb-2">Nothing planned</p>}
             </div>))}
         </section>))}
       <Sheet open={Boolean(dish)} onClose={() => setOpen(null)} title={dish ? (open.move ? `Move ${dish.name}` : dish.name) : ""}>{dish && <Options dish={dish} editable={editable} move={open.move} setMove={() => setOpen({ ...open, move: true })} />}</Sheet>
@@ -97,5 +100,5 @@ export function Choose({ cards, date, meal, replace }: { cards: (Card & { unavai
     const r = await go<unknown>(() => (replace ? replacePlannedAction(replace, c.id) : planDishAction(date, meal, c.id, servings)), { done: replace ? `Replaced with ${c.name}` : `${c.name} added to ${meal}` });
     if (r.ok) router.push(`/plan?week=${date}#day-${date}`);
   };
-  return <><h2 className="sr-only">Recipes to choose from</h2><ul className="mt-4 space-y-3">{cards.map((c) => <li key={c.id}><RecipeCard card={c}>{c.unavailable ? <p className="text-small">Doesn’t fit your profile any more.</p> : <Button wide busy={busy} aria-label={`${replace ? "Use this instead" : `Add to ${meal}`}: ${c.name}`} onClick={() => void pick(c)}>{replace ? "Use this instead" : `Add to ${meal}`}</Button>}</RecipeCard></li>)}</ul></>;
+  return <><h2 className="sr-only">Recipes to choose from</h2><ul className="mt-5 space-y-5">{cards.map((c) => <li key={c.id} className={cardRow}><RecipeCard card={c}>{c.unavailable ? <p className="text-small">Doesn’t fit your profile any more.</p> : <Button look="second" wide busy={busy} aria-label={`${replace ? "Use this instead" : `Add to ${meal}`}: ${c.name}`} onClick={() => void pick(c)}>{replace ? "Use this instead" : `Add to ${meal}`}</Button>}</RecipeCard></li>)}</ul></>;
 }

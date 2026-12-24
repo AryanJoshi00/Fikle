@@ -26,21 +26,21 @@ export function FoodPicker({ foods, chosen, onPick, onUnknown, label, placeholde
   return (
     <div>
       <label htmlFor={id} className="font-semibold">{label}</label>
-      <input id={id} className={cx(input, "mt-1")} type="search" autoComplete="off" autoCapitalize="none" enterKeyHint="done" placeholder={placeholder} value={text} maxLength={60}
+      <input id={id} className={cx(input, "mt-1.5")} type="search" autoComplete="off" autoCapitalize="none" enterKeyHint="done" placeholder={placeholder} value={text} maxLength={60}
         onChange={(e) => { setText(e.target.value); setSaid(""); }}
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const f = found.find((x) => !chosen.includes(x.f.id)); if (f) pick(f.f); } }} />
       <p role="status" className="sr-only">{said || (text.trim() ? `${found.length} found` : "")}</p>
       {text.trim() !== "" && (
-        <ul className="mt-1 rounded-control border border-line">
+        <ul className="mt-2 overflow-hidden rounded-control bg-soft">
           {found.map(({ f, other }) => (
             <li key={f.id} className="border-b border-line last:border-0">
-              <button type="button" disabled={chosen.includes(f.id)} className="min-h-11 w-full px-3 py-2 text-left disabled:text-muted" onClick={() => pick(f)}>
-                {f.name}{other && <span className="text-muted"> ({other})</span>}{chosen.includes(f.id) && " · added"}
+              <button type="button" disabled={chosen.includes(f.id)} className="min-h-12 w-full px-4 py-2 text-left disabled:text-muted" onClick={() => pick(f)}>
+                {f.name}{other && <span className="text-muted"> ({other})</span>}{chosen.includes(f.id) && ", already added"}
               </button>
             </li>
           ))}
           {!found.length && (
-            <li className="px-3 py-2"><p className="text-muted">“{text.trim()}” isn’t in Fickle’s ingredient list.</p>
+            <li className="px-4 py-3"><p className="text-muted">“{text.trim()}” isn’t in Fickle’s ingredient list.</p>
               {onUnknown && <button type="button" className="min-h-11 text-left font-semibold underline underline-offset-4" onClick={() => { onUnknown(text.trim()); setText(""); }}>Keep it as a note</button>}</li>
           )}
         </ul>

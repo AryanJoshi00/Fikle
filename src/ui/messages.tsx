@@ -17,7 +17,7 @@ type Run = <T>(call: () => Promise<Result<T>>, o?: RunOptions<T>) => Promise<Res
 const Context = createContext<{ say: (m: Message | string) => void; run: Run } | null>(null);
 export const useMessages = () => { const c = useContext(Context); if (!c) throw new Error("Messages are missing"); return c; };
 
-export const NO_CONNECTION = "No connection. Your change wasn't saved.";
+export const NO_CONNECTION = "No connection. Your change wasn’t saved.";
 
 export function Messages({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<(Message & { n: number }) | null>(null);
@@ -64,10 +64,10 @@ export function Messages({ children }: { children: ReactNode }) {
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabs-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 mx-auto max-w-(--app-width) px-3">
         {message && (
-          <div key={message.n} className="pointer-events-auto flex items-center gap-2 rounded-card bg-accent py-1 pr-1 pl-4 text-on-accent"
+          <div key={message.n} className="pointer-events-auto flex items-center gap-2 animate-rise rounded-control bg-accent py-1 pr-1 pl-4 text-on-accent shadow-float"
             onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
             <p className="min-w-0 flex-1 py-2">{message.text}</p>
-            {message.action && <button type="button" className="min-h-11 px-3 font-semibold underline underline-offset-4 outline-on-accent!" onClick={() => { const a = message.action!; setMessage(null); setHeld(false); a.run(); }}>{message.action.label}</button>}
+            {message.action && <button type="button" className="min-h-11 px-3 font-semibold text-haldi underline underline-offset-4 outline-on-accent!" onClick={() => { const a = message.action!; setMessage(null); setHeld(false); a.run(); }}>{message.action.label}</button>}
             <IconButton icon="close" label="Close message" className="outline-on-accent!" onClick={() => { setMessage(null); setHeld(false); }} />
           </div>
         )}

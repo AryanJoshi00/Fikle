@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Version | 1.0.9 |
-| Date | 24 December 2026 |
+| Version | 1.1.0 |
+| Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
-| Stage | Product behaviour defined. Design is in progress. A plain working app exists for testing; its final look waits for the design. |
+| Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
 
 **This is the single source of truth for Fickle.** If another document, chat or design disagrees with it, this file wins until it is updated.
 
@@ -131,7 +131,7 @@ Bottom navigation has five tabs: **Home, Discover, Kitchen, Plan, Cookbook**. Pr
 
 ### 4.2 Screen list
 
-The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. The owner designs 14 key pages in Figma (section 17.1). The rest are built in code from the same design language.
+The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Every one is built and designed in code (DEC-27, section 17.1). The owner may still replace any of it with a Figma design.
 
 | Group | ID | Name | Type |
 |---|---|---|---|
@@ -292,7 +292,7 @@ This section overrides every other section.
 ### 6.2 Wording
 
 - **SAF-08** Never use "safe", "allergen-free" or "guaranteed".
-- **SAF-09** For people with a recorded allergy, every recipe page shows: "Based on this recipe's listed ingredients. Always check product labels and your kitchen for cross-contact."
+- **SAF-09** For people with a recorded allergy, every recipe page shows: "Based on this recipe’s listed ingredients. Always check product labels and your kitchen for cross-contact."
 - **SAF-10** Reasons are specific: "Contains peanuts. You listed peanuts as an allergy."
 
 ### 6.3 Ingredients that commonly catch people out
@@ -327,7 +327,7 @@ Reviewers must check these explicitly:
 - **HOM-10** Each collection shows at most 1 snack or dessert, so that Home stays about meals.
 - **HOM-05** If fewer than 5 recipes are eligible, replace the collections with one list called "Recipes that fit you" and suggest reviewing optional preferences. Never suggest removing an allergy.
 - **HOM-06** The order is stable for the day. It updates at once after a profile change, hide or "Not now".
-- **HOM-07** A recipe card shows photo, name, total time, cuisine, up to 2 dietary tags, Save and one short reason.
+- **HOM-07** A recipe card shows a photo or drawing (CNT-09), name, total time, cuisine, up to 2 dietary tags, Save and one short reason.
 - **HOM-08** H2, opened from a card's menu, offers Save, Add to plan, **Not now** and **Never recommend**. Both hiding actions can be undone for 5 seconds.
 - **HOM-09** "Not now" hides a recipe from Home for 7 days, with an optional reason: too long, too difficult, missing ingredients, not in the mood, other. "Too long" is recorded for learning only and never affects ranking.
 
@@ -589,6 +589,7 @@ A recipe is published only when:
 - **CNT-04** a second person has checked allergens, diet flags and substitutions;
 - **CNT-05** text is original, or permission is recorded. Researching other recipes is fine; copying their wording is not;
 - **CNT-08** the allergen check covers the ingredients as they are now. Changing an ingredient, a substitute or its recorded allergens afterwards sends the recipe back for checking;
+- **CNT-09** Until a dish has a photo, it shows a drawing made for that dish. A drawing may only show ingredients that are in the recipe, and an automatic check enforces this. A real photo replaces the drawing as soon as one is added. A drawing does not count as the photo in the publishing checklist.
 - **CNT-06** the photo is original or properly licensed and shows this dish;
 - **CNT-07** all required fields pass an automatic check. Videos, substitutes, alternative methods and Indian region are optional where they do not apply.
 
@@ -617,7 +618,7 @@ A recipe is published only when:
 | Layer | Choice | Reason |
 |---|---|---|
 | App | Next.js and TypeScript | Suits a mobile web app with server-side safety checks |
-| Styling | Tailwind CSS, with every value in one file, `app/theme.css`, to be replaced by the Figma styles | Design and code share the same values |
+| Styling | Tailwind CSS, with every value in one file, `app/theme.css`, described in 17.1 | Design and code share the same values |
 | Recipes | Structured files in the project, checked automatically | Easy to review; no admin panel needed |
 | Accounts and personal data | Supabase's Postgres database, with 11 accounts created by script. Fickle does its own sign-in, because testers have usernames and not email addresses | See decision DEC-14 |
 | Test copy | The same database running inside the app on the owner's computer, with made-up accounts | Everything can be tried before anything is online |
@@ -629,7 +630,7 @@ A recipe is published only when:
 - **TEC-05** The owner has one command each to give a tester a new password, copy their data and delete it. Results are files on the owner's computer that are never saved to GitHub.
 - **TEC-06** The owner records test cooks, allergen checks and photos, and publishes, with `npm run recipe`. `npm run review` makes the reading page and a printable allergen sheet. `npm run pilot` makes a private report against 15.4. Photos are stored at 1200 and 480 px wide with hidden details removed.
 - **TEC-07** Every saved record is checked again just before it is written. A person can keep up to 100 kitchen notes and 100 shopping items of their own.
-- **TEC-08** Fickle can be added to a phone's home screen. Every icon size is made from `app/icon.svg` with `npm run icons`. It still needs a connection to open.
+- **TEC-08** Fickle can be added to a phone's home screen. Every icon size is made from `app/icon.svg` with `npm run icons`. It still needs a connection to open. After changing a dish drawing in `src/art`, run `npm run art`.
 - **TEC-09** `npm run ready` checks, without changing anything, what must be true before testers get the link: settings, database version, private records, tester accounts, no public test passwords, enough published recipes, and enough recipes for each tester who has set up a profile.
 - **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, for use in Figma.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
@@ -756,6 +757,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-24 | Step-by-step cooking (R7), cooking history (C2) and the home screen icon (TEC-08) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
 | DEC-25 | 12 dessert and snack recipes added, making 66. The Indian share is now 71% | As DEC-23 |
 | DEC-26 | Cooking timers (RCP-10) and Repeat last week (PLN-10) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
+| DEC-27 | The owner asked for a finished design without waiting for Figma, and left the choices open. The style in 17.1 and the dish drawings (CNT-09) were made on that basis. Replaces DEC-21, and DEC-10 and DEC-20 until a Figma design arrives | Requested 25 December 2026; the style itself is open to change |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
 
@@ -782,9 +784,23 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 
 ## 17. Design reference and change log
 
-### 17.1 Design reference: to be completed after Figma
+### 17.1 Design reference
 
-The final look of the app waits for this section. A plain, working version of every screen already exists (DEC-21), and the design is applied to it here:
+**The look.** White enamel surfaces, like steel and enamel kitchenware. Brinjal (dark purple) is for words and actions. Haldi (turmeric yellow) marks the one thing to notice. Leaf green means at home, done or safe. The dish pictures carry all the strong colour, so everything else stays quiet.
+
+| Part | Choice |
+|---|---|
+| Font | Anek Latin, by Ek Type in Mumbai. Free to use (`app/fonts/OFL.txt`). Headings use its wider form |
+| Mark | The masala dabba: a round tin of seven spices. Used for the app icon, sign-in and empty screens |
+| Dish pictures | One drawing for each of the 66 recipes, on a coloured ground, until there are photos (CNT-09) |
+| Diet | The square mark printed on food packets in India, always with words |
+| Why a recipe is suggested | Always marked in soft haldi, like a highlighter pen |
+| Questions | Safety questions stand on green, taste questions on haldi (ONB-03) |
+| Step-by-step cooking | Dark, with large text, to be read from across the kitchen |
+| Motion | The main dish is set down when Home opens. Sheets slide up. Ticks answer a tap. All of it stops for people who ask their phone for less motion |
+| Wide screens | The app keeps its phone width (QLT-02), with the dabba beside it |
+
+**Where to change it**
 
 | What the design decides | Where it goes in the code |
 |---|---|
@@ -794,6 +810,7 @@ The final look of the app waits for this section. A plain, working version of ev
 | Pop-up sheets, messages, tabs and top bars | `src/ui/sheet.tsx`, `messages.tsx`, `navigation.tsx` |
 | Layout of one page | That page in `app/`, and its parts in `src/ui/screens/` |
 | Icons | `src/ui/icons.tsx` |
+| Dish pictures and the dabba | `src/art/dishes.ts` then `npm run art` |
 | App icon, and the colour of the phone's own bars | `app/icon.svg` then `npm run icons`, and `src/ui/browser-colour.ts` |
 
 **How to check a design:** change the values, look at `/design`, then run `npm test`. It fails if text would be hard to read on its background, or if a screen uses a colour or size that is not in the style file. `npm run test:app` checks that every screen still fits a small phone, at double text size and with a bigger, rounder style. This was rehearsed in a separate copy with a very different look: 20 values changed, and every screen followed.
@@ -802,7 +819,7 @@ The final look of the app waits for this section. A plain, working version of ev
 
 Rules, safety checks and saved data live in `src/domain/` and `src/server/`. Applying a design never changes them.
 
-**Pages the owner designs**
+**If the owner designs in Figma,** these are the 14 pages to do first
 
 | # | Page | Screen IDs |
 |---|---|---|
@@ -825,13 +842,13 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 
 | Item | Status |
 |---|---|
-| Figma file link | Pending |
-| Colour, type, spacing and corner styles | Pending |
-| Reusable parts taken from the 14 pages | Pending |
-| Link for each of the 14 pages | Pending |
-| Navigation and motion notes | Pending |
-| Final interface wording | Pending |
-| Behaviour changed during design | Pending |
+| Colour, type, spacing and corner styles | Done, in `app/theme.css` |
+| Reusable parts | Done. See them all at `/design` in the test copy |
+| Navigation and motion | Done, as above |
+| Behaviour changed during design | None |
+| Owner’s review of the look | Pending |
+| Photos of the dishes | Pending. Drawings stand in |
+| Figma file | Optional (DEC-27) |
 
 ### 17.2 Change log
 
@@ -839,6 +856,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.0 | 25 December 2026 | Every screen designed (DEC-27), with a drawing for each dish (CNT-09). 17.1 rewritten to describe the look. No rule or behaviour changed |
 | 1.0.9 | 24 December 2026 | 12 desserts and snacks (DEC-25); cooking timers and Repeat last week (DEC-26); go-live check and design tools. New rules: HOM-10, RCP-10, PLN-10, TEC-09 and TEC-10. Made exact: HOM-02, so that a roti alone is never the idea for dinner while something more filling fits. 17.1 now explains how to check a design |
 | 1.0.8 | 24 December 2026 | 14 recipes for strict profiles (DEC-23); step-by-step cooking, cooking history and home screen icon (DEC-24). New rules: RCP-09, CKB-03, CNT-08, TEC-06, TEC-07 and TEC-08. Made exact: ACC-07, SAF-10, SET-06, CNT-01 and QLT-09. Section 15.2 now shows what automated tests have proven |
 | 1.0.7 | 24 December 2026 | Plain screens built before the design (DEC-21), with a guide to applying the design in 17.1. New rules: DIS-12, TEC-04 and TEC-05. Made exact: KIT-08, where an assumed basic used as a substitute is not counted as an ingredient the person has |

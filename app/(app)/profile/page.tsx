@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { summarise, toDraft } from "@/domain/onboarding";
 import { me } from "@/server/app";
-import { Icon } from "@/ui/icons";
 import { Top } from "@/ui/navigation";
+import { LinkRow } from "@/ui/parts";
 import { Summary } from "@/ui/summary";
 
 export const metadata: Metadata = { title: "Profile" };
-const LINKS = [["/profile/hidden", "Hidden recipes"], ["/profile/settings", "Settings"], ["/profile/feedback", "Send feedback"], ["/profile/privacy", "Privacy and about"]] as const;
+const LINKS = [["/profile/hidden", "Hidden recipes", "hide"], ["/profile/settings", "Settings", "settings"], ["/profile/feedback", "Send feedback", "chat"], ["/profile/privacy", "Privacy and about", "shield"]] as const;
 /** M1 */
 export default async function Profile() {
   const { x, d, account } = await me();
@@ -15,7 +14,7 @@ export default async function Profile() {
     <>
       <Top title={`${account.firstName}’s profile`} back="/" />
       <Summary parts={summarise(toDraft(d.person.safety, d.person.tastes), x.catalogue.ingredients)} href="/profile/edit" />
-      <ul className="mt-8">{LINKS.map(([href, name]) => <li key={href}><Link href={href} className="flex min-h-12 items-center justify-between border-b border-line py-2">{name}<Icon name="next" className="size-5" /></Link></li>)}</ul>
+      <ul className="mt-6">{LINKS.map(([href, name, icon]) => <li key={href}><LinkRow href={href} icon={icon}>{name}</LinkRow></li>)}</ul>
     </>
   );
 }

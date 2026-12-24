@@ -1,52 +1,79 @@
 /*
   THE STYLE FILE. Every colour, font, text size, corner and shadow in Fickle comes from here.
-  To apply the Figma design, replace the values below with the Figma styles. Nothing else needs new numbers.
+  Change a value once and every screen follows. Nothing else needs new numbers.
+
+  The look: white enamel surfaces, brinjal for words and actions, haldi for the one thing to notice.
+  Everything loud belongs to the dish pictures (src/art), so the rest stays quiet.
 
   Tailwind's own colours, text sizes and corners are switched off ("initial"), so a screen cannot use a style
-  that is not listed here. Plain greys on purpose: the look is decided in Figma (PRD 17.1).
-
-  See every piece on one page at /design (test copy only). Check the values with: npm test
+  that is not listed here. See every piece on one page at /design (test copy only). Check the values with: npm test
   A phone's own bars take their colour from src/ui/browser-colour.ts, and the app icon from app/icon.svg.
 
-  Contrast to keep (QLT-03): ink, muted, danger and on-accent text 4.5:1 or more; edge 3:1 or more.
+  Contrast to keep (QLT-03): text 4.5:1 or more on its background; edge 3:1 or more. tests/theme.test.ts lists the pairs.
 */
 @theme {
   --color-*: initial;
-  --color-page: #f4f4f5;       /* behind the app on wide screens */
+  --color-page: #e9e0f2;       /* behind the app on wide screens */
   --color-surface: #ffffff;    /* screens, cards, sheets */
-  --color-soft: #f1f1f3;       /* quiet areas, photo placeholders */
-  --color-line: #dcdce0;       /* dividers */
-  --color-edge: #73737c;       /* outlines of things you can tap */
-  --color-ink: #1b1b1f;        /* main text */
-  --color-muted: #57575f;      /* secondary text */
-  --color-accent: #1b1b1f;     /* main buttons, selected things */
+  --color-soft: #f6f3f9;       /* quiet areas */
+  --color-tint: #ede5f5;       /* second buttons, chips that lead somewhere */
+  --color-line: #e5dfeb;       /* dividers */
+  --color-edge: #7b6f86;       /* outlines of things you can tap */
+  --color-ink: #2b1436;        /* main text: brinjal, nearly black */
+  --color-muted: #655a6e;      /* secondary text */
+  --color-accent: #4b1f63;     /* main buttons, selected things: brinjal */
   --color-on-accent: #ffffff;  /* text on accent */
+  --color-haldi: #f7be2e;      /* the one thing to notice. Always with ink on top */
+  --color-haldi-soft: #fdf1d0; /* reasons, things to know */
+  --color-leaf: #1f6b45;       /* at home, done, fits you */
+  --color-leaf-soft: #e1f2e6;  /* safety answers */
   --color-danger: #b3261e;     /* errors and removals, always with words */
+  --color-danger-soft: #fbeae8;
 
+  /* Anek Latin, by Ek Type in Mumbai. The file is app/fonts/anek-latin.woff2 (open licence, OFL.txt beside it). */
   --font-*: initial;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
-  --font-heading: var(--font-sans);   /* h1 to h3. Give it a second font if the design has one */
+  --font-sans: var(--font-anek), system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+  --font-heading: var(--font-sans);   /* h1 to h3: the same family, drawn wider */
   --font-weight-semibold: 600;        /* headings, buttons and names */
 
   --text-*: initial;
-  --text-small: 0.875rem;   --text-small--line-height: 1.4;
-  --text-body: 1rem;        --text-body--line-height: 1.5;
-  --text-title: 1.125rem;   --text-title--line-height: 1.35;
-  --text-heading: 1.5rem;   --text-heading--line-height: 1.25;
+  --text-small: 0.9375rem;  --text-small--line-height: 1.4;
+  --text-body: 1.0625rem;   --text-body--line-height: 1.5;
+  --text-title: 1.3125rem;  --text-title--line-height: 1.25;
+  --text-heading: 1.75rem;  --text-heading--line-height: 1.12;
+  --text-display: clamp(2.125rem, 9.5vw, 2.75rem);  --text-display--line-height: 1.02;
   /* Very small places. Capped so that everything still fits when someone enlarges their text. */
-  --text-tab: clamp(11px, 0.75rem, 3.5vw);
-  --text-day: clamp(11px, 0.75rem, 3vw);
-  --text-date: clamp(14px, 1rem, 4vw);
+  --text-tab: clamp(12px, 0.8125rem, 3.5vw);
+  --text-day: clamp(12px, 0.8125rem, 3.3vw);
+  --text-date: clamp(16px, 1.125rem, 4.6vw);
 
   --radius-*: initial;
-  --radius-small: 0.25rem;     /* tick boxes */
-  --radius-control: 0.625rem;
-  --radius-card: 0.875rem;
-  --radius-sheet: 1.25rem;
+  --radius-small: 0.375rem;    /* tick boxes, highlights */
+  --radius-control: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-sheet: 1.75rem;
   --radius-round: 999px;
 
   --shadow-*: initial;
-  --shadow-raised: 0 -1px 12px rgb(0 0 0 / 0.12);
+  --shadow-raised: 0 -2px 24px rgb(43 20 54 / 0.16);
+  --shadow-float: 0 1px 6px rgb(43 20 54 / 0.22);
+
+  --animate-*: initial;
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
+  --animate-serve: serve 0.45s cubic-bezier(0.2, 1.1, 0.4, 1);
+  --animate-rise: rise 0.25s ease-out;
+  --animate-tick: tick 0.25s ease-out;
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  @keyframes serve { from { transform: scale(1.18) rotate(-10deg); } }   /* a dish set down on the table */
+  @keyframes rise { from { transform: translateY(1rem); } }
+  @keyframes tick { from { transform: scale(0.8); } }
 }
 
-:root { --app-width: 480px; --tabs-height: 4rem; --tile-width: 15rem; }
+/* Cooking step by step: dark and high contrast, to be read from across the kitchen. */
+.night {
+  --color-surface: #35124a; --color-soft: #45205c; --color-tint: #54306b; --color-line: #5d3a74; --color-edge: #b9a4c9;
+  --color-ink: #ffffff; --color-muted: #dccfe6; --color-accent: #f7be2e; --color-on-accent: #2b1436;
+  --color-haldi-soft: #54306b; --color-leaf-soft: #45205c; --color-leaf: #a9e0bd; --color-danger: #ffb4ab; --color-danger-soft: #45205c;
+}
+
+:root { --app-width: 480px; --tabs-height: 4.25rem; --tile-width: 11.5rem; --thumb: min(6rem, 25vw); }

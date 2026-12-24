@@ -80,7 +80,7 @@ const moves = (d: Dice, s: Seen): [string, (...a: never[]) => Promise<Result<unk
   ] as never;
 };
 
-const GENERAL = "Something went wrong. Your change wasn't saved.";
+const GENERAL = "Something went wrong. Your change wasn’t saved.";
 async function check(x: Ctx, note: string): Promise<Seen> {
   const { d, lists } = await asAccount(db, x.accountId, async (q) => {
     const d = await load(q, c), lists = [];

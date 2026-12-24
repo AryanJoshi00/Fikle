@@ -17,8 +17,8 @@ export function SettingsForm({ servings, extraMeals }: { servings: number; extra
   const [go, busy] = useRun(), [n, setN] = useState(servings), [meals, setMeals] = useState(extraMeals), [ask, setAsk] = useState(false);
   const changed = n !== servings || meals.join() !== extraMeals.join();
   return (
-    <div className="mt-6 space-y-8">
-      <Servings label="Usually cooking for" value={n} onChange={setN} />
+    <div className="mt-4 space-y-8">
+      <div className="rounded-card bg-soft py-2 pr-2 pl-4"><Servings label="Usually cooking for" value={n} onChange={setN} /></div>
       <Choices legend="Extra meals in your plan" hint="Breakfast, lunch and dinner always show.">{[["snack", "Snacks"], ["dessert", "Dessert"]].map(([v, l]) => <Choice key={v} type="checkbox" checked={meals.includes(v!)} onChange={() => setMeals(["snack", "dessert"].filter((x) => (x === v ? !meals.includes(x) : meals.includes(x))))}>{l}</Choice>)}</Choices>
       <Button wide disabled={!changed} busy={busy} onClick={() => void go(() => settingsAction({ servings: n, extraMeals: meals }), { done: "Settings saved" })}>Save settings</Button>
       <Button wide look="danger" aria-haspopup="dialog" onClick={() => setAsk(true)}>Reset learning</Button>
@@ -45,7 +45,7 @@ export function FeedbackForm() {
     <div className="mt-6 space-y-6">
       <Choices legend="What is it about?">{[["problem", "Problem"], ["idea", "Idea"], ["recipe_issue", "Recipe issue"], ["other", "Other"]].map(([v, l]) => <Choice key={v} type="radio" name="type" checked={type === v} onChange={() => setType(v!)}>{l}</Choice>)}</Choices>
       <Field label="Your message"><textarea className={input} rows={6} maxLength={4000} value={message} onChange={(e) => { setMessage(e.target.value); setError(""); }} /></Field>
-      <Choices legend="How well do the suggestions suit you? (optional)" hint="1 is not at all, 5 is very well.">{[1, 2, 3, 4, 5].map((v) => <Choice key={v} type="radio" name="score" checked={score === v} onChange={() => setScore(v)}>{v}</Choice>)}</Choices>
+      <Choices tight legend="How well do the suggestions suit you? (optional)" hint="1 is not at all, 5 is very well.">{[1, 2, 3, 4, 5].map((v) => <Choice key={v} type="radio" name="score" checked={score === v} onChange={() => setScore(v)}>{v}</Choice>)}</Choices>
       <p className="text-small text-muted">We’ll attach the screen you were on ({screen}) and the app version ({APP_VERSION}).</p>
       <FieldError>{error}</FieldError>
       <Button wide busy={busy} onClick={() => void send()}>Send feedback</Button>

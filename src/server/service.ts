@@ -29,10 +29,10 @@ const changeLoaded = <T>(x: Ctx, work: (q: Query, d: Loaded) => Promise<T>): Pro
 /** A recipe this person may open. Blocked ones are refused whatever the request says (SAF-01, SAF-03). */
 function usable(x: Ctx, d: Loaded, id: string): Recipe {
   const r = x.catalogue.recipes.find((y) => y.id === id);
-  if (!r || assess(r, d.person.safety, x.catalogue.ingredients).status === "blocked") throw new UserError("This recipe isn't available for you.");
+  if (!r || assess(r, d.person.safety, x.catalogue.ingredients).status === "blocked") throw new UserError("This recipe isn’t available for you.");
   return r;
 }
-const known = (x: Ctx, id: string) => { if (!x.catalogue.recipes.some((r) => r.id === id)) throw new UserError("We can't find that recipe."); };
+const known = (x: Ctx, id: string) => { if (!x.catalogue.recipes.some((r) => r.id === id)) throw new UserError("We can’t find that recipe."); };
 
 // ---- Consent, onboarding and profile ----
 export const agree = (x: Ctx) => asAccount(x.db, x.accountId, (q) => q("update fickle.accounts set consent_version = $1, consent_at = now() where id = fickle.me()", [CONSENT_VERSION]));
@@ -175,7 +175,7 @@ export const finishIngredient = (x: Ctx, id: string, finished: boolean) => chang
 export const removeIngredient = (x: Ctx, id: string) => changeKitchen(x, (k) => ({ result: inKitchen(k, id), kitchen: removeItem(k, id) }));
 export const restoreIngredient = (x: Ctx, item: unknown) => changeKitchen(x, (k) => {
   const i = kitchenItemSchema.parse(item) as KitchenItem;
-  if (!x.catalogue.ingredients.get(i.ingredient)) throw new UserError("We can't find that ingredient.");
+  if (!x.catalogue.ingredients.get(i.ingredient)) throw new UserError("We can’t find that ingredient.");
   if (i.quantity !== undefined) amountSchema.parse({ quantity: i.quantity, unit: i.unit });
   return { kitchen: restoreItem(k, i), result: undefined };
 });

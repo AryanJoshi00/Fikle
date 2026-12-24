@@ -24,8 +24,8 @@ export default async function Surprise({ searchParams }: PageProps<"/discover/su
   return (
     <>
       <Top title="Surprise me" back="/discover" />
-      <div className="mt-4">{params["again"] && <p role="status" className="mb-3 text-muted">You’ve seen every idea, so we’re starting again.</p>}<h2 className="sr-only">Your surprise</h2><RecipeCard card={rankedCard(shown!, m)} look="lead" /></div>
-      <div className="mt-4 space-y-2"><ButtonLink wide href={`/recipe/${picked.id}`} prefetch={false}>See the recipe</ButtonLink><ButtonLink wide look="second" icon="shuffle" replace scroll={false} prefetch={false} href={`/discover/surprise?seen=${seen.join(",")}`}>Try another</ButtonLink></div>
+      <div className="mt-2">{params["again"] && <p role="status" className="mb-3 text-muted">You’ve seen every idea, so we’re starting again.</p>}<h2 className="sr-only">Your surprise</h2><RecipeCard key={picked.id} card={rankedCard(shown!, m)} look="lead" /></div>
+      <div className="mt-6 space-y-2.5"><ButtonLink wide href={`/recipe/${picked.id}`} prefetch={false}>See the recipe</ButtonLink><ButtonLink wide look="second" icon="shuffle" replace scroll={false} prefetch={false} href={`/discover/surprise?seen=${seen.join(",")}`}>Try another</ButtonLink></div>
       <Seen kind="shown" recipes={[picked.id]} />
     </>
   );

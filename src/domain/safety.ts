@@ -67,14 +67,14 @@ function allergenBlock(a: Allergen, i: Ingredient): Block | undefined {
   const message =
     status === "contains" ? `Contains ${label}${from(i, label)}. You listed ${label} as an allergy.`
       : status === "may_contain" ? `May contain ${label}${from(i, label)}. You listed ${label} as an allergy.`
-        : `We can't confirm whether ${i.name} contains ${label}. You listed ${label} as an allergy.`;
+        : `We can’t confirm whether ${i.name} contains ${label}. You listed ${label} as an allergy.`;
   return { kind: "allergy", ingredient: i.id, message };
 }
 
 /** Checks one ingredient against every allergy, diet rule and never-eat food. */
 export function ingredientBlocks(id: string, profile: SafetyProfile, list: IngredientList): Block[] {
   const i = list.get(id);
-  if (!i) return [{ kind: "incomplete_data", ingredient: id, message: "This recipe's ingredient information is incomplete." }];
+  if (!i) return [{ kind: "incomplete_data", ingredient: id, message: "This recipe’s ingredient information is incomplete." }];
   const out: Block[] = [];
   if (profile.allergies.answer === "some") {
     for (const a of profile.allergies.allergens) {
@@ -99,7 +99,7 @@ export function ingredientBlocks(id: string, profile: SafetyProfile, list: Ingre
     }
   };
   check(dietExclusions(profile), "diet", "Your diet settings exclude it.");
-  check(profile.neverEat, "never_eat", "It's in your never-eat list.");
+  check(profile.neverEat, "never_eat", "It’s in your never-eat list.");
   return out;
 }
 
@@ -152,6 +152,6 @@ export function allowedVideos(recipe: Recipe, profile: SafetyProfile, list: Ingr
 /** Recipe page notice for anyone with a recorded allergy (SAF-08, SAF-09). */
 export function allergyNotice(profile: SafetyProfile): string | undefined {
   return profile.allergies.answer === "some"
-    ? "Based on this recipe's listed ingredients. Always check product labels and your kitchen for cross-contact."
+    ? "Based on this recipe’s listed ingredients. Always check product labels and your kitchen for cross-contact."
     : undefined;
 }

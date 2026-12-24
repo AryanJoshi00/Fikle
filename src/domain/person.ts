@@ -17,7 +17,7 @@ export const tastesSchema = z.strictObject({
   nutrition: z.enum(NUTRITION_TAGS).nullable().default(null),
   servings: z.int().min(1).max(12).default(2),
   extraMeals: z.array(z.enum(MEALS).extract(["snack", "dessert"])).default([]),
-}).refine((t) => !t.favourites.some((id) => t.showLess.includes(id)), "The same food can't be both a favourite and \"Show less\"");
+}).refine((t) => !t.favourites.some((id) => t.showLess.includes(id)), "The same food can’t be both a favourite and \"Show less\"");
 export type Tastes = z.infer<typeof tastesSchema>;
 
 /** O5: the latest choice for a food replaces the earlier one, so it is never in both lists. */

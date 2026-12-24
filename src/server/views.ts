@@ -11,6 +11,7 @@ import { allergyNotice, allowedSubstitutes, allowedVideos, assess, equipmentNote
 import { fitsDiet } from "../domain/search.ts";
 import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
 import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL } from "../domain/vocabulary.ts";
+import { hasArt } from "../art/list.ts";
 import type { Me } from "./app.ts";
 
 /** Turns recipes into exactly what a screen shows. Nothing else is sent to the browser. */
@@ -33,17 +34,20 @@ export function tagsFor(r: Recipe, m: Me): string[] {
 
 export interface Card {
   id: string; name: string; time: string; cuisine: string; tags: string[]; saved: boolean; draft: boolean;
-  photo: PhotoView | null; reason?: string; note?: string; planMeal: string;
+  photo: PhotoView | null; /** Shown while there is no photo. */ art: string; reason?: string; note?: string; planMeal: string;
 }
 export interface PhotoView { src: string; small: string; alt: string }
 /** Each photo is stored large and small (see scripts/recipe.ts), so lists stay quick on a phone. */
 export const photoOf = (r: Recipe): PhotoView | null => (r.photo ? { src: `/photos/${r.photo.file}`, small: `/photos/${smallPhoto(r.photo.file)}`, alt: r.photo.description } : null);
+export const artOf = (id: string): string => `/dishes/${hasArt(id) ? id : "_any"}.svg`;
+/** What a dish looks like, for places that show little else about it. */
+export const pictureOf = (r: Recipe) => ({ photo: photoOf(r), art: artOf(r.id) });
 /** HOM-07. The time includes any soaking, so nobody is caught out. */
 export function card(r: Recipe, m: Me, more: { reason?: string | undefined; note?: string | undefined } = {}): Card {
   const wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";
   return {
     id: r.id, name: r.name, time: minutesText(r.minutes.prep + r.minutes.cook) + wait, cuisine: cuisineName(r), tags: tagsFor(r, m).slice(0, 2),
-    saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), planMeal: r.meals[0]!,
+    saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), art: artOf(r.id), planMeal: r.meals[0]!,
     ...(more.reason ? { reason: more.reason } : {}), ...(more.note ? { note: more.note } : {}),
   };
 }

@@ -183,10 +183,10 @@ export function search(p: Person, c: Catalogue, query = "", filters: Filters = {
     out.nothingFound = !c.recipes.length
       ? { cause: "search", message: "No recipes have been published yet.", action: "Go back" }
       : !byText.length
-      ? { cause: "search", message: `No recipes match "${query.trim()}".`, action: "Clear search" }
+      ? { cause: "search", message: `No recipes match “${query.trim()}”.`, action: "Clear search" }
       : !matching.length && byText.some(visible)
         ? { cause: "filters", message: "No recipes match these filters.", action: "Clear all filters" }
-        : { cause: "profile", message: "Matching recipes don't fit your profile.", action: "Browse recipes that fit" };
+        : { cause: "profile", message: "Matching recipes don’t fit your profile.", action: "Browse recipes that fit" };
   }
   return out;
 }

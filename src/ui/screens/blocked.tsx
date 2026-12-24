@@ -6,7 +6,7 @@ import { RemoveSaved } from "./remove-saved";
 export const BlockedScreen = ({ v }: { v: { id: string; name: string; reasons: string[]; saved: boolean } }) => (
   <>
     <Top title={v.name} back="/" />
-    <div className="mt-6 space-y-4">
+    <div className="mt-4 space-y-4">
       <Notice icon="shield"><h2 className="font-semibold">This recipe doesn’t fit your profile</h2><ul className="space-y-1">{v.reasons.map((r) => <li key={r}>{r}</li>)}</ul></Notice>
       <ButtonLink href="/profile" wide>Review my profile</ButtonLink><ButtonLink href="/discover?show=all" look="second" wide>See recipes that fit</ButtonLink>
       {v.saved && <RemoveSaved id={v.id} name={v.name} />}

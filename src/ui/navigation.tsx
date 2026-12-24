@@ -7,7 +7,7 @@ import { cx, IconButton } from "./parts";
 
 const TABS: { href: string; name: string; icon: IconName }[] = [
   { href: "/", name: "Home", icon: "home" }, { href: "/discover", name: "Discover", icon: "search" }, { href: "/kitchen", name: "Kitchen", icon: "kitchen" },
-  { href: "/plan", name: "Plan", icon: "plan" }, { href: "/cookbook", name: "Cookbook", icon: "book" },
+  { href: "/plan", name: "Plan", icon: "plan" }, { href: "/cookbook", name: "Cookbook", icon: "cookbook" },
 ];
 const tabOf = (path: string) => TABS.find((t) => (t.href === "/" ? path === "/" : path === t.href || path.startsWith(`${t.href}/`)))?.href;
 
@@ -74,9 +74,10 @@ function Tabs() {
                 router.push(place?.url ?? t.href, { scroll: !place });
               }}
               className={cx("flex h-full flex-col items-center justify-center gap-0.5", active === t.href ? "font-semibold text-ink" : "text-muted")}>
-              <Icon name={t.icon} filled={active === t.href && t.icon !== "search"} />
+              <span className={cx("flex w-full max-w-14 justify-center rounded-round py-1 transition-colors duration-150", active === t.href && "bg-haldi")}>
+              <Icon name={t.icon} /></span>
               {/* Capped so five names still fit when text is enlarged. */}
-              <span className={cx("text-tab leading-tight", active === t.href && "underline underline-offset-4")}>{t.name}</span>
+              <span className="text-tab leading-tight">{t.name}</span>
             </Link>
           </li>
         ))}
@@ -94,10 +95,21 @@ export function useBack(fallback: string) {
 export const BackButton = ({ fallback }: { fallback: string }) => <IconButton icon="back" label="Back" onClick={useBack(fallback)} />;
 export function Top({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-10 -mx-4 flex min-h-14 items-center gap-1 border-b border-line bg-surface px-2 py-1">
+    <header className="sticky top-0 z-10 -mx-4 flex min-h-16 items-center gap-1 bg-surface px-2 py-1.5">
       {back ? <BackButton fallback={back} /> : <span className="w-2" />}
       <h1 className="min-w-0 flex-1 text-title font-semibold">{title}</h1>{children}
     </header>
+  );
+}
+
+/** The top of a tab's first screen, with the way to the profile (PRD 4.1). */
+export function TabTop({ title, children }: { title: ReactNode; children?: ReactNode }) {
+  const { initial } = useAppInfo();
+  return (
+    <header className="pt-5">{/* With very large text the picture moves above the title, instead of squeezing it. */}<div className="flex flex-wrap-reverse items-end justify-end gap-3">
+      <h1 className="max-w-full min-w-min flex-1 text-display font-semibold">{title}</h1>
+      <Link href="/profile" aria-label="Your profile" className="flex size-11 shrink-0 items-center justify-center rounded-round bg-accent font-semibold text-on-accent">{initial}</Link>
+    </div>{children}</header>
   );
 }
 
@@ -144,7 +156,7 @@ export function Seen({ kind, recipes }: { kind: "shown" | "opened" | "kitchen_ma
   return null;
 }
 
-export interface AppInfo { days: { date: string; label: string }[]; meals: { value: string; label: string }[]; servings: number; today: string }
+export interface AppInfo { days: { date: string; label: string }[]; meals: { value: string; label: string }[]; servings: number; today: string; initial: string }
 const Info = createContext<AppInfo | null>(null);
 export const AppInfoProvider = ({ value, children }: { value: AppInfo; children: ReactNode }) => <Info value={value}>{children}</Info>;
 export const useAppInfo = () => { const i = useContext(Info); if (!i) throw new Error("App details are missing"); return i; };

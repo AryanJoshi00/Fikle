@@ -29,8 +29,8 @@ export default async function ChoosePage({ searchParams }: PageProps<"/plan/choo
   return (
     <>
       <Top title={dish ? "Choose a replacement" : `Add to ${meal}`} back="/plan" />
-      <p className="mt-3 text-muted">{dayText(date)}</p>
-      <nav aria-label="Where to look" className="mt-2 flex flex-wrap border-b border-line">{TABS.map(([t, l]) => <Link key={t} replace href={here({ tab: t })} aria-current={tab === t ? "page" : undefined} className={cx("flex min-h-12 flex-1 items-center justify-center border-b-2 px-2", tab === t ? "border-accent font-semibold" : "border-transparent text-muted")}>{l}</Link>)}</nav>
+      <p className="pl-12 text-muted">{dayText(date)}</p>
+      <nav aria-label="Where to look" className="mt-4 flex flex-wrap gap-1 rounded-control bg-soft p-1">{TABS.map(([t, l]) => <Link key={t} replace href={here({ tab: t })} aria-current={tab === t ? "page" : undefined} className={cx("flex min-h-11 flex-1 items-center justify-center rounded-control px-2", tab === t ? "bg-accent font-semibold text-on-accent" : "text-muted")}>{l}</Link>)}</nav>
       {tab === "search" && (
         <form role="search" action="/plan/choose" className="mt-4 flex gap-2">{Object.entries({ ...(dish ? { replace: dish.id } : { date, meal }), tab: "search" }).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
           <input type="search" name="q" defaultValue={q} aria-label="Search recipes" placeholder="Recipe, ingredient or cuisine" className={input} /><Button type="submit">Search</Button></form>

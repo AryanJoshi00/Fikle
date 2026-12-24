@@ -4,6 +4,7 @@ import { kitchenResults, suggestible } from "@/domain/ranking";
 import type { Me } from "@/server/app";
 import { matchCard, nameOf } from "@/server/views";
 import { Empty, Section } from "@/ui/parts";
+import { cardRow } from "@/ui/recipes";
 import { MatchRow } from "./kitchen";
 
 /** The three groups, used by K5 and K6. */
@@ -14,10 +15,10 @@ export function Matches({ m, person }: { m: Me; person: Person }) {
   if (groups.every(([, , g]) => !g.length)) return <Empty title="No matches yet">{useful.length ? <p>These would open up the most recipes: {useful.join(", ")}.</p> : <p>Try adding more ingredients.</p>}</Empty>;
   return (
     <>
-      <nav aria-label="Groups" className="mt-4 flex flex-wrap gap-2">{groups.map(([t, , g], i) => <a key={t} href={`#group-${i}`} className="inline-flex min-h-11 items-center rounded-round border border-edge px-4">{t} ({g.length})</a>)}</nav>
+      <nav aria-label="Groups" className="mt-4 flex flex-wrap gap-2">{groups.map(([t, , g], i) => <a key={t} href={`#group-${i}`} className="inline-flex min-h-11 items-center gap-2 rounded-round bg-tint px-4 font-semibold text-accent">{t} <span className="font-normal">{g.length}</span></a>)}</nav>
       <p className="mt-3 text-small text-muted">Assumes basics like salt, oil and common spices.</p>
       {groups.map(([title, hint, g], i) => (
-        <Section key={title} id={`group-${i}`} title={title}><p className="-mt-3 mb-3 text-muted">{hint}</p>{g.length ? <ul className="space-y-3">{g.map((c) => <li key={c.recipe.id}><MatchRow card={matchCard(c, m)} /></li>)}</ul> : <p className="text-muted">None right now.</p>}</Section>
+        <Section key={title} id={`group-${i}`} title={title}><p className="-mt-2 mb-4 text-muted">{hint}</p>{g.length ? <ul className="space-y-5">{g.map((c) => <li key={c.recipe.id} className={cardRow}><MatchRow card={matchCard(c, m)} /></li>)}</ul> : <p className="text-muted">None right now.</p>}</Section>
       ))}
     </>
   );

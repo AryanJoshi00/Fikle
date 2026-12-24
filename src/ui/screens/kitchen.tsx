@@ -1,11 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { addIngredientAction, addManyAction, addMissingAction, addNoteAction, chooseStaplesAction, editIngredientAction, finishIngredientAction, removeIngredientAction, removeNoteAction, restoreIngredientAction } from "@/actions/food";
 import type { FoodOption, MatchCard } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { useAppInfo } from "@/ui/navigation";
-import { Button, ButtonLink, ChipButton, Choice, Choices, FieldError, IconButton, input, Row, Section } from "@/ui/parts";
+import { Button, cx, ChipButton, Choice, Choices, FieldError, IconButton, input, Row, Section, textLink } from "@/ui/parts";
 import { FoodPicker } from "@/ui/food-picker";
 import { RecipeCard } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
@@ -58,7 +59,7 @@ function Add({ foods, items, done, setDone, onEdit }: { foods: FoodOption[]; ite
     <div className="min-h-[50dvh] space-y-4">
       <FoodPicker label="Ingredient" placeholder="For example, paneer or baingan" foods={foods} chosen={[]} onPick={(f) => void add(f)} onUnknown={(t) => void note(t)} />
       <FieldError>{error}</FieldError>
-      {(added.length > 0 || notes.length > 0) && <div><h3 className="font-semibold">Added</h3><ul>{added.map((id) => { const i = byId(id); return <Row key={id}><span className="flex-1 py-2">{i.name} <span className="text-muted">{amountText(i)}</span></span><Button look="quiet" aria-label={`Set amount for ${i.name}`} onClick={() => onEdit(i)}>Set amount</Button></Row>; })}{notes.map((n) => <Row key={`n-${n}`}><span className="flex-1 py-2">{n} <span className="text-muted">(note, not used for matching)</span></span></Row>)}</ul></div>}
+      {(added.length > 0 || notes.length > 0) && <div><h3 className="font-semibold">Added</h3><ul>{added.map((id) => { const i = byId(id); return <Row key={id}><span className="flex-1 py-2">{i.name} <span className="text-muted">{amountText(i)}</span></span><Button look="quiet" className="px-0!" aria-label={`Set amount for ${i.name}`} onClick={() => onEdit(i)}>Set amount</Button></Row>; })}{notes.map((n) => <Row key={`n-${n}`}><span className="flex-1 py-2">{n} <span className="text-muted">(note, not used for matching)</span></span></Row>)}</ul></div>}
       <Button wide onClick={() => close()}>Done</Button>
     </div>
   );
@@ -73,11 +74,11 @@ export function KitchenList({ items, staples, notes, foods }: { items: Item[]; s
   const current = sheet?.item && (items.find((i) => i.id === sheet.item!.id) ?? sheet.item);
   return (
     <>
-      <Button look="second" wide icon="plus" className="mt-4" aria-haspopup="dialog" onClick={() => { setDone({ foods: [], notes: [] }); setSheet({ step: "add", adding: true }); }}>Add ingredients</Button>
+      <Button wide icon="plus" className="mt-6" aria-haspopup="dialog" onClick={() => { setDone({ foods: [], notes: [] }); setSheet({ step: "add", adding: true }); }}>Add ingredients</Button>
       {[...new Set(here.map((i) => i.category))].map((c) => (
-        <Section key={c} title={c}><ul>{here.filter((i) => i.category === c).map((i) => (
-          <Row key={i.id}><button type="button" aria-haspopup="dialog" className="flex min-h-11 flex-1 flex-wrap items-center gap-x-3 text-left" onClick={() => setSheet({ step: "edit", item: i, adding: false })}><span className="flex-1">{i.name}</span><span className="text-muted">{amountText(i)}</span><span className="text-small underline underline-offset-4">Edit</span></button></Row>))}</ul></Section>))}
-      <Section title="Staples you keep" action={<ButtonLink look="quiet" href="/kitchen/staples">Edit staples</ButtonLink>}><p className="text-muted">{staples.join(", ") || "None ticked yet."}</p></Section>
+        <Section key={c} title={c}><ul className="flex flex-wrap gap-2">{here.filter((i) => i.category === c).map((i) => (
+          <li key={i.id} className="max-w-full"><ChipButton aria-haspopup="dialog" onClick={() => setSheet({ step: "edit", item: i, adding: false })}><span className="min-w-0 font-semibold">{i.name}</span>{i.quantity !== undefined && <span className="shrink-0 text-muted">{amountText(i)}</span>}<span className="sr-only">Edit</span></ChipButton></li>))}</ul></Section>))}
+      <Section title="Staples you keep" action={<Link className={textLink} href="/kitchen/staples">Edit staples</Link>}><p className="text-muted">{staples.join(", ") || "None ticked yet."}</p></Section>
       {gone.length > 0 && <Section title="Finished"><ul>{gone.map((i) => (
         <Row key={i.id}><span className="flex-1 text-muted">{i.name}</span><Button look="quiet" aria-label={`I have it again: ${i.name}`} onClick={() => void run(() => finishIngredientAction(i.id, false), { done: `${i.name} is back in your kitchen` })}>I have it again</Button>
           <IconButton icon="close" label={`Remove ${i.name}`} onClick={() => void run(() => removeIngredientAction(i.id), { done: `${i.name} removed`, undo: (was) => restoreIngredientAction(was) })} /></Row>))}</ul></Section>}
@@ -96,7 +97,7 @@ export function Staples({ options, ticked, first }: { options: { id: string; nam
   return (
     <>
       <Choices legend="Staples" hideLegend>{options.map((o) => <Choice key={o.id} type="checkbox" checked={chosen.includes(o.id)} onChange={() => setChosen(chosen.includes(o.id) ? chosen.filter((c) => c !== o.id) : [...chosen, o.id])}>{o.name}</Choice>)}</Choices>
-      <Button wide className="mt-8" busy={busy} onClick={async () => { if ((await go(() => chooseStaplesAction(chosen), first ? {} : { done: "Staples saved" })).ok) router.replace("/kitchen"); }}>{first ? "Continue to my kitchen" : "Save staples"}</Button>
+      <Button wide className="sticky bottom-[calc(var(--dock)+0.75rem)] mt-8" busy={busy} onClick={async () => { if ((await go(() => chooseStaplesAction(chosen), first ? {} : { done: "Staples saved" })).ok) router.replace("/kitchen"); }}>{first ? "Continue to my kitchen" : "Save staples"}</Button>
     </>
   );
 }
@@ -106,9 +107,11 @@ export function MatchRow({ card }: { card: MatchCard }) {
   const [go, busy] = useRun(), { servings } = useAppInfo();
   return (
     <RecipeCard card={card}>
+      {/* One round tin for each thing the dish needs, filled when it is at home. The words say the same. */}
+      <span aria-hidden="true" className="mb-1.5 flex flex-wrap gap-1">{Array.from({ length: card.needed }, (_, i) => <span key={i} className={cx("size-3.5 rounded-round border-2", i < card.have ? "border-leaf bg-leaf" : "border-edge")} />)}</span>
       <p className="text-small"><strong>You have {card.have} of {card.needed}.</strong> {card.missing.length ? `Missing: ${card.missing.map((x) => x.name.toLowerCase()).join(", ")}` : "Nothing missing."}</p>
       {[...card.using, ...card.needMore].map((t) => <p key={t} className="text-small text-muted">{t}</p>)}
-      {card.missing.length > 0 && <Button look="quiet" className="-ml-4" busy={busy} aria-label={`Add missing to shopping list for ${card.name}`} onClick={() => void go(() => addMissingAction(card.id, card.missing.map((x) => x.id), servings), { done: "Added to this week’s shopping list" })}>Add missing to shopping list</Button>}
+      {card.missing.length > 0 && <Button look="second" icon="list" wide className="mt-3" busy={busy} aria-label={`Add missing to shopping list for ${card.name}`} onClick={() => void go(() => addMissingAction(card.id, card.missing.map((x) => x.id), servings), { done: "Added to this week’s shopping list" })}>Add missing to shopping list</Button>}
     </RecipeCard>
   );
 }

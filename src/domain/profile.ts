@@ -111,6 +111,6 @@ export function searchAllergy(text: string, list: IngredientList): AllergySearch
   const related = list.all().filter((i) => [i.name, ...i.aliases].some((n) => normalise(n).split(" ").some((w) => forms(w).some((x) => wanted.includes(x)))));
   return {
     recognised: false, related,
-    message: related.length ? "Choose every one that applies." : "We can't check recipes for this yet.",
+    message: related.length ? "Choose every one that applies." : "We can’t check recipes for this yet.",
   };
 }

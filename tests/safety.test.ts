@@ -113,7 +113,7 @@ describe("safety rules", () => {
     const list = new IngredientList(INGREDIENT_ROWS.map((r) => (r.id === "poppy-seeds" ? { ...r, unknown: ["sesame" as const] } : r)));
     const a = assess(dish(["poppy-seeds"]), allergicTo(["sesame"]), list);
     expect(a.status).toBe("blocked");
-    expect(a.blocks[0]!.message).toMatch(/can't confirm/);
+    expect(a.blocks[0]!.message).toMatch(/can’t confirm/);
   });
   it("blocks foods that only some brands make with an excluded food", () => {
     const a = assess(dish(["mozzarella"]), profile({ diet: { pattern: "vegetarian" } }), ingredients);
@@ -146,7 +146,7 @@ describe("safety rules", () => {
     expect(assess(recipe("thai-green-chicken-curry"), allergicTo([], ["garlic"]), ingredients).status).toBe("blocked");
     expect(statusOf(["onion"], allergicTo([], ["shallot"]))).toBe("blocked");
     expect(statusOf(["onion"], never("shallot"))).toBe("eligible");
-    expect(assess(dish(["vegetable-stock"]), never("celery"), ingredients).blocks[0]!.message).toBe("May contain celery (Vegetable stock). It's in your never-eat list.");
+    expect(assess(dish(["vegetable-stock"]), never("celery"), ingredients).blocks[0]!.message).toBe("May contain celery (Vegetable stock). It’s in your never-eat list.");
   });
   it("links one kind of fish or shellfish to sauces that don't name the kind", () => {
     for (const [id, sauce] of [["salmon", "fish-sauce"], ["rohu", "worcestershire-sauce"], ["mussels", "oyster-sauce"]] as const) {
@@ -205,7 +205,7 @@ describe("damaged or unfinished profiles are refused", () => {
   ];
   it.each(bad)("%s", (_n, input) => { expect(() => readSafetyProfile(input, ingredients)).toThrow(); });
   it("never pretends to recognise an unknown allergy", () => {
-    expect(searchAllergy("kiwi", ingredients)).toEqual({ recognised: false, related: [], message: "We can't check recipes for this yet." });
+    expect(searchAllergy("kiwi", ingredients)).toEqual({ recognised: false, related: [], message: "We can’t check recipes for this yet." });
     expect(searchAllergy("", ingredients).recognised).toBe(false);
   });
   it.each([

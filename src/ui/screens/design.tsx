@@ -4,14 +4,14 @@ import type { Card } from "@/server/views";
 import { ICON_NAMES, Icon } from "@/ui/icons";
 import { useMessages } from "@/ui/messages";
 import { Top } from "@/ui/navigation";
-import { Button, Choice, Choices, ChipButton, Empty, Field, FieldError, IconButton, input, Loading, Notice, Row, Section, Tag } from "@/ui/parts";
+import { Button, Choice, Choices, ChipButton, DietTag, Empty, Field, FieldError, IconButton, input, Loading, Notice, Reason, Row, Section, Tag } from "@/ui/parts";
 import { Problem } from "@/ui/problem";
 import { CardList, CardStrip, RecipeCard } from "@/ui/recipes";
 import { Sheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
 
-const COLOURS = [["page", "bg-page"], ["surface", "bg-surface"], ["soft", "bg-soft"], ["line", "bg-line"], ["edge", "bg-edge"], ["ink", "bg-ink"], ["muted", "bg-muted"], ["accent", "bg-accent"], ["on-accent", "bg-on-accent"], ["danger", "bg-danger"]] as const;
-const TEXT = [["heading", "text-heading"], ["title", "text-title"], ["body", "text-body"], ["small", "text-small"], ["tab", "text-tab"]] as const;
+const COLOURS = [["page", "bg-page"], ["surface", "bg-surface"], ["soft", "bg-soft"], ["tint", "bg-tint"], ["line", "bg-line"], ["edge", "bg-edge"], ["ink", "bg-ink"], ["muted", "bg-muted"], ["accent", "bg-accent"], ["on-accent", "bg-on-accent"], ["haldi", "bg-haldi"], ["haldi-soft", "bg-haldi-soft"], ["leaf", "bg-leaf"], ["leaf-soft", "bg-leaf-soft"], ["danger", "bg-danger"], ["danger-soft", "bg-danger-soft"]] as const;
+const TEXT = [["display", "text-display"], ["heading", "text-heading"], ["title", "text-title"], ["body", "text-body"], ["small", "text-small"], ["tab", "text-tab"]] as const;
 const CORNERS = [["small", "rounded-small"], ["control", "rounded-control"], ["card", "rounded-card"], ["sheet", "rounded-sheet"], ["round", "rounded-round"]] as const;
 /** Shows what a style is set to now, so it can be compared with Figma. */
 const useValues = () => {
@@ -30,13 +30,13 @@ export function DesignScreen({ cards }: { cards: Card[] }) {
       <Section title="Text">{TEXT.map(([name, look]) => <p key={name} className={look}>{name}: Paneer bhurji, ½ cup, 20 min</p>)}<p className="text-muted">muted: secondary text</p><p className="font-semibold text-danger">danger: errors and removals</p></Section>
       <Section title="Corners"><ul className="flex flex-wrap gap-3">{CORNERS.map(([name, look]) => <li key={name} className={`flex h-16 w-20 items-center justify-center border border-edge bg-soft text-small ${look}`}>{name}</li>)}</ul></Section>
       <Section title="Buttons"><div className="space-y-2">
-        <Button wide>Main</Button><Button wide look="second">Second</Button><Button wide look="quiet">Quiet</Button><Button wide look="danger">Remove</Button>
+        <Button wide>Main</Button><Button wide look="second">Second</Button><Button wide look="quiet">Quiet</Button><Button wide look="danger">Remove</Button><Button wide look="haldi">Haldi</Button>
         <div className="flex flex-wrap gap-2"><Button busy>Saving</Button><Button disabled>Off</Button><Button look="second" icon="plus">With icon</Button><IconButton icon="book" label="Save, off" /><IconButton icon="book" filled label="Save, on" /></div>
       </div></Section>
       <Section title="Choices">
         <Choices legend="Pick any">{["Chosen", "Not chosen"].map((t, i) => <Choice key={t} type="checkbox" defaultChecked={!i}>{t}</Choice>)}<Choice type="checkbox" disabled>Off</Choice></Choices>
         <div className="mt-4"><Choices legend="Pick one" stacked><Choice type="radio" name="one" card defaultChecked hint="With a short explanation">Chosen card</Choice><Choice type="radio" name="one" card hint="With a short explanation">Other card</Choice></Choices></div>
-        <div className="mt-4 flex flex-wrap items-center gap-2"><ChipButton>Chip</ChipButton><ChipButton remove>Removable</ChipButton><Tag>Tag</Tag></div>
+        <div className="mt-4 flex flex-wrap items-center gap-2"><ChipButton>Chip</ChipButton><ChipButton remove>Removable</ChipButton><Tag>Tag</Tag><Tag tone="leaf">Done</Tag><Tag tone="haldi">Notice</Tag><DietTag>Vegetarian</DietTag><DietTag>Contains egg</DietTag><DietTag>Contains meat</DietTag><Reason>Uses 5 ingredients you have</Reason></div>
       </Section>
       <Section title="Fields"><div className="space-y-4"><Field label="Label" hint="A short hint"><input className={input} placeholder="Placeholder" /></Field><Field label="List"><select className={input}><option>First choice</option></select></Field><FieldError>What went wrong, and how to fix it.</FieldError><Servings value={n} onChange={setN} /></div></Section>
       <Section title="Notices"><div className="space-y-3"><Notice><p>Something to know.</p></Notice><Notice icon="shield"><p>Something about safety.</p></Notice></div></Section>

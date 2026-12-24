@@ -5,6 +5,7 @@ import { answerAction, becomeJainAction, editProfileAction, findAllergyAction } 
 import type { Draft, Step } from "@/domain/onboarding";
 import type { FoodRef } from "@/domain/profile";
 import type { FoodOption } from "@/server/views";
+import { Icon } from "./icons";
 import { useMessages, useRun } from "./messages";
 import { Button, ChipButton, Choice, Choices, Field, FieldError, input, Notice } from "./parts";
 import { FoodPicker } from "./food-picker";
@@ -129,7 +130,7 @@ function Tastes({ draft, lists, send, ...rest }: Props) {
       <div>
         <FoodPicker label="Ingredients you dislike" foods={lists.foods} chosen={less} onPick={(f) => { setDislikes([...dislikes, { id: f.id, never: false }]); setLikes(likes.filter((x) => x !== f.id)); }} />
         <ul className="mt-3 space-y-3">{dislikes.map((d) => { const n = lists.foods.find((f) => f.id === d.id)?.name ?? d.id; return (
-          <li key={d.id} className="rounded-card border border-line p-3">
+          <li key={d.id} className="rounded-card bg-soft p-4">
             <Choices legend={n}>
               <Choice type="radio" name={`less-${d.id}`} checked={!d.never} onChange={() => setDislikes(dislikes.map((x) => (x.id === d.id ? { ...x, never: false } : x)))}>Show less</Choice>
               <Choice type="radio" name={`less-${d.id}`} checked={d.never} onChange={() => setDislikes(dislikes.map((x) => (x.id === d.id ? { ...x, never: true } : x)))}>Never show</Choice>
@@ -138,10 +139,10 @@ function Tastes({ draft, lists, send, ...rest }: Props) {
           </li>); })}</ul>
       </div>
       {lists.cuisines.map((g) => (
-        <fieldset key={g.title}><legend className="text-title font-semibold">{g.title}</legend>
+        <fieldset key={g.title} className="min-w-0"><legend className="text-title font-semibold">{g.title}</legend>
           <div className="mt-2 divide-y divide-line">{g.options.map((o) => (
             <label key={o.value} className="flex flex-wrap items-center justify-between gap-2 py-2"><span>{o.label}</span>
-              <select className={`${input} w-auto!`} value={cuisines[o.value] ?? ""} onChange={(e) => { const next = { ...cuisines }; if (e.target.value) next[o.value] = e.target.value; else delete next[o.value]; setCuisines(next); }}>
+              <select className={`${input} w-auto! max-w-full`} value={cuisines[o.value] ?? ""} onChange={(e) => { const next = { ...cuisines }; if (e.target.value) next[o.value] = e.target.value; else delete next[o.value]; setCuisines(next); }}>
                 <option value="">Not set</option><option value="like">Like</option><option value="explore">Want to explore</option><option value="show_less">Show less</option><option value="hide">Hide</option>
               </select></label>))}</div></fieldset>))}
       <Send {...rest} onClick={() => send({ favourites: likes, showLess: dislikes.filter((d) => !d.never).map((d) => d.id), neverShow: dislikes.filter((d) => d.never).map((d) => d.id), cuisines })} />
@@ -161,7 +162,7 @@ function Cooking({ draft, lists, send, ...rest }: Props) {
       <Choices legend="What do you cook with?" hint="If you choose nothing, we assume a stove and basic pans.">{lists.equipment.map((e) => <Choice key={e.value} type="checkbox" checked={equipment.includes(e.value)} onChange={() => setEquipment(flip(equipment, e.value))}>{e.label}</Choice>)}</Choices>
       {radios("How much of a challenge?", "difficulty", lists.difficulties, difficulty, setDifficulty)}
       {radios("What kind of cooking?", "style", lists.styles, style, setStyle)}
-      <Servings label="Usually cooking for" value={servings} onChange={setServings} />
+      <div className="rounded-card bg-soft py-2 pr-2 pl-4"><Servings label="Usually cooking for" value={servings} onChange={setServings} /></div>
       <Send {...rest} onClick={() => send({ equipment: equipment.length ? equipment : null, difficulty: difficulty || null, style: style || null, servings })} />
     </div>
   );
@@ -213,4 +214,5 @@ export function EditQuestion({ step, draft, lists, foodNames }: { step: Step; dr
     </>
   );
 }
-export const SafetyBadge = () => <Notice icon="shield"><p><strong>This decides what we hide.</strong> Recipes that don’t match your answer won’t be suggested.</p></Notice>;
+const hides = <p><strong>This decides what we hide.</strong> Recipes that don’t match your answer won’t be suggested.</p>;
+export const SafetyBadge = ({ plain = false }: { plain?: boolean }) => (plain ? <div className="flex gap-2 text-small"><Icon name="shield" className="size-5 text-leaf" />{hides}</div> : <Notice icon="shield">{hides}</Notice>);

@@ -18,7 +18,7 @@ test("1. a new tester signs in, agrees and answers only what is required; it is 
   await expect(page).toHaveURL(/\/signin\?next=/);
   await page.getByLabel("Username").fill("tester1"); await page.getByLabel("Password", { exact: true }).fill("wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("That username or password doesn't match.")).toBeVisible();
+  await expect(page.getByText("That username or password doesn’t match.")).toBeVisible();
   await expect(page.getByLabel("Username")).toHaveValue("tester1");
   await signIn(page, "tester1");
   await expect(page).toHaveURL(/\/consent/); // nothing opens before agreeing
@@ -38,7 +38,7 @@ test("1. a new tester signs in, agrees and answers only what is required; it is 
   const box = page.getByLabel("Something else");
   await box.fill("dragon fruit"); await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText(/hasn’t been added/)).toBeVisible();
-  await page.getByRole("button", { name: "Check" }).click(); await expect(page.getByText("We can't check recipes for this yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Check" }).click(); await expect(page.getByText("We can’t check recipes for this yet.")).toBeVisible();
   await box.fill("nuts"); await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("checkbox", { name: "Peanuts" })).toBeChecked(); await expect(page.getByRole("checkbox", { name: "Tree nuts" })).toBeChecked();
   await page.reload(); await expect(page.getByRole("checkbox", { name: "Peanuts" })).not.toBeChecked(); // not saved until Continue
@@ -221,7 +221,7 @@ test("8. Home, hiding, tabs, Back, settings and feedback", async ({ page }) => {
   await page.goto("/discover?sort=az"); await expect(page.getByRole("article").filter({ hasText: lead })).toContainText("Hidden by you");
   await page.goto("/profile/hidden"); await page.getByRole("button", { name: `Show again: ${lead}` }).click(); await expect(page.getByText("No hidden recipes")).toBeVisible();
   // NAV-01 and NAV-02
-  await page.goto("/discover?sort=az"); await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(100); await tab(page, "Cookbook"); await expect(page.getByRole("heading", { name: "Cookbook" })).toBeVisible();
+  await page.goto("/discover?sort=az"); await expect(page.locator("main article").nth(8)).toBeVisible(); await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(100); await tab(page, "Cookbook"); await expect(page.getByRole("heading", { name: "Cookbook" })).toBeVisible();
   await tab(page, "Discover"); await expect(page).toHaveURL(/sort=az/); await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
   // The same on a slow connection, where the page takes a few seconds to arrive.
   await tab(page, "Cookbook"); await expect(page.getByRole("heading", { name: "Cookbook" })).toBeVisible(); await page.route("**/discover*", async (r) => { await new Promise((ok) => setTimeout(ok, 3000)); await r.continue(); });
@@ -242,11 +242,11 @@ test("9. a lost connection: nothing typed is lost, failed changes go back, and T
   await onboard(page, "tester9");
   await page.goto("/recipe/chole"); const save = page.getByRole("button", { name: "Save Punjabi Chole" });
   await context.setOffline(true); await expect(page.getByText("No connection. You can keep reading this page.")).toBeVisible();
-  await save.click(); await says(page, "No connection. Your change wasn't saved."); await expect(save).toHaveAttribute("aria-pressed", "false"); // QLT-10
+  await save.click(); await says(page, "No connection. Your change wasn’t saved."); await expect(save).toHaveAttribute("aria-pressed", "false"); // QLT-10
   await context.setOffline(false); await expect(page.getByText("You can keep reading")).toHaveCount(0); await page.getByRole("button", { name: "Try again" }).click(); await says(page, "Saved to Cookbook"); await expect(save).toHaveAttribute("aria-pressed", "true");
   await page.goto("/profile/feedback"); await page.getByLabel("Your message").fill("Typed on a train"); await context.setOffline(true); await page.getByRole("button", { name: "Send feedback" }).click(); await expect(page.getByRole("alert").filter({ hasText: "No connection" })).toBeVisible(); await expect(page.getByLabel("Your message")).toHaveValue("Typed on a train");
   await context.setOffline(false); await page.getByRole("button", { name: "Send feedback" }).click(); await says(page, "Thank you");
-  await page.goto("/profile/edit/allergies"); await choose(page, "Milk"); await context.setOffline(true); await page.getByRole("button", { name: "Save", exact: true }).click(); await says(page, "wasn't saved"); await expect(page.getByRole("checkbox", { name: "Milk" })).toBeChecked(); await context.setOffline(false);
+  await page.goto("/profile/edit/allergies"); await choose(page, "Milk"); await context.setOffline(true); await page.getByRole("button", { name: "Save", exact: true }).click(); await says(page, "wasn’t saved"); await expect(page.getByRole("checkbox", { name: "Milk" })).toBeChecked(); await context.setOffline(false);
   await page.goto("/profile"); await expect(page.locator("main")).toContainText("No allergies"); // and nothing half-saved
 
   // Cooking step by step needs no connection once it is open, and a reload does not lose the place.

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { addDays, weekStart } from "@/domain/dates";
 import { WEEKS_EITHER_SIDE } from "@/domain/plan";
 import { copyText, type ShoppingItem } from "@/domain/shopping";
@@ -7,9 +6,8 @@ import { me } from "@/server/app";
 import { asAccount } from "@/server/db";
 import { shoppingList, shoppingWeek } from "@/server/service";
 import { nameOf, weekText } from "@/server/views";
-import { Icon } from "@/ui/icons";
 import { Seen, Top } from "@/ui/navigation";
-import { ButtonLink, Empty } from "@/ui/parts";
+import { ButtonLink, Empty, WeekNav } from "@/ui/parts";
 import { ShoppingScreen, type Line } from "@/ui/screens/shopping";
 import { CatchUp } from "@/ui/catch-up";
 
@@ -24,15 +22,10 @@ export default async function Shopping({ searchParams }: PageProps<"/plan/shoppi
     added: week === now && state.extras.some((e) => e.ingredient === i.ingredient),
   });
   const empty = !list.main.length && !list.pleaseCheck.length && !list.makeSureYouHave.length && !list.covered.length;
-  const arrow = "flex size-11 items-center justify-center";
   return (
     <>
       <Top title="Shopping list" back="/plan" />
-      <div className="mt-2 flex items-center">
-        {week > now ? <Link aria-label="Previous week" className={arrow} href={`/plan/shopping?week=${addDays(week, -7)}`}><Icon name="back" /></Link> : <span className={arrow} />}
-        <p className="flex-1 text-center"><span className="block font-semibold">{weekText(week)}</span><span className="text-small text-muted">{week === now ? "From today to Sunday" : "Everything planned that week"}</span></p>
-        {week < addDays(now, 7 * WEEKS_EITHER_SIDE) ? <Link aria-label="Next week" className={arrow} href={`/plan/shopping?week=${addDays(week, 7)}`}><Icon name="next" /></Link> : <span className={arrow} />}
-      </div>
+      <WeekNav title={weekText(week)} {...(week > now ? { previous: `/plan/shopping?week=${addDays(week, -7)}` } : {})} {...(week < addDays(now, 7 * WEEKS_EITHER_SIDE) ? { next: `/plan/shopping?week=${addDays(week, 7)}` } : {})}>{week === now ? "From today to Sunday" : "Everything planned that week"}</WeekNav>
       {empty && <Empty title="Nothing to buy yet" action={<ButtonLink href={`/plan?week=${week}`}>Go to the plan</ButtonLink>}>Plan some meals and their ingredients will appear here.</Empty>}
       <ShoppingScreen key={week} list={{
         week, main: list.main.map((g) => ({ category: g.category, items: g.items.map(line) })), check: list.pleaseCheck.map(line), basics: list.makeSureYouHave.map(line),

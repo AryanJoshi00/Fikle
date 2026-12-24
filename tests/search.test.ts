@@ -81,7 +81,7 @@ describe("filters", () => {
 describe("results", () => {
   it("names the cause when nothing is found", () => {
     const nut = person({ safety: allergicTo(["peanut"]) });
-    expect(search(person(), c, "zzzz").nothingFound).toMatchObject({ cause: "search", message: 'No recipes match "zzzz".' });
+    expect(search(person(), c, "zzzz").nothingFound).toMatchObject({ cause: "search", message: 'No recipes match “zzzz”.' });
     expect(search(person(), c, "tofu", { meal: ["breakfast"] }).nothingFound?.cause).toBe("filters");
     expect(search(nut, c, "tofu").nothingFound?.cause).toBe("profile");
     expect(search(nut, c, "tofu", { meal: ["breakfast"] }).nothingFound?.cause).toBe("profile");

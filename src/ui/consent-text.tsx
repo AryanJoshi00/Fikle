@@ -1,7 +1,7 @@
 /** The pilot notice (CON-01, CON-02). Shown before onboarding and again in the profile (SET-07). Changing it needs a new CONSENT_VERSION. */
 export function ConsentText({ contact }: { contact: string }) {
   return (
-    <div className="space-y-5 [&_h2]:font-semibold">
+    <div className="space-y-5 [&_h2]:text-title [&_h2]:font-semibold">
       <p>Fickle is a small test with 10 people. Please read this before you start.</p>
       <div><h2>What we store</h2><p>Your first name, your food profile, your kitchen, saved recipes, plans and shopping lists, your ratings, any feedback you send, and which recipes you were shown, opened or cooked.</p></div>
       <div><h2>Some of it can be sensitive</h2><p>Diet and allergy answers may reveal health information or religious practice. We use them only to choose recipes for you.</p></div>

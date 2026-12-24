@@ -85,7 +85,7 @@ export function RunningTimers({ use }: { use: Timers }) {
       <ul className="space-y-2">{use.timers.map((t) => {
         const over = t.endsAt <= use.now, name = `${minutesLabel(t.minutes)} timer, step ${t.step}`;
         return (
-          <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-card border border-edge bg-soft py-1 pr-1 pl-4">
+          <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-control bg-tint py-1 pr-1 pl-4">
             <Icon name="clock" className="size-5" />
             {over ? <p role="alert" className="min-w-0 flex-1 py-2 font-semibold">Time’s up: {name}</p>
               : <p className="min-w-0 flex-1 py-2"><span role="timer" aria-label={`${name}, time left`} className="text-title font-semibold tabular-nums">{clockText((t.endsAt - use.now) / 1000)}</span> <span className="text-small text-muted">Step {t.step}</span></p>}

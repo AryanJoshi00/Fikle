@@ -25,10 +25,10 @@ export default async function Question({ params }: PageProps<"/start/[step]">) {
   const q = QUESTION[step], safety = SAFETY_STEPS.includes(step), optional = OPTIONAL_STEPS.includes(step);
   return (
     <main className="px-4">
-      <StepTop at={at + 1} of={steps.length + 1} back={at ? `/start/${steps[at - 1]}` : undefined} />
-      <h1 className="mt-6 text-heading font-semibold">{q.title}</h1>
-      {q.help && <p className="mt-2 text-muted">{q.help}</p>}
-      <div className="mt-6 space-y-6">{safety ? <SafetyBadge /> : <p className="text-small text-muted">Optional. You can change this at any time.</p>}<StartQuestion key={step} step={step} draft={draft} lists={questionLists(x)} optional={optional} /></div>
+      <StepTop at={at + 1} of={steps.length + 1} back={at ? `/start/${steps[at - 1]}` : undefined} safety={safety} title={q.title}>
+        {q.help && <p>{q.help}</p>}{safety ? <SafetyBadge plain /> : <p className="text-small">Optional. You can change this at any time.</p>}
+      </StepTop>
+      <div className="mt-6"><StartQuestion key={step} step={step} draft={draft} lists={questionLists(x)} optional={optional} /></div>
       <CatchUp />
     </main>
   );
