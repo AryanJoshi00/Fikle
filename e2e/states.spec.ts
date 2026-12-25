@@ -2,10 +2,10 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { createAccount } from "../src/server/accounts.ts";
 import { migrate, openOnline } from "../src/server/db.ts";
-import { choose, onboard, tab } from "./helpers";
+import { calm, choose, expect, onboard, tab, test } from "./helpers";
 
 const tidy = async (page: Page, name: string) => {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
@@ -67,7 +67,7 @@ test("online: drafts stay hidden, and losing the database shows an error, never 
     for (const s of [app.stdout!, app.stderr!]) s.on("data", (d) => { log += d; });
     await expect.poll(() => fetch(`${at}/api/ping`).then((r) => r.status, () => 0), { timeout: 30_000 }).toBe(204);
     const start = async (name: string) => {
-      const page = await (await browser.newContext({ baseURL: at, viewport: { width: 360, height: 740 } })).newPage();
+      const page = calm(await (await browser.newContext({ baseURL: at, viewport: { width: 360, height: 740 } })).newPage());
       await page.goto("/signin"); await page.getByText("Trouble signing in?").click(); await expect(page.getByText(/Asha/).first()).toBeVisible(); // ACC-07
       await page.getByLabel("Username").fill(name); await page.getByLabel("Password", { exact: true }).fill(password); await page.getByRole("button", { name: "Sign in" }).click();
       await page.getByRole("button", { name: "I agree" }).click(); await choose(page, "Vegetarian"); await page.getByRole("button", { name: "Continue" }).click(); await expect(page.getByRole("heading", { name: "Any allergies?" })).toBeVisible();

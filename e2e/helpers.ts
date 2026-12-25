@@ -1,5 +1,27 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, test as base, type Page, type Request } from "@playwright/test";
+
+/**
+ * Before typing an address, reloading or going back, waits until the page has finished what it was doing, as a person would.
+ * Cutting a page off in the middle of a request makes the browser drop one of the two, which says nothing about Fickle.
+ * Taps inside the app are never held back. For a quick Back, call history.back() in the page.
+ */
+export function calm(page: Page) {
+  const open = new Set<Request>(), over = (r: Request) => { open.delete(r); };
+  page.on("request", (r) => { open.add(r); }); page.on("requestfinished", over); page.on("requestfailed", over);
+  const settled = async () => {
+    const until = Date.now() + 5000;
+    for (let quiet = 0; quiet < 5 && Date.now() < until; quiet = open.size ? 0 : quiet + 1) await new Promise((ok) => setTimeout(ok, 50));
+    open.clear(); // a request a test holds back on purpose
+  };
+  const { goto, reload, goBack } = page;
+  page.goto = async (...a) => { await settled(); return goto.apply(page, a); };
+  page.reload = async (...a) => { await settled(); return reload.apply(page, a); };
+  page.goBack = async (...a) => { await settled(); return goBack.apply(page, a); };
+  return page;
+}
+export const test = base.extend({ context: async ({ context }, use) => { context.on("page", calm); await use(context); } });
+export { expect };
 
 const { accounts } = JSON.parse(readFileSync("db/local-accounts.json", "utf8")) as { accounts: { username: string; password: string }[] };
 /** Each test uses its own tester, so tests can run side by side. */

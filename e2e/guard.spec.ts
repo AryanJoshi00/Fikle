@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { choose, halfLoaded, signIn } from "./helpers";
+import { choose, expect, halfLoaded, signIn, test } from "./helpers";
 
 test.describe.configure({ mode: "serial" }); // they share the internal account
 

@@ -1,15 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes } from "../src/catalogue.ts";
-import { halfLoaded, choose, onboard, signIn, tab } from "./helpers";
+import { calm, choose, expect, halfLoaded, onboard, signIn, tab, test } from "./helpers";
 
 const recipes = loadAllRecipes();
 const daysFrom = (n: number) => new Date(Date.now() + n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const today = daysFrom(0);
 const undo = (p: Page) => p.getByRole("button", { name: "Undo" }).click();
 const says = (p: Page, text: string | RegExp) => expect(p.getByRole("status").filter({ hasText: text })).toBeVisible();
-const listed = async (p: Page) => [...new Set(await p.locator('main a[href^="/recipe/"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")!.slice(8))))];
+/** The recipes on the page, once it has loaded: a page still loading has none, and must not pass for one that hides them. */
+const listed = async (p: Page) => { await expect(p.getByText("Loading", { exact: true })).toHaveCount(0); return [...new Set(await p.locator('main a[href^="/recipe/"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")!.slice(8))))]; };
 /** Everything the browser received for a page, not only what is visible. */
 const source = async (p: Page, url: string) => (await p.request.get(url)).text();
 
@@ -62,7 +63,7 @@ test("1. a new tester signs in, agrees and answers only what is required; it is 
   await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Asha$/ })).toBeVisible();
   await page.goto("/start/diet"); await expect(page).toHaveURL(/:\d+\/$/);
 
-  const phone = await (await browser.newContext()).newPage();
+  const phone = calm(await (await browser.newContext()).newPage());
   await phone.goto("/recipe/gujarati-dal"); await signIn(phone, "tester1"); // NAV-05: back to the link after signing in
   await expect(phone.getByRole("heading", { level: 1 })).toHaveText("Gujarati Dal");
   await phone.goto("/profile"); await expect(phone.locator("main")).toContainText("Brinjal");
@@ -290,14 +291,15 @@ test("11. Back always leads somewhere sensible, however the page was reached", a
   await page.goBack(); expect(at()).not.toContain("edit");
   // Back returns to the same place on the page, not to the top.
   await page.waitForLoadState("networkidle"); await page.goto("/discover?show=all"); const far = page.getByRole("link", { name: /Upma/ }).first(); await far.scrollIntoViewIfNeeded(); const y = await page.evaluate(() => scrollY); expect(y).toBeGreaterThan(500);
-  await far.click(); await page.waitForURL(/recipe/); await page.goBack(); await expect.poll(() => page.evaluate(() => Math.round(scrollY / 100))).toBe(Math.round(y / 100));
+  // Also when going back at once, while the recipe is still settling.
+  for (let i = 0; i < 3; i++) { await far.click(); await page.waitForURL(/recipe/); await page.evaluate(() => history.back()); await page.waitForURL(/show=all/); await page.waitForTimeout(700); await expect.poll(() => page.evaluate(() => Math.round(scrollY / 100))).toBe(Math.round(y / 100)); }
   // Dates that do not exist, or cannot be planned, lead to the plan.
   for (const date of ["2026-99-99", "2020-01-01", "2099-01-01", "x"]) { await page.goto(`/plan/choose?date=${date}&meal=dinner`); await expect(page).toHaveURL(/\/plan$/); }
   await expect(d).toHaveCount(0);
 });
 
 test("10. every screen: accessible, fits 360 px, and works at 200% text size", async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000); // dozens of screens, each checked three ways
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   const check = async (name: string, axe = true) => {
     await page.evaluate(() => window.scrollTo(0, 0)); // nothing half-hidden behind a bar
