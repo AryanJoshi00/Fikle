@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.2 |
+| Version | 1.1.3 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -96,7 +96,7 @@ The MVP is the complete version the 10 testers use.
 
 | Area | Included | Not included |
 |---|---|---|
-| Accounts | 10 predefined tester accounts plus 1 internal account | Public sign-up, password reset, social login |
+| Accounts | 10 predefined tester accounts plus 2 admin accounts | Public sign-up, password reset, social login |
 | Profile | Diet, Jain exclusions, allergies, never-eat foods, likes, cuisines, equipment, default servings, nutrition preference | Separate profiles for household members |
 | Recipes | 66 curated recipes (40 is the launch minimum) with step-by-step cooking, timers, scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
 | Discovery | Home suggestions, search, filters, Surprise me | Opaque machine learning |
@@ -191,7 +191,7 @@ The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Eve
 
 ### 5.1 Accounts
 
-- **ACC-01** Exactly 10 tester accounts and 1 internal account are created in advance. There is no sign-up.
+- **ACC-01** Exactly 10 tester accounts and 1 admin account, `aj`, are created in advance. Admins see the same app as testers and are left out of the pilot results. There is no sign-up.
 - **ACC-02** Each tester receives a unique username and a random password privately.
 - **ACC-03** Passwords never appear in the app's code, repository, web page or logs.
 - **ACC-04** A person stays signed in for 30 days on that device or until they sign out.
@@ -626,7 +626,7 @@ While a recipe has no photo:
 | App | Next.js and TypeScript | Suits a mobile web app with server-side safety checks |
 | Styling | Tailwind CSS, with every value in one file, `app/theme.css`, described in 17.1 | Design and code share the same values |
 | Recipes | Structured files in the project, checked automatically | Easy to review; no admin panel needed |
-| Accounts and personal data | Supabase's Postgres database, with 11 accounts created by script. Fickle does its own sign-in, because testers have usernames and not email addresses | See decision DEC-14 |
+| Accounts and personal data | Supabase's Postgres database, with 12 accounts created by script. Fickle does its own sign-in, because testers have usernames and not email addresses | See decision DEC-14 |
 | Test copy | The same database running inside the app on the owner's computer, with made-up accounts | Everything can be tried before anything is online |
 | Hosting | Vercel | Simple publishing for Next.js |
 
@@ -863,6 +863,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.3 | 25 December 2026 | Made exact: ACC-01, with two admin accounts instead of one internal account |
 | 1.1.2 | 25 December 2026 | Fickle is online for the pilot, with no recipes published yet. New rule: TEC-12. The pilot contact is chosen |
 | 1.1.1 | 25 December 2026 | Full check of the finished app against this PRD. New rules: NAV-06, RCP-11, PLN-11 and TEC-11. Made exact: ACC-06, PLN-07 and SHP-10. Order of work (15.1) and older design decisions now agree with DEC-27. Times, wording or spice amounts corrected in 11 recipes |
 | 1.1.0 | 25 December 2026 | Every screen designed (DEC-27), with a drawing for each dish (CNT-09). 17.1 rewritten to describe the look. No rule or behaviour changed |
