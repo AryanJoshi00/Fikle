@@ -44,6 +44,7 @@ variations:
   - "Add chopped spinach or bottle gourd with the tomato."
   - "If you eat root vegetables, add diced carrot and potato."
 serveWith: ["Curd", "Gujarati kadhi", "Roasted papad", "Pickle"]
+goesWith: [gujarati-kadhi, bhindi-sabzi]
 safetyNotes:
   - "Rice left at room temperature can cause food poisoning even after reheating. Chill leftovers promptly."
 videos: []

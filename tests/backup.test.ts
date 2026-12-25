@@ -7,7 +7,7 @@ import * as s from "../src/server/service.ts";
 import { catalogue } from "./helpers.ts";
 
 const NOW = Date.UTC(2027, 0, 20, 6), all = catalogue(loadAllRecipes());
-const tables = ["profiles", "kitchens", "saved_recipes", "recipe_feedback", "plan_entries", "shopping_weeks", "events", "tester_feedback"];
+const tables = ["profiles", "kitchens", "saved_recipes", "recipe_feedback", "plan_entries", "shopping_weeks", "events", "tester_feedback", "recipe_notes"];
 
 /** Saved through the driver used online, in a database that keeps a different time zone, and restored into a local one. */
 describe("backups (TEC-13)", () => {
@@ -30,6 +30,7 @@ describe("backups (TEC-13)", () => {
       await asAccount(live, id, async (q) => {
         await q("insert into fickle.saved_recipes (account_id, recipe_id) values ($1, 'chole')", [id]);
         await q("insert into fickle.recipe_feedback (account_id, recipe_id, rating, rating_reason) values ($1, 'chole', 'loved', 'It’s “great” 🍛 \\ \n यम')", [id]);
+        await q("insert into fickle.recipe_notes (account_id, recipe_id, note) values ($1, 'chole', 'Less salt\n“kids” 🍛')", [id]);
         await q("insert into fickle.plan_entries (id, account_id, date, meal, recipe_id, servings, position) values (gen_random_uuid(), $1, '2027-01-20', 'dinner', 'chole', 4, 0)", [id]);
         await q("insert into fickle.shopping_weeks (account_id, week, state) values ($1, '2027-01-18', '{\"own\":[null,1.25,\"x\"]}')", [id]);
         await q("insert into fickle.tester_feedback (account_id, type, message, screen, app_version) values ($1, 'idea', 'More snacks', '/', '0')", [id]);
@@ -66,6 +67,20 @@ describe("backups (TEC-13)", () => {
     expect(sameRecords(await takeBackup(live, NOW), backup)).toBe(true);
     for (const t of ["", "null", "[]", "{", "{\"format\":1}", JSON.stringify({ ...backup, tables: { accounts: [] } })]) expect(() => readBackup(t), t).toThrow(/isn't a complete/);
   });
+  it("copies a database from before notes and reminders existed, and restores that copy into today's", async () => {
+    const old = await openLocal(), later = await openLocal();
+    try {
+      for (const d of [old, later]) await migrate(d);
+      await createAccount(old, { username: "early", firstName: "E", password: "x", role: "tester" });
+      await old.exec("drop table fickle.recipe_notes; alter table fickle.kitchens drop column spices_seen; alter table fickle.plan_entries drop column started_for; delete from public.fickle_migrations where name like '003%'");
+      const taken = await takeBackup(old, NOW), { recipe_notes: _, ...without } = taken.tables;
+      for (const b of [taken, { ...taken, tables: without }]) {
+        const read = readBackup(JSON.stringify(b)); await restoreBackup(later, read);
+        expect(sameRecords(await takeBackup(later, NOW), read)).toBe(true);
+      }
+      await expect(async () => readBackup(JSON.stringify({ ...backup, tables: without }))).rejects.toThrow(/isn't a complete/);
+    } finally { await old.close(); await later.close(); }
+  }, 30_000);
   it("refuses to run if a new table was forgotten", async () => {
     await spare.exec("create table fickle.new_thing (a int)"); await expect(takeBackup(spare, NOW)).rejects.toThrow(/new_thing/); await spare.exec("drop table fickle.new_thing");
   });

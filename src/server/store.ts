@@ -10,21 +10,27 @@ import type { Query } from "./db.ts";
 
 /** Reading and writing one person's records. Always called through asAccount, so rows are already limited to them. */
 
-export interface Loaded { person: Person; plan: Plan; staplesSeen: boolean; homeOrder: DayOrder | undefined }
+export interface Loaded { person: Person; plan: Plan; staplesSeen: boolean; homeOrder: DayOrder | undefined;
+  /** False until this person has seen whole spices on the staples list (KIT-05). */ spicesSeen: boolean;
+  /** Their own notes, by recipe (RCP-12). */ recipeNotes: Record<string, string>;
+  /** What "start ahead" reminders were ticked off for, from `startedKey` (HOM-11). */ started: ReadonlySet<string> }
 
 interface Row {
-  safety: unknown; tastes: unknown; home_order: DayOrder | null; items: unknown; staples: unknown; notes: unknown; staples_seen: boolean;
+  safety: unknown; tastes: unknown; home_order: DayOrder | null; items: unknown; staples: unknown; notes: unknown; staples_seen: boolean; spices_seen: boolean;
+  recipe_notes: Record<string, string>; started: string[];
   saved: string[]; cooked: { r: string; at: number }[]; plan: PlannedDish[];
-  feedback: { r: string; rating: Rating | null; never: boolean; notNow: number | null; shown: number | null }[];
+  feedback: { r: string; rating: Rating | null; reason: string | null; never: boolean; notNow: number | null; shown: number | null }[];
 }
 const MS = (column: string) => `(extract(epoch from ${column}) * 1000)::float8`;
-const LOAD = `select p.safety, p.tastes, p.home_order, k.items, k.staples, k.notes, k.staples_seen,
+const LOAD = `select p.safety, p.tastes, p.home_order, k.items, k.staples, k.notes, k.staples_seen, k.spices_seen,
   (select coalesce(json_agg(recipe_id order by saved_at desc, recipe_id), '[]') from fickle.saved_recipes where account_id = p.account_id) as saved,
   (select coalesce(json_agg(json_build_object('r', recipe_id, 'at', at)), '[]') from
     (select recipe_id, max(${MS("at")}) as at from fickle.events where account_id = p.account_id and kind = 'cooked' group by recipe_id) c) as cooked,
   (select coalesce(json_agg(json_build_object('id', id, 'date', date::text, 'meal', meal, 'recipeId', recipe_id, 'servings', servings, 'cooked', cooked) order by position), '[]')
     from fickle.plan_entries where account_id = p.account_id) as plan,
-  (select coalesce(json_agg(json_build_object('r', recipe_id, 'rating', rating, 'never', never_recommend, 'notNow', ${MS("not_now_at")}, 'shown', ${MS("last_shown_at")})), '[]')
+  (select coalesce(json_agg(started_for), '[]') from fickle.plan_entries where account_id = p.account_id and started_for is not null) as started,
+  (select coalesce(json_object_agg(recipe_id, note), '{}') from fickle.recipe_notes where account_id = p.account_id) as recipe_notes,
+  (select coalesce(json_agg(json_build_object('r', recipe_id, 'rating', rating, 'reason', rating_reason, 'never', never_recommend, 'notNow', ${MS("not_now_at")}, 'shown', ${MS("last_shown_at")})), '[]')
     from fickle.recipe_feedback where account_id = p.account_id) as feedback
   from fickle.profiles p join fickle.kitchens k using (account_id) where p.account_id = fickle.me()`;
 
@@ -36,6 +42,7 @@ export async function load(q: Query, c: Catalogue): Promise<Loaded> {
   for (const x of row.cooked) activity.cooked[x.r] = x.at;
   for (const f of row.feedback) {
     if (f.rating) activity.ratings[f.r] = f.rating;
+    if (f.rating && f.reason === "too_spicy") activity.tooSpicy.push(f.r);
     if (f.never) activity.neverRecommend.push(f.r);
     if (f.notNow !== null) activity.notNow[f.r] = f.notNow;
     if (f.shown !== null) activity.lastShown[f.r] = f.shown;
@@ -45,7 +52,7 @@ export async function load(q: Query, c: Catalogue): Promise<Loaded> {
       safety: readSafetyProfile(row.safety, c.ingredients), tastes: tastesSchema.parse(row.tastes),
       kitchen: kitchenSchema.parse({ items: row.items, staples: row.staples, notes: row.notes }) as Kitchen, activity,
     },
-    plan: row.plan, staplesSeen: row.staples_seen, homeOrder: row.home_order ?? undefined,
+    plan: row.plan, staplesSeen: row.staples_seen, homeOrder: row.home_order ?? undefined, spicesSeen: row.spices_seen, recipeNotes: row.recipe_notes, started: new Set(row.started),
   };
 }
 
@@ -84,9 +91,25 @@ export async function loadShopping(q: Query, week: string): Promise<ShoppingStat
   const [row] = await q<{ state: unknown }>("select state from fickle.shopping_weeks where account_id = fickle.me() and week = $1::text::date", [weekStart(week)]);
   return row ? shoppingStateSchema.parse(row.state) as ShoppingState : emptyShopping();
 }
+/** Every week before this one, for carrying over what was never bought (SHP-13). Oldest first. */
+export async function loadEarlierShopping(q: Query, week: string): Promise<{ week: string; state: ShoppingState }[]> {
+  const rows = await q<{ week: string; state: unknown }>(`select week::text as week, state from fickle.shopping_weeks where account_id = fickle.me() and week < $1::text::date
+    and (jsonb_array_length(state->'own') > 0 or jsonb_array_length(state->'extras') > 0) order by week`, [weekStart(week)]);
+  return rows.map((r) => ({ week: r.week, state: shoppingStateSchema.parse(r.state) as ShoppingState }));
+}
 export const saveShopping = (q: Query, week: string, s: ShoppingState) =>
   q(`insert into fickle.shopping_weeks (account_id, week, state) values (fickle.me(), $1::text::date, $2::text::jsonb)
     on conflict (account_id, week) do update set state = excluded.state, updated_at = now()`, [weekStart(week), JSON.stringify(shoppingStateSchema.parse(s))]);
+
+/** RCP-12. An empty note is no note. */
+export async function saveRecipeNote(q: Query, recipeId: string, note: string): Promise<void> {
+  if (!note) await q("delete from fickle.recipe_notes where account_id = fickle.me() and recipe_id = $1", [recipeId]);
+  else await q(`insert into fickle.recipe_notes (account_id, recipe_id, note) values (fickle.me(), $1, $2)
+    on conflict (account_id, recipe_id) do update set note = excluded.note, updated_at = now()`, [recipeId, note]);
+}
+/** HOM-11. `on` false brings the reminder back. */
+export const saveStarted = (q: Query, dish: string, startedFor: string | null) =>
+  q("update fickle.plan_entries set started_for = $2 where account_id = fickle.me() and id = $1::text::uuid", [dish, startedFor]);
 
 export type EventKind = "onboarded" | "shown" | "opened" | "saved" | "planned" | "cooked" | "rated" | "hidden" | "search_empty" | "kitchen_match" | "shopping_opened" | "feedback_sent";
 export async function record(q: Query, kind: EventKind, x: { recipeId?: string; planEntry?: string; at?: number } = {}): Promise<string> {

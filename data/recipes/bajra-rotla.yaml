@@ -38,6 +38,7 @@ variations:
   - "Add a little cumin or chopped green chilli to the dough."
   - "Spread with ghee or white butter if everyone eating can have milk."
 serveWith: ["Jaggery", "Baingan bharta", "Kadhi", "Garlic chutney"]
+goesWith: [baingan-bharta, gujarati-kadhi]
 safetyNotes: []
 videos: []
 record:

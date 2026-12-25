@@ -84,6 +84,18 @@
       "firstName": "Wafa",
       "password": "local-walker",
       "role": "internal"
+    },
+    {
+      "username": "chef",
+      "firstName": "Cyrus",
+      "password": "local-chef",
+      "role": "tester"
+    },
+    {
+      "username": "planner",
+      "firstName": "Pia",
+      "password": "local-planner",
+      "role": "tester"
     }
   ]
 }

@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: moong-dal
 servings: 4
 minutes: { prep: 15, cook: 0, waiting: 180 }
+startAhead: "Soak the moong dal"
 difficulty: easy
 spice: mild
 equipment: []
@@ -39,6 +40,7 @@ variations:
   - "If you eat carrot, add a grated one."
   - "Add a little grated raw mango."
 serveWith: ["Lemon rice", "Dal and rice", "Any South Indian meal"]
+goesWith: [lemon-rice, sambar]
 safetyNotes:
   - "The dal is eaten raw after soaking. Use clean water, keep it in the fridge while it soaks, and throw it away if it smells sour or feels slimy. If you are pregnant, very young, elderly or have a weak immune system, cook the soaked dal first: simmer it until just tender, then cool it."
 videos: []

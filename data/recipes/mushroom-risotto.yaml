@@ -46,6 +46,7 @@ variations:
   - "Replace the first ladle of stock with dry white wine if everyone eating drinks alcohol."
   - "Beat in grated hard cheese at the end if you eat it."
 serveWith: ["Green salad", "Garlic bread"]
+goesWith: [minestrone]
 safetyNotes:
   - "Rice left at room temperature can cause food poisoning even after reheating. Chill leftovers promptly."
 videos: []

@@ -5,11 +5,12 @@ import { buildHome, mealForHour } from "@/domain/home";
 import { isOnline, me } from "@/server/app";
 import { asAccount } from "@/server/db";
 import { saveHomeOrder } from "@/server/store";
-import { rankedCard, shortDay } from "@/server/views";
+import { aheadCards, rankedCard, shortDay } from "@/server/views";
 import type { ReactNode } from "react";
 import { Seen, TabTop } from "@/ui/navigation";
 import { ButtonLink, cx, Dabba, Empty, Notice, SearchLink, Section, textLink } from "@/ui/parts";
 import { CardList, CardStrip, RecipeCard } from "@/ui/recipes";
+import { StartAhead } from "@/ui/start-ahead";
 
 export const metadata: Metadata = { title: { absolute: "Home | Fickle" } };
 const GREETING = { breakfast: "Good morning", lunch: "Good afternoon", dinner: "Good evening" };
@@ -36,6 +37,7 @@ export default async function Home() {
     <>
       <TabTop title={<><span className="inline-block">{GREETING[meal]},</span> {account.firstName}</>}><div className="mt-5"><SearchLink href="/discover/search">Search recipes, ingredients or cuisines</SearchLink></div></TabTop>
       {x.catalogue.recipes.some((r) => r.status === "draft") && <p className="mt-3 text-small text-muted">{isOnline() ? "Only admins see recipes marked Draft. They" : "Test copy. Recipes marked Draft"} haven’t been cooked or checked yet.</p>}
+      <StartAhead items={aheadCards(m)} />
       {home.lead && <Section title={`Today’s idea for ${meal}`}><RecipeCard card={rankedCard(home.lead, m)} look="lead" /></Section>}
       <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
         <Shortcut href="/kitchen" className="bg-haldi" picture={<Dabba className="absolute -right-8 -bottom-12 w-32" />}>What’s in your kitchen?</Shortcut>

@@ -13,6 +13,7 @@ mainIngredient: rice
 servings: 4
 yield: "About 10 dosas"
 minutes: { prep: 15, cook: 25, waiting: 240 }
+startAhead: "Soak the rice"
 difficulty: medium
 spice: none
 equipment:
@@ -41,6 +42,7 @@ variations:
   - "Use coconut milk in place of the grated coconut and a little of the water."
   - "Fill with grated coconut and jaggery for a sweet version."
 serveWith: ["Coconut chutney", "Sambar", "Vegetable or fish curry"]
+goesWith: [sambar, meen-moilee]
 safetyNotes: []
 videos: []
 record:

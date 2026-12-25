@@ -42,6 +42,7 @@ storage: "Cool, then refrigerate within 2 hours and eat within 2 days. Reheat ge
 variations:
   - "Fry cashews and raisins in ghee for the topping, as many families do, if everyone eating can have them."
 serveWith: ["On its own", "A banana leaf meal"]
+goesWith: [lemon-rice, sambar]
 safetyNotes: []
 videos: []
 record:

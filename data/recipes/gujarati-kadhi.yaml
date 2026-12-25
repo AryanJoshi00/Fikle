@@ -48,6 +48,7 @@ storage: "Refrigerate for up to 2 days. Reheat gently while stirring and do not 
 variations:
   - "Add sliced bhindi, fried first until crisp."
 serveWith: ["Moong dal khichdi", "Steamed rice", "Pulao"]
+goesWith: [moong-dal-khichdi, bajra-rotla]
 safetyNotes: []
 videos: []
 record:

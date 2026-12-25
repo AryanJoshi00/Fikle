@@ -1,27 +1,29 @@
 import { randomUUID } from "node:crypto";
 import * as z from "zod";
+import { startedKey } from "../domain/ahead.ts";
 import { addDays, weekStart } from "../domain/dates.ts";
 import type { Clock } from "../domain/home.ts";
-import { amountSchema, kitchenItemSchema, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, useUp, type KitchenAmount } from "../domain/kitchen.ts";
+import { amountSchema, kitchenItemSchema, KITCHEN_UNITS, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, useUp, type KitchenAmount } from "../domain/kitchen.ts";
 import { answer, finish, OPTIONAL_STEPS, SAFETY_STEPS, toDraft, type Draft, type Step } from "../domain/onboarding.ts";
 import { addToKitchen, type Catalogue, type Kitchen, type KitchenItem, type Rating, type Tastes } from "../domain/person.ts";
-import { addDish, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
+import { addDishes, leftToCook, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
 import type { Recipe } from "../domain/recipe.ts";
 import { assess } from "../domain/safety.ts";
 import { checkServings } from "../domain/servings.ts";
 import {
-  addExtras, buildShoppingList, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type Extra, type ShoppingState,
+  addExtras, buildShoppingList, carryOver, moveTickedToKitchen, ownItemInput, removeExtra, removeOwnItem, saveOwnItem, tick, tickOwnItem, type Extra, type ShoppingState,
 } from "../domain/shopping.ts";
+import { takeUsed, whatWasUsed, type UsedView } from "../domain/using.ts";
 import type { Meal } from "../domain/vocabulary.ts";
 import { asAccount, type Db, type Query } from "./db.ts";
-import { load, loadDraft, loadShopping, lock, record, saveDraft, saveFeedback, saveKitchen, savePlan, saveProfile, saveShopping, type EventKind, type Loaded } from "./store.ts";
+import { load, loadDraft, loadEarlierShopping, loadShopping, lock, record, saveDraft, saveFeedback, saveKitchen, savePlan, saveProfile, saveRecipeNote, saveShopping, saveStarted, type EventKind, type Loaded } from "./store.ts";
 
 /** Every change a person can make. Screens call these through src/actions; nothing else writes data. */
 export interface Ctx { db: Db; accountId: string; catalogue: Catalogue; clock: Clock }
 
 /** A problem worth explaining to the person. Anything else is reported as a general error. */
 export class UserError extends Error {}
-export const CONSENT_VERSION = "2026-12-24";
+export const CONSENT_VERSION = "2026-12-25";
 
 const change = <T>(x: Ctx, work: (q: Query) => Promise<T>): Promise<T> => asAccount(x.db, x.accountId, async (q) => { await lock(q); return work(q); });
 const changeLoaded = <T>(x: Ctx, work: (q: Query, d: Loaded) => Promise<T>): Promise<T> => change(x, async (q) => work(q, await load(q, x.catalogue)));
@@ -74,7 +76,7 @@ export const editProfile = (x: Ctx, step: Step, input: unknown, confirmed: boole
   return { saved: true, clashes: f.clashes, affected };
 });
 const emptyAnswer: Partial<Record<Step, unknown>> = {
-  never: [], tastes: { favourites: [], showLess: [], cuisines: {} }, cooking: { equipment: null, difficulty: null, style: null, servings: 2 }, nutrition: { tag: null },
+  never: [], tastes: { favourites: [], showLess: [], cuisines: {} }, cooking: { equipment: null, difficulty: null, style: null, spice: null, servings: 2 }, nutrition: { tag: null },
 };
 /** Editing the diet to Jain opens O2 next; both answers are then saved in one go. */
 export const editDietToJain = (x: Ctx, exclusions: unknown, confirmed: boolean) => changeLoaded<EditResult>(x, async (q, { person, plan }) => {
@@ -90,7 +92,7 @@ export const changeSettings = (x: Ctx, s: Partial<Pick<Tastes, "servings" | "ext
   if (s.servings !== undefined) checkServings(s.servings);
   await saveProfile(q, { safety: person.safety, tastes: { ...person.tastes, ...s } });
 });
-/** SET-05: clears what Fickle learned. Keeps the profile, kitchen, saved recipes and plan. */
+/** SET-05: clears what Fickle learned. Keeps the profile, kitchen, saved recipes, plan and the person's own recipe notes. */
 export const resetLearning = (x: Ctx) => change(x, async (q) => {
   await q("delete from fickle.recipe_feedback where account_id = fickle.me()");
   await q("delete from fickle.events where account_id = fickle.me() and kind in ('cooked', 'rated', 'hidden', 'shown', 'opened')");
@@ -133,12 +135,23 @@ export const rate = (x: Ctx, id: string, rating: Rating | null, reason?: (typeof
   if (rating && d.person.activity.ratings[id] !== rating) await record(q, "rated", { recipeId: id, at: x.clock.now });
 });
 
+/** RCP-12: a private note. Returns the old one, so that Undo can put it back. A recipe that is blocked now can still lose its note. */
+export const noteOnRecipe = (x: Ctx, id: string, text: string) => changeLoaded(x, async (q, d) => {
+  const note = text.replace(/\r\n?/g, "\n").trim();
+  if (note.length > 1000) throw new UserError("Use up to 1,000 characters.");
+  if (note) usable(x, d, id); else known(x, id);
+  await saveRecipeNote(q, id, note);
+  return d.recipeNotes[id] ?? "";
+});
+
+/** `event` is for Undo. `used` is what the kitchen has of this recipe, and is only offered, never taken (KIT-16). */
+export interface Cooked { event: string; used: UsedView }
 /** FBK-04: cooking a dish that is planned for today also ticks it off in the plan, so the shopping list stops asking for it. */
-export const cookedRecipe = (x: Ctx, id: string) => changeLoaded(x, async (q, d) => {
-  usable(x, d, id);
+export const cookedRecipe = (x: Ctx, id: string, servings: number) => changeLoaded<Cooked>(x, async (q, d) => {
+  const r = usable(x, d, id), used = whatWasUsed(r, checkServings(servings), d.person.kitchen, x.catalogue.ingredients);
   const entry = d.plan.find((e) => e.recipeId === id && e.date === x.clock.day && !e.cooked);
   if (entry) await savePlan(q, d.plan, markCooked(d.plan, entry.id));
-  return record(q, "cooked", { recipeId: id, at: x.clock.now, ...(entry ? { planEntry: entry.id } : {}) });
+  return { event: await record(q, "cooked", { recipeId: id, at: x.clock.now, ...(entry ? { planEntry: entry.id } : {}) }), used };
 });
 export const undoCooked = (x: Ctx, eventId: string) => changeLoaded(x, async (q, d) => {
   const [e] = await q<{ plan_entry: string | null; recipe_id: string }>("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and id = $1::text::uuid returning plan_entry, recipe_id", [eventId]);
@@ -185,10 +198,33 @@ export const restoreIngredient = (x: Ctx, item: unknown) => changeKitchen(x, (k)
 export const removeKitchenNote = (x: Ctx, note: string) => changeKitchen(x, (k) => ({ kitchen: removeNote(k, note), result: undefined }));
 export const chooseStaples = (x: Ctx, ids: string[]) => changeLoaded(x, async (q, d) => {
   await saveKitchen(q, setStaples(d.person.kitchen, ids, x.catalogue.ingredients));
-  await q("update fickle.kitchens set staples_seen = true where account_id = fickle.me()");
+  await q("update fickle.kitchens set staples_seen = true, spices_seen = true where account_id = fickle.me()");
 });
-/** Something that ran out may be a listed item, a ticked staple or both. */
-export const usedUp = (x: Ctx, ids: string[]) => changeKitchen(x, (k) => ({ kitchen: useUp(k, ids), result: undefined }));
+const usedInput = z.strictObject({
+  recipe: z.string().max(80), servings: z.int().min(1).max(12),
+  /** Each with the amount the person was shown. */
+  amounts: z.array(z.strictObject({ ingredient: z.string(), quantity: z.number(), unit: z.enum(KITCHEN_UNITS) })).max(100),
+  /** Something that ran out may be a listed item, a ticked staple or both. */
+  finished: z.array(z.string()).max(300),
+});
+/** KIT-16 and FBK-02. Amounts are worked out again here. Returns what the kitchen held, so that Undo can put back exactly that. */
+export const usedInCooking = (x: Ctx, input: unknown) => changeKitchen(x, (k) => {
+  const u = usedInput.parse(input), r = x.catalogue.recipes.find((y) => y.id === u.recipe);
+  if (!r) throw new UserError("We can’t find that recipe.");
+  const kitchen = useUp(takeUsed(k, r, u.servings, u.amounts.filter((a) => !u.finished.includes(a.ingredient)), x.catalogue.ingredients), u.finished);
+  const items = k.items.filter((i) => JSON.stringify(i) !== JSON.stringify(kitchen.items.find((n) => n.ingredient === i.ingredient)));
+  return { kitchen, result: { items, staples: k.staples.filter((s) => !kitchen.staples.includes(s)) } };
+});
+const beforeCooking = z.strictObject({ items: z.array(kitchenItemSchema).max(300), staples: z.array(z.string()).max(300) });
+export const undoUsed = (x: Ctx, input: unknown) => changeKitchen(x, (k) => {
+  const was = beforeCooking.parse(input);
+  // Only what is still in the kitchen: something removed since stays removed.
+  const kitchen = (was.items as KitchenItem[]).filter((i) => k.items.some((n) => n.ingredient === i.ingredient)).reduce((n, i) => {
+    if (i.quantity !== undefined) amountSchema.parse({ quantity: i.quantity, unit: i.unit });
+    return { ...n, items: n.items.map((o) => (o.ingredient === i.ingredient ? i : o)) };
+  }, k);
+  return { kitchen: setStaples(kitchen, [...k.staples, ...was.staples], x.catalogue.ingredients), result: undefined };
+});
 
 // ---- Plan ----
 const changePlan = <T>(x: Ctx, work: (plan: Plan, d: Loaded) => { plan: Plan; result: T }) => changeLoaded(x, async (q, d) => {
@@ -199,25 +235,37 @@ const changePlan = <T>(x: Ctx, work: (plan: Plan, d: Loaded) => { plan: Plan; re
   } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
 });
 const planContext = (x: Ctx, d: Loaded) => ({ today: x.clock.day, safety: d.person.safety, catalogue: x.catalogue });
-export const planDish = (x: Ctx, dish: { date: string; meal: Meal; recipeId: string; servings?: number }) => changeLoaded(x, async (q, d) => {
-  const id = randomUUID();
-  try { await savePlan(q, d.plan, addDish(d.plan, { ...dish, id, servings: dish.servings ?? d.person.tastes.servings }, planContext(x, d))); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
-  await record(q, "planned", { recipeId: dish.recipeId, planEntry: id, at: x.clock.now });
-  return id;
+/** `also`: other recipes for the same meal, added together with it or not at all (RCP-13). Returns the new dishes, so that Undo can take away exactly those. */
+export const planDish = (x: Ctx, { recipeId, also = [], servings, ...where }: { date: string; meal: Meal; recipeId: string; servings?: number; also?: string[] }) => changeLoaded(x, async (q, d) => {
+  const dishes = [...new Set([recipeId, ...also])].map((r) => ({ ...where, id: randomUUID() as string, recipeId: r, servings: servings ?? d.person.tastes.servings }));
+  try { await savePlan(q, d.plan, addDishes(d.plan, dishes, planContext(x, d))); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+  for (const n of dishes) await record(q, "planned", { recipeId: n.recipeId, planEntry: n.id, at: x.clock.now });
+  return dishes.map((n) => n.id);
 });
 export const movePlanned = (x: Ctx, id: string, date: string, meal: Meal) => changePlan(x, (p) => ({ plan: moveDish(p, id, date, meal, x.clock.day), result: undefined }));
 export const replacePlanned = (x: Ctx, id: string, recipeId: string) => changePlan(x, (p, d) => ({ plan: replaceDish(p, id, recipeId, planContext(x, d)), result: undefined }));
 export const servePlanned = (x: Ctx, id: string, servings: number) => changePlan(x, (p) => ({ plan: setServings(p, id, servings, x.clock.day), result: undefined }));
-export const removePlanned = (x: Ctx, id: string): Promise<Removal> => changePlan(x, (p) => { const { plan, removed, index } = removeDish(p, id, x.clock.day); return { plan, result: { removed, index } }; });
+export const removePlanned = (x: Ctx, id: string): Promise<Removal & { started: boolean }> => changePlan(x, (p, d) => {
+  const { plan, removed, index } = removeDish(p, id, x.clock.day);
+  return { plan, result: { removed, index, started: d.started.has(startedKey(removed)) } };
+});
 
 const removalSchema = z.strictObject({
   removed: z.strictObject({ id: z.uuid(), date: z.iso.date(), meal: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]), recipeId: z.string(), servings: z.int().min(1).max(12), cooked: z.boolean() }),
-  index: z.int().nonnegative(),
+  index: z.int().nonnegative(), started: z.boolean().default(false),
 });
-export const undoRemovePlanned = (x: Ctx, input: unknown) => changePlan(x, (p) => {
+export const undoRemovePlanned = (x: Ctx, input: unknown) => changeLoaded(x, async (q, d) => {
   const r = removalSchema.parse(input);
   known(x, r.removed.recipeId);
-  return { plan: undoRemove(p, r, x.clock.day), result: undefined };
+  try { await savePlan(q, d.plan, undoRemove(d.plan, r, x.clock.day)); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+  if (r.started) await saveStarted(q, r.removed.id, startedKey(r.removed));
+});
+/** HOM-11: "I’ve started this". It belongs to this recipe on this day, so replacing or moving the dish brings the reminder back. */
+export const startedAhead = (x: Ctx, id: string, on: boolean) => changeLoaded(x, async (q, d) => {
+  const e = d.plan.find((p) => p.id === id);
+  if (!e) throw new UserError("That dish is no longer in your plan.");
+  // The same recipe twice in one day is one lot of soaking.
+  for (const p of d.plan) if (startedKey(p) === startedKey(e)) await saveStarted(q, p.id, on ? startedKey(e) : null);
 });
 /** PLN-10. Returns the new dishes, so that Undo can take away exactly those. */
 export const repeatPlannedWeek = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
@@ -229,21 +277,28 @@ export const repeatPlannedWeek = (x: Ctx, week: string) => changeLoaded(x, async
     return { added: r.added, leftOut: r.leftOut.length };
   } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
 });
-/** Dishes that were cooked in the meantime stay. */
-export const undoRepeat = (x: Ctx, ids: string[]) => changeLoaded(x, async (q, d) => {
+/** For a repeated week and for a meal added together. Dishes that were cooked in the meantime stay. */
+export const undoPlanned = (x: Ctx, ids: string[]) => changeLoaded(x, async (q, d) => {
   const gone = d.plan.filter((p) => ids.includes(p.id) && !p.cooked).map((p) => p.id);
   await savePlan(q, d.plan, d.plan.filter((p) => !gone.includes(p.id)));
   await q("delete from fickle.events where account_id = fickle.me() and kind = 'planned' and plan_entry = any($1::text[]::uuid[])", [gone]);
 });
 /** Marking a planned dish as cooked counts as cooking it, on the day it was planned for if that has passed. */
-export const cookPlanned = (x: Ctx, id: string, cooked: boolean) => changeLoaded(x, async (q, d) => {
+export const cookPlanned = (x: Ctx, id: string, cooked: boolean) => changeLoaded<Cooked | undefined>(x, async (q, d) => {
   const e = d.plan.find((p) => p.id === id);
   if (!e) throw new UserError("That dish is no longer in your plan.");
-  if (e.cooked === cooked) return;
+  if (e.cooked === cooked) return undefined;
   await savePlan(q, d.plan, markCooked(d.plan, id, cooked));
-  if (cooked) await record(q, "cooked", { recipeId: e.recipeId, planEntry: id, at: e.date < x.clock.day ? Math.min(x.clock.now, Date.parse(`${e.date}T12:00:00Z`)) : x.clock.now });
-  else await q("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and plan_entry = $1::text::uuid and recipe_id = $2", [id, e.recipeId]);
+  if (cooked) {
+    const r = x.catalogue.recipes.find((y) => y.id === e.recipeId);
+    const used = r ? whatWasUsed(r, e.servings, d.person.kitchen, x.catalogue.ingredients) : { recipe: e.recipeId, servings: e.servings, amounts: [], finished: [] };
+    return { used, event: await record(q, "cooked", { recipeId: e.recipeId, planEntry: id, at: e.date < x.clock.day ? Math.min(x.clock.now, Date.parse(`${e.date}T12:00:00Z`)) : x.clock.now }) };
+  }
+  await q("delete from fickle.events where account_id = fickle.me() and kind = 'cooked' and plan_entry = $1::text::uuid and recipe_id = $2", [id, e.recipeId]);
+  return undefined;
 });
+/** PLN-12: the dishes of one meal that can be cooked now, in the order they were planned. */
+export const mealToCook = (x: Pick<Ctx, "catalogue">, d: Loaded, date: string, meal: Meal) => leftToCook(d.plan, date, meal, d.person.safety, x.catalogue);
 
 // ---- Shopping ----
 /** Lists exist from this week to the last week that can be planned. */
@@ -253,9 +308,19 @@ export function shoppingWeek(x: Pick<Ctx, "clock">, week: string | undefined): s
   try { if (week) start = weekStart(week); } catch { /* not a date */ }
   return start < now || start > addDays(now, 7 * WEEKS_EITHER_SIDE) ? now : start;
 }
+/** A list as it should be read. This week's also holds whatever was never bought in earlier weeks (SHP-13). `save` writes a change and settles those weeks, so nothing is ever on two lists. */
+async function openShopping(q: Query, x: Ctx, week: string) {
+  const current = await loadShopping(q, week), before = weekStart(week) === weekStart(x.clock.day) ? await loadEarlierShopping(q, week) : [];
+  const { state, earlier } = carryOver(current, before.map((b) => b.state), x.catalogue.recipes);
+  const save = async (next: ShoppingState) => {
+    await saveShopping(q, week, next);
+    for (const [i, b] of before.entries()) if (JSON.stringify(b.state) !== JSON.stringify(earlier[i])) await saveShopping(q, b.week, earlier[i]!);
+  };
+  return { state, save };
+}
 export async function shoppingList(q: Query, x: Ctx, d: Loaded, week: string) {
-  const state = await loadShopping(q, week);
-  return { state, list: buildShoppingList({ week, today: x.clock.day, plan: d.plan, kitchen: d.person.kitchen, safety: d.person.safety, state, cooked: d.person.activity.cooked }, x.catalogue) };
+  const { state, save } = await openShopping(q, x, week);
+  return { state, save, list: buildShoppingList({ week, today: x.clock.day, plan: d.plan, kitchen: d.person.kitchen, safety: d.person.safety, state, cooked: d.person.activity.cooked }, x.catalogue) };
 }
 /** What a recipe already has on this week's list, so nobody is asked to add it twice. */
 export type OnList = (recipeName: string) => ReadonlySet<string>;
@@ -265,8 +330,8 @@ export async function onThisWeeksList(q: Query, x: Ctx, d: Loaded): Promise<OnLi
 }
 const changeShopping = (x: Ctx, week: string, work: (s: ShoppingState, list: Awaited<ReturnType<typeof shoppingList>>["list"]) => ShoppingState) => changeLoaded(x, async (q, d) => {
   const w = shoppingWeek(x, week);
-  const { state, list } = await shoppingList(q, x, d, w);
-  await saveShopping(q, w, work(state, list));
+  const { state, save, list } = await shoppingList(q, x, d, w);
+  await save(work(state, list));
 });
 export const tickItem = (x: Ctx, week: string, ingredient: string, on: boolean) => changeShopping(x, week, (s, l) => {
   try { return tick(s, l, ingredient, on); } catch { throw new UserError("That item is no longer on the list."); }
@@ -290,8 +355,8 @@ export const restoreOwn = (x: Ctx, week: string, input: unknown) => changeShoppi
 });
 /** Returns what was taken off, so that Undo can put back exactly that. */
 export const removeAdded = (x: Ctx, week: string, ingredient: string): Promise<Extra[]> => change(x, async (q) => {
-  const w = shoppingWeek(x, week), state = await loadShopping(q, w);
-  await saveShopping(q, w, removeExtra(state, ingredient));
+  const { state, save } = await openShopping(q, x, shoppingWeek(x, week));
+  await save(removeExtra(state, ingredient));
   return state.extras.filter((e) => e.ingredient === ingredient);
 });
 const removedExtras = z.array(z.strictObject({ recipeId: z.string(), ingredient: z.string(), servings: z.int().min(1).max(12), at: z.number().optional() })).max(100);
@@ -304,16 +369,16 @@ export const addMissing = (x: Ctx, recipeId: string, ids: string[], servings: nu
   const r = usable(x, d, recipeId);
   checkServings(servings);
   const wanted = [...new Set(ids)].filter((id) => r.ingredients.some((l) => l.ingredient === id));
-  await saveShopping(q, x.clock.day, addExtras(await loadShopping(q, x.clock.day), recipeId, wanted, servings, x.clock.now));
+  const { state, save } = await openShopping(q, x, x.clock.day);
+  await save(addExtras(state, recipeId, wanted, servings, x.clock.now));
   return wanted.length;
 });
 /** SHP-09 */
 export const boughtToKitchen = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
-  const w = shoppingWeek(x, week);
-  const { state, list } = await shoppingList(q, x, d, w);
+  const { state, save, list } = await shoppingList(q, x, d, shoppingWeek(x, week));
   const moved = moveTickedToKitchen(state, list, d.person.kitchen);
   await saveKitchen(q, moved.kitchen);
-  await saveShopping(q, w, moved.state);
+  await save(moved.state);
 });
 
 // ---- Feedback to the team ----

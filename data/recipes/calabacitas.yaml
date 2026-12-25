@@ -43,6 +43,7 @@ variations:
   - "Stir in cooked black beans to make it a main dish."
   - "Top with crumbled cheese if everyone eating can have milk."
 serveWith: ["Corn tortillas", "Rice and beans", "Sliced avocado"]
+goesWith: [black-bean-tacos, chicken-burrito-bowl]
 safetyNotes: []
 videos: []
 record:

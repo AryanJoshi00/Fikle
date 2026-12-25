@@ -33,12 +33,17 @@ function checkEditable(date: string, today: string): void {
   if (week > addDays(weekStart(today), 7 * WEEKS_EITHER_SIDE)) throw new PlanError("too_far_ahead", "You can plan up to 4 weeks ahead.");
 }
 
+/** Cooking one meal together (PLN-12): what is left to cook, without anything the profile blocks. */
+export const leftToCook = (plan: Plan, date: string, meal: Meal, safety: SafetyProfile, c: Catalogue): PlannedDish[] => {
+  const blocked = blockedRecipes(safety, c);
+  return dishesFor(plan, date, meal).filter((d) => !d.cooked && !blocked.has(d.recipeId));
+};
 export const dishesFor = (plan: Plan, date: string, meal: Meal): PlannedDish[] => plan.filter((d) => d.date === date && d.meal === meal);
 
-function checkRoom(plan: Plan, date: string, meal: Meal, ignoring?: string): void {
-  if (dishesFor(plan, date, meal).filter((d) => d.id !== ignoring).length >= MAX_DISHES) {
-    throw new PlanError("meal_full", "This meal already has 4 dishes.");
-  }
+function checkRoom(plan: Plan, date: string, meal: Meal, ignoring?: string, adding = 1): void {
+  const room = MAX_DISHES - dishesFor(plan, date, meal).filter((d) => d.id !== ignoring).length;
+  if (room <= 0) throw new PlanError("meal_full", "This meal already has 4 dishes.");
+  if (room < adding) throw new PlanError("meal_full", `This meal has room for ${room} more dish${room === 1 ? "" : "es"}.`);
 }
 
 function checkAllowed(recipeId: string, safety: SafetyProfile, c: Catalogue): void {
@@ -56,6 +61,13 @@ export function addDish(plan: Plan, dish: Omit<PlannedDish, "cooked"> & { cooked
   checkAllowed(dish.recipeId, x.safety, x.catalogue);
   checkServings(dish.servings);
   return [...plan, { ...dish, cooked: dish.cooked ?? false }];
+}
+
+/** RCP-13: a whole meal at once. Either every dish is added or none is. */
+export function addDishes(plan: Plan, dishes: readonly Omit<PlannedDish, "cooked">[], x: PlanContext): Plan {
+  const [first] = dishes;
+  if (first) checkRoom(plan, first.date, first.meal, undefined, dishes.length);
+  return dishes.reduce((p, d) => addDish(p, d, x), plan);
 }
 
 /** Changes one dish and leaves every other dish exactly as it was (PLN-06). */

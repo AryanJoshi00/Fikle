@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { me } from "@/server/app";
 import { foodOptions, nameOf } from "@/server/views";
 import { TabTop } from "@/ui/navigation";
-import { Dabba, LinkRow } from "@/ui/parts";
+import { Dabba, LinkRow, Notice, textLink } from "@/ui/parts";
 import { KitchenList, type Item } from "@/ui/screens/kitchen";
 
 export const metadata: Metadata = { title: "My kitchen" };
@@ -24,6 +24,7 @@ export default async function Kitchen() {
         <Dabba className="absolute -top-6 -right-24 w-60" /><span className="relative max-w-[56%] text-title font-semibold">Find recipes with my ingredients</span>
       </Link>
       <LinkRow href="/kitchen/quick" icon="search">Just use a few ingredients</LinkRow>
+      {!m.d.spicesSeen && <div className="mt-5"><Notice><p>You can now tick the whole spices you keep, such as cloves and dried red chilli. Without them, many dishes look as if something is missing.</p><Link href="/kitchen/staples" className={textLink}>Tick my spices</Link></Notice></div>}
       {!items.length && <div className="mt-8"><p className="text-title font-semibold">Your kitchen is empty</p><p className="mt-1 text-muted">Add what you have at home and we’ll show what you can cook.</p></div>}
       <KitchenList items={items} staples={kitchen.staples.map((id) => nameOf(m, id))} notes={kitchen.notes} foods={foodOptions(m)} />
     </>

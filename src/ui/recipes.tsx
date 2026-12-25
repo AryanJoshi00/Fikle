@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { startTransition, useOptimistic, useState, type ReactNode } from "react";
 import type { Card as CardData } from "@/server/views";
-import { neverRecommendAction, notNowAction, planDishAction, restoreSavedAction, saveRecipeAction, undoNotNowAction, unsaveRecipeAction } from "@/actions/food";
+import { neverRecommendAction, notNowAction, planDishAction, restoreSavedAction, saveRecipeAction, undoNotNowAction, undoPlannedAction, unsaveRecipeAction } from "@/actions/food";
 import { useMessages } from "./messages";
 import { useAppInfo } from "./navigation";
 import { Button, Choice, Choices, cx, DietTag, Field, FieldError, IconButton, input, MenuRow, Photo, Reason, Tag } from "./parts";
@@ -26,31 +26,34 @@ export function SaveButton({ id, name, saved, className }: { id: string; name: s
 }
 
 /** Day, meal and servings. Used to add a dish (R5) and to move one (P3). */
-export function PlanForm({ start, button, onSubmit, servings }: {
-  start: { date: string; meal: string }; button: string; servings?: number; onSubmit: (date: string, meal: string, servings: number) => Promise<string | undefined>;
+export function PlanForm({ start, button, onSubmit, servings, others = [] }: {
+  start: { date: string; meal: string }; button: string; servings?: number; onSubmit: (date: string, meal: string, servings: number, also: string[]) => Promise<string | undefined>;
+  /** Dishes that can be added to the same meal (RCP-13). */ others?: CardData["goesWith"];
 }) {
   const { days, meals } = useAppInfo();
   const [date, setDate] = useState(days.some((d) => d.date === start.date) ? start.date : days[0]!.date);
   const [meal, setMeal] = useState(start.meal), [n, setN] = useState(servings ?? 2);
-  const [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const [error, setError] = useState(""), [busy, setBusy] = useState(false), [also, setAlso] = useState<string[]>([]);
   const offered = meals.some((m) => m.value === meal) ? meals : [...meals, { value: meal, label: meal[0]!.toUpperCase() + meal.slice(1) }];
   return (
     <div className="space-y-5">
       <Field label="Day"><select className={input} value={date} onChange={(e) => setDate(e.target.value)}>{days.map((d) => <option key={d.date} value={d.date}>{d.label}</option>)}</select></Field>
       <Choices legend="Meal">{offered.map((m) => <Choice key={m.value} type="radio" name="meal" checked={meal === m.value} onChange={() => setMeal(m.value)}>{m.label}</Choice>)}</Choices>
       {servings !== undefined && <Servings value={n} onChange={setN} />}
+      {others.length > 0 && <Choices legend="Add something with it? (optional)" hint="These go well together. They’re planned for the same meal and servings.">{others.map((o) => <Choice key={o.id} type="checkbox" checked={also.includes(o.id)} onChange={() => setAlso(also.includes(o.id) ? also.filter((x) => x !== o.id) : [...also, o.id])}>{o.name}</Choice>)}</Choices>}
       <FieldError>{error}</FieldError>
-      <Button wide busy={busy} onClick={async () => { setBusy(true); setError(""); setError(await onSubmit(date, meal, n) ?? ""); setBusy(false); }}>{button}</Button>
+      <Button wide busy={busy} onClick={async () => { setBusy(true); setError(""); setError(await onSubmit(date, meal, n, also) ?? ""); setBusy(false); }}>{button}</Button>
     </div>
   );
 }
-export function AddToPlan({ recipe, servings }: { recipe: { id: string; planMeal: string }; servings?: number }) {
+export function AddToPlan({ recipe, servings }: { recipe: Pick<CardData, "id" | "planMeal" | "goesWith">; servings?: number }) {
   const info = useAppInfo(), { run, say } = useMessages(), close = useCloseSheet();
   return (
-    <PlanForm start={{ date: info.today, meal: recipe.planMeal }} servings={servings ?? info.servings} button="Add to plan" onSubmit={async (date, meal, n) => {
-      const r = await run(() => planDishAction(date, meal, recipe.id, n), { quiet: true });
+    <PlanForm start={{ date: info.today, meal: recipe.planMeal }} servings={servings ?? info.servings} others={recipe.goesWith} button="Add to plan" onSubmit={async (date, meal, n, also) => {
+      const r = await run(() => planDishAction(date, meal, recipe.id, n, also), { quiet: true });
       if (!r.ok) return r.message;
-      close(() => say(`Added to ${meal}, ${info.days.find((d) => d.date === date)?.label ?? date}`));
+      const text = `${also.length ? `${also.length + 1} dishes added` : "Added"} to ${meal}, ${info.days.find((d) => d.date === date)?.label ?? date}`;
+      close(() => say({ text, action: { label: "Undo", run: () => void run(() => undoPlannedAction(r.value), { done: "Undone" }) } }));
       return undefined;
     }} />
   );

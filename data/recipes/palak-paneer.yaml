@@ -56,6 +56,7 @@ storage: "Refrigerate for up to 2 days and reheat gently. The colour will darken
 variations:
   - "Fry the paneer until golden before adding it."
 serveWith: ["Roti or naan", "Jeera rice"]
+goesWith: [matar-pulao, dal-tadka]
 safetyNotes: []
 videos: []
 record:

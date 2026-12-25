@@ -19,7 +19,7 @@ interface Option { value: string; label: string; hint?: string }
 /** Fixed wording and lists, prepared on the server from the vocabulary. */
 export interface QuestionLists {
   diets: Option[]; customGroups: Option[]; jainSuggested: Option[]; jainOptional: Option[]; allergens: Option[]; neverGroups: Option[];
-  cuisines: { title: string; options: Option[] }[]; equipment: Option[]; difficulties: Option[]; styles: Option[]; nutrition: Option[]; foods: FoodOption[];
+  cuisines: { title: string; options: Option[] }[]; equipment: Option[]; difficulties: Option[]; styles: Option[]; spices: Option[]; nutrition: Option[]; foods: FoodOption[];
 }
 interface Props { draft: Draft; lists: QuestionLists; send: (input: unknown) => void; busy: boolean; button: string; skip?: ReactNode }
 
@@ -154,7 +154,7 @@ function Tastes({ draft, lists, send, ...rest }: Props) {
 function Cooking({ draft, lists, send, ...rest }: Props) {
   const c = draft.cooking;
   const [equipment, setEquipment] = useState<string[]>(c?.equipment ?? []);
-  const [difficulty, setDifficulty] = useState(c?.difficulty ?? ""), [style, setStyle] = useState(c?.style ?? ""), [servings, setServings] = useState(c?.servings ?? 2);
+  const [difficulty, setDifficulty] = useState(c?.difficulty ?? ""), [style, setStyle] = useState(c?.style ?? ""), [spice, setSpice] = useState(c?.spice ?? ""), [servings, setServings] = useState(c?.servings ?? 2);
   const radios = (legend: string, name: string, options: Option[], value: string, set: (v: never) => void) => (
     <Choices legend={legend}>{[...options, { value: "", label: "No preference" }].map((o) => <Choice key={o.value} type="radio" name={name} checked={value === o.value} onChange={() => set(o.value as never)}>{o.label}</Choice>)}</Choices>
   );
@@ -162,9 +162,10 @@ function Cooking({ draft, lists, send, ...rest }: Props) {
     <div className="space-y-8">
       <Choices legend="What do you cook with?" hint="If you choose nothing, we assume a stove and basic pans.">{lists.equipment.map((e) => <Choice key={e.value} type="checkbox" checked={equipment.includes(e.value)} onChange={() => setEquipment(flip(equipment, e.value))}>{e.label}</Choice>)}</Choices>
       {radios("How much of a challenge?", "difficulty", lists.difficulties, difficulty, setDifficulty)}
+      {radios("How spicy do you like it?", "spice", lists.spices, spice, setSpice)}
       {radios("What kind of cooking?", "style", lists.styles, style, setStyle)}
       <div className="rounded-card bg-soft py-2 pr-2 pl-4"><Servings label="Usually cooking for" value={servings} onChange={setServings} /></div>
-      <Send {...rest} onClick={() => send({ equipment: equipment.length ? equipment : null, difficulty: difficulty || null, style: style || null, servings })} />
+      <Send {...rest} onClick={() => send({ equipment: equipment.length ? equipment : null, difficulty: difficulty || null, style: style || null, spice: spice || null, servings })} />
     </div>
   );
 }

@@ -43,6 +43,7 @@ storage: "Refrigerate for up to 2 days and reheat in an open pan."
 variations:
   - "Add fennel powder with the other spices for a sweeter aroma."
 serveWith: ["Roti", "Gujarati dal and rice", "Curd"]
+goesWith: [gujarati-dal, matar-pulao, methi-thepla]
 safetyNotes: []
 videos: []
 record:

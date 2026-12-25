@@ -13,6 +13,7 @@ mainIngredient: moong-dal
 servings: 3
 yield: "About 8 chillas"
 minutes: { prep: 15, cook: 35, waiting: 180 }
+startAhead: "Soak the moong dal"
 difficulty: easy
 spice: mild
 equipment:

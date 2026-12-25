@@ -13,6 +13,9 @@ import { asAccount, migrate, openLocal, type Db } from "../src/server/db.ts";
 import type { Ctx } from "../src/server/service.ts";
 import { load } from "../src/server/store.ts";
 import { shoppingList } from "../src/server/service.ts";
+import { startAhead } from "../src/domain/ahead.ts";
+import { amountsUsed } from "../src/domain/using.ts";
+import { leftToCook } from "../src/domain/plan.ts";
 import type { Result } from "../src/ui/result.ts";
 import { catalogue } from "./helpers.ts";
 
@@ -53,12 +56,12 @@ const profile = (d: Dice, step: string): unknown => ({
   allergies: () => (d.next() < 0.4 ? { answer: "none" } : { answer: "some", allergens: [d.pick(ALLERGENS)], ingredients: d.some(foods, 2) }),
   never: () => d.some(foods, 3).map((ingredient) => ({ ingredient })),
   tastes: () => ({ favourites: d.some(foods, 3), showLess: [], neverShow: d.some(foods, 1), cuisines: {} }),
-  cooking: () => ({ equipment: d.next() < 0.5 ? null : ["stove"], difficulty: null, style: null, servings: 1 + Math.floor(d.next() * 12) }),
+  cooking: () => ({ equipment: d.next() < 0.5 ? null : ["stove"], difficulty: null, style: null, spice: d.pick(["none", "mild", "medium", "hot", null]), servings: 1 + Math.floor(d.next() * 12) }),
   nutrition: () => ({ tag: null }),
 } as Record<string, () => unknown>)[step]!();
 const STEPS = ["diet", "allergies", "never", "tastes", "cooking", "nutrition"];
 
-interface Seen { dishes: string[]; own: string[]; events: string[]; removed: unknown[] }
+interface Seen { dishes: string[]; own: string[]; events: string[]; removed: unknown[]; used: unknown[] }
 /** Every action a screen can call, with sensible values. */
 const moves = (d: Dice, s: Seen): [string, (...a: never[]) => Promise<Result<unknown>>, unknown[]][] => {
   const day = addDays(TODAY, Math.floor(d.next() * 34) - 3), week = weekStart(addDays(TODAY, 7 * Math.floor(d.next() * 5))), n = 1 + Math.floor(d.next() * 12);
@@ -67,11 +70,11 @@ const moves = (d: Dice, s: Seen): [string, (...a: never[]) => Promise<Result<unk
   return [
     ["saveRecipe", food.saveRecipeAction, [r]], ["unsaveRecipe", food.unsaveRecipeAction, [r]], ["restoreSaved", food.restoreSavedAction, [r, NOW - 1000]],
     ["notNow", food.notNowAction, [r, "too_long"]], ["undoNotNow", food.undoNotNowAction, [r]], ["neverRecommend", food.neverRecommendAction, [r, yes]],
-    ["rate", food.rateAction, [r, d.pick(["loved", "liked", "okay", "not_liked", null]), "too_spicy"]], ["cooked", food.cookedAction, [r]], ["undoCooked", food.undoCookedAction, [d.pick(s.events) ?? crypto.randomUUID()]],
+    ["rate", food.rateAction, [r, d.pick(["loved", "liked", "okay", "not_liked", null]), "too_spicy"]], ["cooked", food.cookedAction, [r, n]], ["noteOnRecipe", food.noteOnRecipeAction, [r, d.pick(["Less salt", "", "Kids liked it\nTwice"])]], ["undoCooked", food.undoCookedAction, [d.pick(s.events) ?? crypto.randomUUID()]],
     ["addIngredient", food.addIngredientAction, [d.pick([f, "Paneer", "dragon fruit", "नमक"]), amount]], ["addMany", food.addManyAction, [d.some(foods, 6)]], ["editIngredient", food.editIngredientAction, [f, amount]],
     ["finishIngredient", food.finishIngredientAction, [f, yes]], ["removeIngredient", food.removeIngredientAction, [f]], ["restoreIngredient", food.restoreIngredientAction, [{ ingredient: f, ...amount }]],
-    ["addNote", food.addNoteAction, ["dragon fruit"]], ["removeNote", food.removeNoteAction, ["dragon fruit"]], ["chooseStaples", food.chooseStaplesAction, [d.some(foods, 8)]], ["usedUp", food.usedUpAction, [d.some(foods, 4)]],
-    ["planDish", food.planDishAction, [day, d.pick(MEALS), r, n]], ["planDish again", food.planDishAction, [TODAY, "dinner", r, n]], ["replacePlanned", food.replacePlannedAction, [dish, r]], ["movePlanned", food.movePlannedAction, [dish, day, d.pick(MEALS)]],
+    ["addNote", food.addNoteAction, ["dragon fruit"]], ["removeNote", food.removeNoteAction, ["dragon fruit"]], ["chooseStaples", food.chooseStaplesAction, [d.some(foods, 8)]], ["used", food.usedAction, [{ recipe: r, servings: n, amounts: d.some(foods, 3).map((ingredient) => ({ ingredient, quantity: amount?.quantity ?? 1, unit: "g" })), finished: d.some(foods, 4) }]], ["undoUsed", food.undoUsedAction, [d.pick(s.used)]],
+    ["planDish", food.planDishAction, [day, d.pick(MEALS), r, n]], ["planDish again", food.planDishAction, [TODAY, "dinner", r, n]], ["planMeal", food.planDishAction, [day, d.pick(MEALS), r, n, d.some(recipes, 3)]], ["undoPlanned", food.undoPlannedAction, [s.dishes.slice(0, Math.floor(d.next() * 3))]], ["startedAhead", food.startedAheadAction, [dish, yes]], ["replacePlanned", food.replacePlannedAction, [dish, r]], ["movePlanned", food.movePlannedAction, [dish, day, d.pick(MEALS)]],
     ["servePlanned", food.servePlannedAction, [dish, n]], ["removePlanned", food.removePlannedAction, [dish]], ["undoRemovePlanned", food.undoRemovePlannedAction, [d.pick(s.removed)]], ["cookPlanned", food.cookPlannedAction, [dish, yes]],
     ["tick", food.tickAction, [week, f, yes]], ["tickOwn", food.tickOwnAction, [week, own, yes]], ["saveOwn", food.saveOwnAction, [week, yes ? own : undefined, { name: "Soap", amount: "2" }]], ["removeOwn", food.removeOwnAction, [week, own]],
     ["restoreOwn", food.restoreOwnAction, [week, { id: own, name: "Soap", amount: "2 bars", category: "Other", ticked: yes }]], ["removeAdded", food.removeAddedAction, [week, f]], ["restoreAdded", food.restoreAddedAction, [week, [{ recipeId: r, ingredient: f, servings: n }]]], ["addMissing", food.addMissingAction, [r, d.some(foods, 30), n]], ["bought", food.boughtAction, [week]],
@@ -104,8 +107,14 @@ async function check(x: Ctx, note: string): Promise<Seen> {
   for (const p of d.plan) meals.set(p.date + p.meal, (meals.get(p.date + p.meal) ?? 0) + 1);
   expect(Math.max(0, ...meals.values()), note).toBeLessThanOrEqual(MAX_DISHES);
   for (const w of planWeek(d.plan, TODAY, [], { today: TODAY, safety: d.person.safety, catalogue: c }).days) for (const m of w.meals) for (const y of m.dishes) expect(y.unavailable, note).toBe(blocked.has(y.recipeId));
+  for (const a of startAhead(d.plan, x.clock, d.started, d.person.safety, c)) expect(blocked.has(a.recipeId), note).toBe(false);
+  for (const p of d.plan) for (const y of leftToCook(d.plan, p.date, p.meal, d.person.safety, c)) expect(blocked.has(y.recipeId), note).toBe(false);
+  for (const i of d.person.kitchen.items) expect(i.quantity === undefined || i.quantity > 0, `${note}: ${JSON.stringify(i)}`).toBe(true);
+  for (const r of c.recipes.slice(0, 20)) for (const u of amountsUsed(r, 3, d.person.kitchen, c.ingredients)) expect(u.left === null || (u.left.quantity > 0 && Number.isFinite(u.left.quantity)), note).toBe(true);
+  // Nothing may be on two lists at once (SHP-13).
+  const extras = lists.flatMap((l) => l.state.own.map((o) => o.id)); expect(new Set(extras).size, note).toBe(extras.length);
   expect(d.person.kitchen.notes.length, note).toBeLessThanOrEqual(100);
-  return { dishes: d.plan.map((p) => p.id), own: lists.flatMap((l) => l.state.own.map((o) => o.id)), events: [], removed: [] };
+  return { dishes: d.plan.map((p) => p.id), own: lists.flatMap((l) => l.state.own.map((o) => o.id)), events: [], removed: [], used: [] };
 }
 
 const PEOPLE = 6, STEPS_EACH = 110;
@@ -117,14 +126,15 @@ it.each(Array.from({ length: PEOPLE }, (_, i) => i + 1))("person %i: random and 
   for (const step of STEPS) await account.answerAction(step, step === "diet" ? { pattern: "vegetarian" } : step === "allergies" ? { answer: "none" } : undefined);
   expect((await account.finishAction()).ok).toBe(true);
   let seen = await check(current, "starting");
-  const events: string[] = [], removed: unknown[] = [];
+  const events: string[] = [], removed: unknown[] = [], used: unknown[] = [{ items: [], staples: [] }];
   for (let i = 0; i < STEPS_EACH; i++) {
-    const [name, call, args] = d.pick(moves(d, { ...seen, events, removed }));
+    const [name, call, args] = d.pick(moves(d, { ...seen, events, removed, used }));
     const broken = d.next() < 0.4 && args.length > 0;
     if (broken) args[Math.floor(d.next() * args.length)] = d.pick(JUNK);
     const note = `step ${i}: ${name}(${JSON.stringify(args)?.slice(0, 300)})`;
     const r = await call(...args as never[]);
-    if (r.ok && name === "cooked") events.push(r.value as string);
+    if (r.ok && name === "cooked") events.push((r.value as { event: string }).event);
+    if (r.ok && name === "used") used.push(r.value);
     if (r.ok && name === "removePlanned") removed.push(r.value);
     if (!broken && !r.ok && !(name === "undoRemovePlanned" && !args[0]) && !(args[0] === "none" || args[1] === "none")) expect("message" in r ? r.message : "", note).not.toBe(GENERAL);
     seen = await check(current, note);
@@ -144,9 +154,9 @@ it("no broken value in any input of any action leaves records unreadable", async
   const ids = await check(current, "setting up"), d = dice(5);
   const removed = await food.removePlannedAction(ids.dishes[0]!), damage: string[] = [];
   let tried = 0;
-  for (const [index] of moves(d, { ...ids, events: [], removed: [(removed as { value: unknown }).value] }).entries()) {
+  for (const [index] of moves(d, { ...ids, events: [], removed: [(removed as { value: unknown }).value], used: [{ items: [{ ingredient: "paneer", quantity: 5, unit: "g" }], staples: ["ghee"] }] }).entries()) {
     for (const junk of JUNK) {
-      const [name, call, args] = moves(d, { ...ids, events: [], removed: [(removed as { value: unknown }).value] })[index]!;
+      const [name, call, args] = moves(d, { ...ids, events: [], removed: [(removed as { value: unknown }).value], used: [{ items: [{ ingredient: "paneer", quantity: 5, unit: "g" }], staples: ["ghee"] }] })[index]!;
       const versions = args.flatMap((a, at) => [
         args.map((v, i) => (i === at ? junk : v)),
         ...(a && typeof a === "object" && !Array.isArray(a) ? [...Object.keys(a), "extra"].map((k) => args.map((v, i) => (i === at ? { ...a, [k]: junk } : v))) : []),

@@ -45,6 +45,7 @@ variations:
   - "If you eat onion, brown a sliced one in the oil after the whole spices."
   - "Add a handful of diced paneer with the peas if everyone eating can have milk."
 serveWith: ["Raita", "Dal", "Any curry"]
+goesWith: [dal-tadka, palak-paneer, chicken-curry]
 safetyNotes:
   - "Cooked rice left out for hours can make you ill, even after reheating. Put leftovers in the fridge within an hour."
 videos: []

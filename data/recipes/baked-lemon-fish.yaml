@@ -43,6 +43,7 @@ storage: "Best straight away. Refrigerate for up to 1 day and eat cold or gently
 variations:
   - "Add halved cherry tomatoes and olives to the dish before baking."
 serveWith: ["Boiled or roast potatoes", "Steamed green beans", "Lemon rice"]
+goesWith: [minestrone]
 safetyNotes:
   - "Fish is safe at 63°C in the thickest part, or when it is opaque and flakes easily. Check for bones."
 videos: []

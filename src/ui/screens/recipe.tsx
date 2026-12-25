@@ -1,17 +1,18 @@
 "use client";
 import { useState } from "react";
-import { addMissingAction, cookedAction, neverRecommendAction, rateAction, undoCookedAction, usedUpAction } from "@/actions/food";
+import { addMissingAction, cookedAction, neverRecommendAction, noteOnRecipeAction, rateAction, undoCookedAction, undoUsedAction, usedAction } from "@/actions/food";
+import type { UsedView } from "@/domain/using";
 import type { RecipeView } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { BackButton } from "@/ui/navigation";
 import { Icon } from "@/ui/icons";
-import { Button, ButtonLink, Choice, Choices, DietTag, FieldError, Notice, Photo, Row, Section, Tag } from "@/ui/parts";
-import { AddToPlan, SaveButton } from "@/ui/recipes";
+import { Button, ButtonLink, Choice, Choices, DietTag, Field, FieldError, input, Notice, Photo, Row, Section, Tag, textLink } from "@/ui/parts";
+import { AddToPlan, CardStrip, SaveButton } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
 
 type Line = RecipeView["ingredients"][number];
-type Open = { kind: "plan" } | { kind: "swap"; line: Line } | { kind: "rate"; event?: string } | { kind: "used" };
+type Open = { kind: "plan" } | { kind: "swap"; line: Line } | { kind: "rate"; event?: string; used?: UsedView } | { kind: "used"; used: UsedView } | { kind: "note" };
 const RATINGS = [["loved", "Loved it"], ["liked", "Liked it"], ["okay", "Okay"], ["not_liked", "Didn’t like it"]] as const;
 const REASONS = [["too_spicy", "Too spicy"], ["too_bland", "Too bland"], ["too_long", "Too long"], ["too_difficult", "Too difficult"], ["unclear_steps", "Unclear steps"], ["other", "Other"]] as const;
 
@@ -33,15 +34,42 @@ export function Rate({ v, event, next }: { v: Pick<RecipeView, "id" | "rating">;
     </div>
   );
 }
-/** R6. Nothing is removed unless it is ticked (FBK-02). */
-export function Used({ items }: { items: { id: string; name: string }[] }) {
-  const close = useCloseSheet(), { say } = useMessages(), [go, busy] = useRun(), [gone, setGone] = useState<string[]>([]), [error, setError] = useState("");
+export const hasUses = (u: UsedView) => u.amounts.length + u.finished.length > 0;
+/** R6. Amounts that can be worked out are offered ready ticked. Nothing changes until the button is tapped (KIT-16, FBK-02). `event` is for a dish marked as cooked from the plan. */
+export function Used({ of, event }: { of: UsedView; event?: string }) {
+  const close = useCloseSheet(), { run, say } = useMessages(), [go, busy] = useRun(), [error, setError] = useState("");
+  const [less, setLess] = useState(() => of.amounts.filter((a) => a.sure).map((a) => a.id)), [gone, setGone] = useState<string[]>([]);
+  const flip = (xs: string[], id: string) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]);
+  const save = async () => {
+    if (!less.length && !gone.length) { close(); return; }
+    const r = await go(() => usedAction({ recipe: of.recipe, servings: of.servings, finished: gone, amounts: of.amounts.filter((a) => less.includes(a.id)).map((a) => ({ ingredient: a.id, quantity: a.quantity, unit: a.unit })) }), { quiet: true });
+    if (r.ok) close(() => say({ text: "Kitchen updated", action: { label: "Undo", run: () => void run(() => undoUsedAction(r.value), { done: "Undone" }) } })); else setError(r.message);
+  };
   return (
     <div className="space-y-6">
-      <Choices legend="Tick anything that’s finished" hint="We’ll take it out of your kitchen.">{items.map((i) => <Choice key={i.id} type="checkbox" checked={gone.includes(i.id)} onChange={() => setGone(gone.includes(i.id) ? gone.filter((g) => g !== i.id) : [...gone, i.id])}>{i.name}</Choice>)}</Choices>
+      {event && <p>Marked as cooked. <button type="button" className="min-h-11 font-semibold text-accent underline underline-offset-4" onClick={() => close(() => void run(() => undoCookedAction(event), { done: "Undone" }))}>Undo</button></p>}
+      {of.amounts.length > 0 && <Choices legend="Take off what you used" hint={`Worked out from the recipe for ${of.servings}. Untick anything that’s wrong.`} stacked>{of.amounts.map((a) => <Choice key={a.id} type="checkbox" card hint={a.text} checked={less.includes(a.id)} onChange={() => setLess(flip(less, a.id))}>{a.name}</Choice>)}</Choices>}
+      {of.finished.length > 0 && <Choices legend="Tick anything that’s finished" hint="We’ll take it out of your kitchen.">{of.finished.map((i) => <Choice key={i.id} type="checkbox" checked={gone.includes(i.id)} onChange={() => setGone(flip(gone, i.id))}>{i.name}</Choice>)}</Choices>}
       <FieldError>{error}</FieldError>
-      <Button wide busy={busy} onClick={async () => { if (!gone.length) { close(); return; } const r = await go(() => usedUpAction(gone), { quiet: true }); if (r.ok) close(() => say("Kitchen updated")); else setError(r.message); }}>{gone.length ? "Update my kitchen" : "Nothing finished"}</Button>
+      <Button wide busy={busy} onClick={() => void save()}>{less.length || gone.length ? "Update my kitchen" : "Leave my kitchen as it is"}</Button>
     </div>
+  );
+}
+/** RCP-12 */
+function NoteForm({ v }: { v: Pick<RecipeView, "id" | "myNote"> }) {
+  const close = useCloseSheet(), { run, say } = useMessages(), [go, busy] = useRun(), [text, setText] = useState(v.myNote), [error, setError] = useState("");
+  const save = async (to: string) => {
+    const r = await go(() => noteOnRecipeAction(v.id, to), { quiet: true });
+    if (!r.ok) { setError(r.message); return; }
+    close(() => say(to.trim() || !v.myNote ? "Note saved" : { text: "Note deleted", action: { label: "Undo", run: () => void run(() => noteOnRecipeAction(v.id, r.value), { done: "Undone" }) } }));
+  };
+  return (
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (!text.trim() && !v.myNote) { setError("Write a note first."); return; } void save(text); }}>
+      <Field label="Your note" hint="You’ll see it here and while you cook. Other testers can’t see it."><textarea className={input} rows={5} maxLength={1000} value={text} placeholder="For example, used less salt" onChange={(e) => { setText(e.target.value); setError(""); }} /></Field>
+      <FieldError>{error}</FieldError>
+      <Button type="submit" wide busy={busy}>Save note</Button>
+      {v.myNote && <Button look="quiet" wide busy={busy} onClick={() => void save("")}>Delete note</Button>}
+    </form>
   );
 }
 
@@ -58,8 +86,8 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
   const missing = v.ingredients.filter((l) => l.status === "missing" && l.role === "essential" && !l.onList);
   const missingIds = [...new Set(missing.map((l) => l.id))];
   const shop = (ids: string[], text: string) => void go(() => addMissingAction(v.id, ids, n), { done: text });
-  const cooked = async () => { const r = await go(() => cookedAction(v.id)); if (r.ok) setOpen({ kind: "rate", event: r.value }); };
-  const title = open?.kind === "plan" ? `Plan ${v.name}` : open?.kind === "swap" ? `Instead of ${open.line.name.toLowerCase()}` : open?.kind === "used" ? "What did you use up?" : `Rate ${v.name}`;
+  const cooked = async () => { const r = await go(() => cookedAction(v.id, n)); if (r.ok) setOpen({ kind: "rate", ...r.value }); };
+  const title = open?.kind === "plan" ? `Plan ${v.name}` : open?.kind === "swap" ? `Instead of ${open.line.name.toLowerCase()}` : open?.kind === "used" ? "What did you use?" : open?.kind === "note" ? `Note on ${v.name}` : `Rate ${v.name}`;
   return (
     <>
       <div className="relative -mx-4"><Photo of={v} eager className="aspect-[10/9] w-full" />
@@ -75,6 +103,7 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
         {v.draft && <Notice><p><strong>Draft recipe.</strong> Nobody has cooked it from these steps yet, and its allergens haven’t been checked by a second person. Please don’t rely on it.</p></Notice>}
         {v.allergyNotice && <Notice icon="shield"><p>{v.allergyNotice}</p></Notice>}
         {v.safetyNotes.map((s) => <Notice key={s}><p>{s}</p></Notice>)}
+        {v.myNote && <Notice icon="cookbook"><p className="font-semibold">Your note</p><p className="wrap-anywhere whitespace-pre-line">{v.myNote}</p><button type="button" aria-haspopup="dialog" className={textLink} onClick={() => setOpen({ kind: "note" })}>Change note</button></Notice>}
       </div>
       <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-x-3 gap-y-4 border-y border-line py-5">
         {([["Prep", v.prep], ["Cook", v.cook], ...(v.waiting ? [["Soak or rest", v.waiting]] : []), ["Total", v.total], ["Difficulty", v.difficulty], ["Spice", v.spice]] as [string, string][]).map(([k, t]) => <div key={k}><dt className="text-small text-muted">{k}</dt><dd className="font-semibold">{t}{k === "Spice" && HEAT[t] && <span aria-hidden="true" className="ml-1 inline-flex align-middle text-danger">{Array.from({ length: HEAT[t] }, (_, i) => <Icon key={i} name="chilli" filled className="-mr-1 size-4" />)}</span>}</dd></div>)}
@@ -98,6 +127,7 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
       <Section title="Equipment"><ul className="list-disc space-y-1 pl-5 marker:text-accent">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
       <Section title="Method"><ButtonLink look="haldi" wide prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink><ol className="mt-5 space-y-5">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="w-8 shrink-0 text-heading font-semibold text-accent">{i + 1}</span><p className="min-w-0 flex-1 pt-1">{s}</p></li>)}</ol></Section>
       {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["How to serve", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
+      {v.pairs.length > 0 && <Section title="Goes well with"><CardStrip cards={v.pairs} /></Section>}
       {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card bg-soft p-4"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">
         <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd className="font-semibold">{t}</dd></div>)}</dl>
@@ -105,6 +135,7 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
       </Section>
       <Section title="Your view">
         <Button look="second" wide aria-haspopup="dialog" onClick={() => setOpen({ kind: "rate" })}>{v.rating ? `You said: ${RATINGS.find(([k]) => k === v.rating)![1]}` : "Rate this recipe"}</Button>
+        {!v.myNote && <Button look="second" wide className="mt-2" aria-haspopup="dialog" onClick={() => setOpen({ kind: "note" })}>Add a note</Button>}
         <Button look="quiet" wide className="mt-2" busy={busy} onClick={() => void go(() => neverRecommendAction(v.id, !v.neverRecommend), v.neverRecommend ? { done: "This recipe can be suggested again" } : { done: "This recipe won’t be suggested again", undo: () => run(() => neverRecommendAction(v.id, false)) })}>{v.neverRecommend ? "Suggest this again" : "Never recommend this"}</Button>
       </Section>
 
@@ -116,8 +147,9 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={title}>
         {open?.kind === "plan" && <AddToPlan recipe={v} servings={n} />}
         {open?.kind === "swap" && <ul className="space-y-4">{open.line.substitutes.map((s) => <li key={s.name}><p><strong>{s.amounts[at]}</strong> {s.name}</p><p className="text-muted">{s.effect}</p></li>)}</ul>}
-        {open?.kind === "rate" && <Rate v={v} event={open.event} next={open.event && v.couldUseUp.length ? () => setOpen({ kind: "used" }) : undefined} />}
-        {open?.kind === "used" && <Used items={v.couldUseUp} />}
+        {open?.kind === "rate" && <Rate v={v} event={open.event} next={open.used && hasUses(open.used) ? () => setOpen({ kind: "used", used: open.used! }) : undefined} />}
+        {open?.kind === "used" && <Used of={open.used} />}
+        {open?.kind === "note" && <NoteForm v={v} />}
       </Sheet>
     </>
   );

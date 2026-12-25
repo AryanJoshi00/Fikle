@@ -47,6 +47,7 @@ storage: "Refrigerate for up to 2 days and reheat in a pan."
 variations:
   - "Add a handful of green peas with the tomatoes."
 serveWith: ["Roti or bajra rotla", "Plain curd", "Sliced onion"]
+goesWith: [bajra-rotla, dal-tadka]
 safetyNotes:
   - "Keep the kitchen well ventilated and never leave the brinjal alone on an open flame."
 videos: []

@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: bottle-gourd
 servings: 3
 minutes: { prep: 15, cook: 55, waiting: 180 }
+startAhead: "Soak the chana dal"
 difficulty: easy
 spice: mild
 equipment:
@@ -48,6 +49,7 @@ variations:
   - "If you eat onion, garlic and ginger, fry them after the cumin seeds until golden."
   - "Use pumpkin or ridge gourd in place of the bottle gourd."
 serveWith: ["Roti", "Steamed rice"]
+goesWith: [bhindi-sabzi]
 safetyNotes:
   - "Taste a small piece of the raw bottle gourd first. If it is bitter, spit it out and throw the whole gourd away. A bitter bottle gourd can make you seriously ill, even when cooked."
 videos: []

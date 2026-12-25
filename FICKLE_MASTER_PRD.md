@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.6 |
+| Version | 1.2.0 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -97,11 +97,11 @@ The MVP is the complete version the 10 testers use.
 | Area | Included | Not included |
 |---|---|---|
 | Accounts | 10 predefined tester accounts plus 2 admin accounts | Public sign-up, password reset, social login |
-| Profile | Diet, Jain exclusions, allergies, never-eat foods, likes, cuisines, equipment, default servings, nutrition preference | Separate profiles for household members |
-| Recipes | 66 curated recipes (40 is the launch minimum) with step-by-step cooking, timers, scaling, substitutions and hand-picked videos | User-submitted or AI-generated recipes |
-| Discovery | Home suggestions, search, filters, Surprise me | Opaque machine learning |
-| Kitchen | Manual ingredient list, staples, one-time ingredient search, three match groups | Barcode scanning, expiry alerts |
-| Plan | Manual weekly plan, several dishes per meal, repeating last week, shopping list | Automatic full-week generation |
+| Profile | Diet, Jain exclusions, allergies, never-eat foods, likes, cuisines, equipment, spice level, default servings, nutrition preference | Separate profiles for household members |
+| Recipes | 66 curated recipes (40 is the launch minimum) with step-by-step cooking, timers, scaling, substitutions, hand-picked videos, private notes and dishes that go well together | User-submitted or AI-generated recipes |
+| Discovery | Home suggestions, reminders to soak or rest ahead, search, filters, Surprise me | Opaque machine learning |
+| Kitchen | Manual ingredient list, staples, one-time ingredient search, three match groups, amounts that go down after cooking | Barcode scanning, expiry alerts |
+| Plan | Manual weekly plan, several dishes per meal, cooking a whole meal together, repeating last week, shopping list that carries over | Automatic full-week generation |
 | Cookbook | Saved recipes and cooking history | Personal recipes, collections |
 | Learning | Ratings, hides and simple points-based ranking | Hidden or unexplained scoring |
 | Nutrition | Estimated values per serving | Medical advice, daily tracking |
@@ -114,6 +114,21 @@ The MVP is the complete version the 10 testers use.
 | **V1.1** | Public sign-up and password reset, personal recipes with photos, collections, recipe sharing |
 | **V1.2** | Expiry dates, automatic plan suggestions, smarter substitutions, fasting and festival modes (for example Navratri or Paryushan), household member profiles |
 | **V2+** | Leftovers and budget tools, voice search, Hindi and other languages, AI assistance, tailored desktop layouts |
+
+### 3.3 Extra changes made by aj in the aj-uiux branch
+
+These eight changes were made by aj in the `aj-uiux` branch on 25 December 2026 (DEC-29). They were not in the earlier plan. Each can be removed without affecting the others.
+
+| # | Change | Why | Rules |
+|---|---|---|---|
+| 1 | Whole spices and dried herbs are in the staples checklist | "Make it now" was almost always empty, because spices such as cloves counted as missing and nothing asked about them | KIT-05 |
+| 2 | The shopping list carries over what was not bought | Items people had typed in disappeared every Monday | SHP-13 |
+| 3 | Cooking takes what was used out of the kitchen | Amounts never went down, so the shopping list left off food people needed | KIT-16, FBK-02 |
+| 4 | A whole meal can be cooked together, and timers ring on every cooking page | Opening the sabzi silenced the timer for the dal | PLN-12, RCP-10 |
+| 5 | Home says when to soak or rest something for a planned dish | 16 recipes need 3 hours or more of waiting | HOM-11 |
+| 6 | People can say how spicy they like food, filter by it, and "Too spicy" has an effect | Recipes had a spice level that nothing used | PRO-12, DIS-03, REC-09 |
+| 7 | Private notes on recipes | People can keep "used less salt" where they will see it next time | RCP-12 |
+| 8 | Recipes link to dishes that go well with them, and the whole meal can be planned at once | Serving ideas were only words | RCP-13 |
 
 ---
 
@@ -132,7 +147,7 @@ Bottom navigation has five tabs: **Home, Discover, Kitchen, Plan, Cookbook**. Pr
 
 ### 4.2 Screen list
 
-The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Every one is built and designed in code (DEC-27, section 17.1). The owner may still replace any of it with a Figma design.
+The app has 49 views: 34 screens, 11 sheets or dialogs, and 4 shared states. Every one is built and designed in code (DEC-27, section 17.1). The owner may still replace any of it with a Figma design.
 
 | Group | ID | Name | Type |
 |---|---|---|---|
@@ -164,13 +179,14 @@ The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Eve
 | | R3 | Substitutions | Sheet |
 | | R4 | Rate this recipe | Sheet |
 | | R5 | Add to plan | Sheet |
-| | R6 | What did you use up? | Sheet |
+| | R6 | What did you use? | Sheet |
 | | R7 | Cook step by step | Screen |
 | Plan | P1 | Weekly plan | Screen |
 | | P2 | Choose a recipe | Screen |
 | | P3 | Planned dish options | Sheet |
 | | P4 | Shopping list | Screen |
 | | P5 | Add or edit shopping item | Sheet |
+| | P6 | Cook a meal together | Screen |
 | Cookbook | C1 | Saved recipes | Screen |
 | | C2 | Recipes you've cooked | Screen |
 | Profile | M1 | Profile | Screen |
@@ -216,7 +232,7 @@ The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Eve
 | O3 | Allergies | Yes: pick at least one or tap "No allergies" | Cannot skip |
 | O4 | Foods you never eat | No | None recorded |
 | O5 | Favourite and disliked ingredients; cuisines | No | No effect on ranking |
-| O6 | Equipment, difficulty, everyday or adventurous, default servings | No | See `PRO-06`; servings default to 2 |
+| O6 | Equipment, difficulty, spice level, everyday or adventurous, default servings | No | See `PRO-06`; servings default to 2 |
 | O7 | Nutrition preference | No | None |
 | O8 | Review and finish | Yes | Cannot skip |
 
@@ -263,6 +279,7 @@ Practice varies by person, family and tradition. Fickle suggests and the person 
 - **PRO-08** Everything can be edited later. Changes to safety answers take effect everywhere immediately.
 - **PRO-09** The same food cannot be both a favourite and an exclusion. The exclusion wins and the app says so.
 - **PRO-11** The same food cannot be both a favourite and "Show less". The latest choice wins.
+- **PRO-12** O6 asks "How spicy do you like it?": not spicy, mild, medium or hot. It is optional, can be changed later, and only changes the order of suggestions (7.3). Nothing is hidden because of it.
 
 ---
 
@@ -331,6 +348,7 @@ Reviewers must check these explicitly:
 - **HOM-07** A recipe card shows a photo or drawing (CNT-09), name, total time, cuisine, up to 2 dietary tags, Save and one short reason.
 - **HOM-08** H2, opened from a card's menu, offers Save, Add to plan, **Not now** and **Never recommend**. Both hiding actions can be undone for 5 seconds.
 - **HOM-09** "Not now" hides a recipe from Home for 7 days, with an optional reason: too long, too difficult, missing ingredients, not in the mood, other. "Too long" is recorded for learning only and never affects ranking.
+- **HOM-11** When a dish planned for today or tomorrow needs 3 hours or more of soaking or resting, Home shows "Get ready ahead" with what to do and roughly when: "Tonight, before bed: soak the rajma". It is worked out from the recipe's waiting, prep and cooking time and the usual hour of that meal. If it may already be too late, it says so. "I've started this" removes it and can be undone. Choosing another dish or day brings it back. It is a note inside the app, not a phone notification, and it never affects ranking (1.4).
 
 ### 7.2 Discover
 
@@ -339,7 +357,7 @@ Reviewers must check these explicitly:
 - **DIS-11** Words after "no" or "without", or before "free", leave those foods out: "no onion garlic", "gluten free". If the food is not recognised, show no results and never ignore the word. Text Fickle cannot read finds nothing; it never shows everything.
 - **DIS-12** Recipes whose name contains every word searched for come first, then the rest in the usual order. The full name of an ingredient finds recipes with that ingredient: "paneer" does not find tofu, although tofu is also called soya paneer.
 - **DIS-02** D1 shows Surprise me, browse by meal, Indian regions and international cuisines.
-- **DIS-03** Filters: diet, meal, cuisine and region, difficulty, equipment, nutrition tag. There is no time filter or time sort.
+- **DIS-03** Filters: diet, meal, cuisine and region, difficulty, spice level, equipment, nutrition tag. There is no time filter or time sort.
 - **DIS-04** Within a filter group, choices widen the results (Punjabi *or* Gujarati). Across groups they narrow them (Punjabi *and* Easy).
 - **DIS-05** Filters can only narrow results. Choosing "Non-vegetarian" never overrides a vegetarian profile.
 - **DIS-06** The Filters sheet shows a live result count. Active filters show as removable chips with "Clear all".
@@ -360,6 +378,9 @@ Only eligible recipes are scored. The score is never shown.
 | Chosen difficulty matches | +5 |
 | Everyday or adventurous style matches | +5 |
 | Nutrition preference matches | +8 |
+| Spice level matches the one chosen in O6 (desserts excepted) | +5 |
+| Hotter than the level chosen in O6 | −10 for each step hotter |
+| As hot as, or hotter than, another dish rated "Too spicy" | −10 |
 | This recipe was Loved / Liked / Okay / Not liked | +20 / +10 / 0 / −25 |
 | Similar recipes (same cuisine or main ingredient) | Loved +3, Liked +1, saved or planned +1, Not liked −2 each; total limited to ±12 |
 
@@ -371,6 +392,7 @@ Only eligible recipes are scored. The score is never shown.
 - **REC-06** The reason shown comes from the largest positive signal, for example "Uses 5 ingredients you have" or "Because you like Gujarati food". If nothing is positive, show "Fits your profile".
 - **REC-08** For Indian food, each region counts as its own cuisine. A choice made for a region beats the choice made for Indian food overall. A cuisine set to Hide leaves all suggestions but can still be found in Discover.
 - **REC-07** In plan suggestions, a main ingredient already used on 2 evenings that week loses 15 points. Two dishes in one dinner count once.
+- **REC-09** "Too spicy" counts once, however many dishes were rated so, and only while it is the reason on that dish's latest rating. "Reset learning" clears it.
 
 ---
 
@@ -388,9 +410,9 @@ Only eligible recipes are scored. The score is never shown.
 | Type | Examples | Treatment |
 |---|---|---|
 | **Basics** | Water, salt, sugar, cooking oil, turmeric, chilli powder, cumin seeds and powder, mustard seeds, coriander powder, garam masala | Assumed present. Never count as missing. Allergy and diet checks still apply |
-| **Staples** | Rice, atta, common dals, onions, ghee, milk | Count as present only once ticked in K2, then stay until changed |
+| **Staples** | Rice, atta, common dals, onions, ghee, milk, and whole spices and dried herbs such as cloves, bay leaf, ajwain and oregano | Count as present only once ticked in K2, then stay until changed |
 
-- **KIT-05** K2 opens on the first Kitchen visit and can be reopened at any time. Foods blocked by the profile are not listed.
+- **KIT-05** K2 opens on the first Kitchen visit and can be reopened at any time. Foods blocked by the profile are not listed. The list has two groups: "Everyday food" and "Spices and dried herbs". People who used K2 before spices were added see one note in K1 with a link to tick them.
 - **KIT-06** Match results state "Assumes basics like salt, oil and common spices".
 
 ### 8.3 Match groups
@@ -405,6 +427,7 @@ Only eligible recipes are scored. The score is never shown.
 - **KIT-08** An essential ingredient counts as present if a recorded substitute is at home. The card says so: "Use curd instead of buttermilk". A basic, such as cooking oil, counts as a substitute at home, but not as an ingredient the person has.
 - **KIT-14** A specific variety counts as the general ingredient, but not the reverse: basmati covers "rice", while plain rice does not cover "basmati".
 - **KIT-15** Amounts must be above 0. An item with nothing left does not count as at home; an item with no amount does.
+- **KIT-16** After cooking, R6 offers to take what the recipe used, for the servings cooked, out of the kitchen. Each amount shows what will be left and what there was. Only amounts that can be compared are worked out, as in `SHP-03`; Fickle never guesses. Optional ingredients, and foods with another variety at home, start unticked. An item that runs out is marked as finished. Nothing changes until the person taps "Update my kitchen", and that can be undone. An amount that has changed since the sheet opened is left alone, so nothing is taken off twice.
 - **KIT-09** Matching checks whether an ingredient is present, not how much. If both amounts are known and the kitchen has less, show "You may need more tomatoes".
 - **KIT-10** Every result names its missing ingredients and can add them to the shopping list.
 - **KIT-11** Within a group, order by fewest missing, then recommendation score.
@@ -432,9 +455,11 @@ Only eligible recipes are scored. The score is never shown.
 - **RCP-01** Every published recipe has a complete written method. A video supports it and never replaces it.
 - **RCP-02** Add to plan and I cooked this are always easy to reach while scrolling.
 - **RCP-09** R7 shows one step at a time in large text, with the ingredients for the chosen servings one tap away. It asks the phone to keep the screen on, says so only when the phone agrees, keeps working if the connection drops, and remembers the step for 4 hours. A recipe the profile blocks shows R2 instead.
-- **RCP-10** R7 offers a timer for each cooking time in a step, from 1 minute to 3 hours. "8 to 10 minutes" sets 8, so the food can be checked early. How often to stir, and limits such as "within 2 hours", get no timer. Timers start only with a tap, keep going across steps and after a reload, and end with a sound, a vibration where the phone allows it, and words that stay until stopped. They need the page to stay open, and the app says so.
+- **RCP-10** R7 offers a timer for each cooking time in a step, from 1 minute to 3 hours. "8 to 10 minutes" sets 8, so the food can be checked early. How often to stir, and limits such as "within 2 hours", get no timer. Timers start only with a tap, keep going across steps, dishes and other cooking pages and after a reload, name their dish when it is not the one on screen, and end with a sound, a vibration where the phone allows it, and words that stay until stopped. They need the page to stay open, and the app says so.
 - **RCP-11** Finish in R7 asks "Did you cook it?". Yes records it once and opens the rating. No simply ends the steps. Servings chosen on the recipe page are kept while the app stays open.
 - **RCP-03** Missing ingredients can be added to the shopping list, one at a time or together.
+- **RCP-12** A person can write one note on each recipe, up to 1,000 characters. It shows on R1 and in R7, can be changed or deleted, and deleting can be undone. Only that person sees it in Fickle, and Fickle does not read it for matching, safety or ranking. "Reset learning" keeps it.
+- **RCP-13** R1 shows "Goes well with": up to 6 recipes chosen by the recipe's author. A link works in both directions. Recipes the profile blocks, that the person has hidden, or that a tester cannot open, never appear. R5 offers the same dishes, so a whole meal can be added to the plan at once. Either all of them are added or none, and Undo removes them together.
 
 ### 9.2 Servings
 
@@ -458,11 +483,11 @@ Only eligible recipes are scored. The score is never shown.
 | Save | Added to Cookbook; small lift for similar recipes |
 | I cooked this | Recorded; leaves Home for 7 days; opens the rating |
 | Loved it / Liked it / Okay / Didn't like it | Changes ranking as in 7.3 |
-| Reason (optional) | Too spicy, too bland, too long, too difficult, unclear steps, other. Reviewed by the team; does not change ranking in the MVP |
+| Reason (optional) | Too spicy, too bland, too long, too difficult, unclear steps, other. Reviewed by the team. "Too spicy" also lowers other dishes that are as hot or hotter (REC-09); the rest do not change ranking in the MVP |
 | Never recommend | Separate from the rating. Hides the recipe until undone in M3 |
 
 - **FBK-01** A person can change or remove their rating. Only the latest counts.
-- **FBK-02** *Should.* After rating, R6 asks "What did you use up?" and lists the recipe's ingredients that are in the kitchen. Nothing is removed unless selected.
+- **FBK-02** *Should.* After the rating is saved or skipped, or after "Mark as cooked" in the plan, R6 asks "What did you use?". It offers the amounts used (`KIT-16`) and lists the recipe's other ingredients at home, which can be ticked as finished.
 - **FBK-03** Saved recipes stay saved even if hidden.
 
 ---
@@ -482,6 +507,7 @@ Only eligible recipes are scored. The score is never shown.
 - **PLN-09** Past weeks are read-only, except that dishes can be marked cooked.
 - **PLN-10** An empty week offers "Repeat last week". It copies each dish to the same day and meal with its servings, and only adds. It skips days that have passed, full meals and recipes the profile blocks, and says how many were left out. Undo removes exactly what was added, except dishes already cooked. This is copying, not automatic planning (DEC-05).
 - **PLN-11** P2 opens only for a real date in the weeks that can be planned. Any other address leads to the plan.
+- **PLN-12** A meal from today onward with 2 or more dishes left to cook offers "Cook together", which opens P6. P6 works like R7 with a button for each dish. Every dish keeps its own step, servings and finish, and all timers stay in view. Finishing one dish marks it cooked in the plan and moves on to the next. Blocked and cooked dishes are left out.
 
 ### 10.2 Shopping list
 
@@ -505,6 +531,7 @@ Only eligible recipes are scored. The score is never shown.
 - **SHP-11** Amounts to buy always round up. If the kitchen amount was unknown, it stays unknown after buying.
 - **SHP-12** If every dish that needs an ingredient can use a recorded substitute already at home, the ingredient goes under "Please check" with a note: "You have curd, which also works".
 - **SHP-10** Ingredients added from recipes that are not planned join the current week's list and show the recipe's name. They leave the list once that recipe is marked cooked. Removing one can be undone.
+- **SHP-13** What was not ticked by the end of a week moves to the current week's list: people's own items, and ingredients added from recipes that are not planned. Ticked items stay behind, because they were bought. Dishes that were planned do not move, because their day has passed. Nothing appears twice.
 
 ---
 
@@ -517,7 +544,7 @@ Only eligible recipes are scored. The score is never shown.
 - **SET-02** Editing a safety answer asks for confirmation and says how many saved or planned recipes are affected.
 - **SET-03** M3 lists "Never recommend" recipes, each with "Show again".
 - **SET-04** M4 contains meals shown in Plan, default servings, reset learning, send feedback, privacy and about, and sign out.
-- **SET-05** "Reset learning" clears ratings, dismissals, hidden recipes and cooking history. It keeps the profile, kitchen, saved recipes and plan. It needs confirmation in M5.
+- **SET-05** "Reset learning" clears ratings, dismissals, hidden recipes and cooking history. It keeps the profile, kitchen, saved recipes, notes on recipes and plan. It needs confirmation in M5.
 - **SET-06** M6 collects a type (problem, idea, recipe issue, other), a message and an optional 1 to 5 score for "How well do the suggestions suit you?", which feeds the relevance target in 15.4. The current screen and app version are attached, and the form says so.
 - **SET-07** M7 repeats the pilot notice and explains how to request a copy of personal data or its deletion.
 
@@ -559,9 +586,9 @@ The figures below are minimums unless stated. One recipe can count in several ro
 |---|---|
 | Identity | ID, name, other names, short description, cuisine, Indian region, photo and photo description |
 | Suitability | Meals, dish type (main, side, bread or rice, breakfast, snack, dessert), everyday or adventurous, main ingredient |
-| Cooking | Base servings, prep, cook and total time, difficulty, spice level, equipment, alternative method |
+| Cooking | Base servings, prep, cook, waiting and total time, what to start ahead (needed when the wait is 3 hours or more, and only then), difficulty, spice level, equipment, alternative method |
 | Ingredients | Ingredient, quantity, unit, preparation, role (essential, optional, garnish), approved substitutes |
-| Method | Ordered steps, tips, storage, variations, serving ideas |
+| Method | Ordered steps, tips, storage, variations, serving ideas, recipes it goes well with |
 | Nutrition | Five values per serving, source, tags |
 | Videos | Link, title, channel, language, ingredient differences, last checked date |
 | Record | Author, test-cook date, reviewer, review date, source and rights, status |
@@ -611,11 +638,12 @@ While a recipe has no photo:
 | Recipe | Everything in 12.2 |
 | Account | Username, first name for the greeting, consent date and version |
 | Profile | Everything in section 5, onboarding progress |
-| Kitchen item | Ingredient or note, quantity, unit, finished status |
+| Kitchen item | Ingredient or note, quantity, unit, finished status. Also whether the person has been shown the spices in K2 |
 | Saved recipe | Recipe, date saved |
+| Note on a recipe | Recipe, the person's own words, date changed |
 | Feedback | Rating, reason, dismissal, never recommend |
 | Activity | Recipes shown, opened, planned and cooked, with date |
-| Plan entry | Date, meal, recipe, servings, order, cooked status |
+| Plan entry | Date, meal, recipe, servings, order, cooked status, whether soaking has been started |
 | Shopping item | Week, ingredient or own item, amount, ticked, source |
 | Tester feedback | Type, message, score, screen, app version |
 
@@ -706,6 +734,7 @@ Ticked items are proven by automated tests, in Chrome and in the engine iPhone S
 - [x] One account cannot read another account's data.
 - [x] Every screen works at 360 px and at 200% text size.
 - [x] Every loading, empty, error and no-connection state has been checked.
+- [x] The extra changes in 3.3 work together: a meal is planned, soaked for, cooked with shared timers and taken out of the kitchen.
 - [ ] At least 40 recipes pass the publishing checklist, and `CNT-01` is met.
 
 ### 15.3 Pilot plan
@@ -770,6 +799,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-26 | Cooking timers (RCP-10) and Repeat last week (PLN-10) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
 | DEC-27 | The owner asked for a finished design without waiting for Figma, and left the choices open. The style in 17.1 and the dish drawings (CNT-09) were made on that basis. Replaces DEC-21, and DEC-10 and DEC-20 until a Figma design arrives | Requested 25 December 2026; the style itself is open to change |
 | DEC-28 | The two admins see draft recipes online, so they can use the whole app and cook from it. Testers never do | Approved 25 December 2026 |
+| DEC-29 | Eight extra changes made by aj in the `aj-uiux` branch, listed in 3.3, move into the MVP. Each is separate, so it can be removed without affecting anything else. The pilot notice now mentions notes on recipes, so everyone is asked to agree once more | Requested 25 December 2026 |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
 
@@ -787,7 +817,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | Wrong ingredient data leads to an allergic reaction | Section 6, second reviewer, automated tests, careful wording |
 | Strict profiles see too few recipes | Coverage targets and `CNT-01` |
 | 40 or more tested, photographed recipes take longer than the app | Start content now; publish in batches of 10 |
-| People stop updating their kitchen | Staples, one-time search, "What did you use up?" |
+| People stop updating their kitchen | Staples, one-time search, "What did you use?" |
 | Sensitive data is exposed | DEC-14, private records, minimal collection, deletion |
 | Scope grows during design | New ideas go to section 3.2 unless this PRD changes |
 
@@ -867,6 +897,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.2.0 | 25 December 2026 | Eight extra changes made by aj in the `aj-uiux` branch (DEC-29, listed in 3.3). New rules: PRO-12, HOM-11, REC-09, KIT-16, RCP-12, RCP-13, PLN-12 and SHP-13. New screen: P6. Changed: KIT-05, DIS-03, RCP-10, FBK-02, SET-05, 7.3, 12.2 and 13.1. Needs the database change `003_notes_and_reminders.sql` |
 | 1.1.6 | 25 December 2026 | Tests no longer run on every push or hold back the live site, by the owner's choice. TEC-12 and TEC-15 changed |
 | 1.1.5 | 25 December 2026 | Backups, a record of errors, and tests before anything goes live. New rules: TEC-13, TEC-14 and TEC-15 |
 | 1.1.4 | 25 December 2026 | Admins see draft recipes online (DEC-28). Changed: ACC-01 and TEC-04 |

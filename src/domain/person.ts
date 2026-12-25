@@ -4,7 +4,7 @@ import type { NutritionTable } from "./nutrition.ts";
 import type { SafetyProfile } from "./profile.ts";
 import type { Recipe } from "./recipe.ts";
 import { ingredientBlocks } from "./safety.ts";
-import { CUISINE_KEYS, DIFFICULTIES, MEALS, NUTRITION_TAGS, STYLES, type CuisineKey } from "./vocabulary.ts";
+import { CUISINE_KEYS, DIFFICULTIES, MEALS, NUTRITION_TAGS, SPICES, STYLES, type CuisineKey } from "./vocabulary.ts";
 
 /** Optional answers from O5 to O7. Never used for safety. */
 export const tastesSchema = z.strictObject({
@@ -14,6 +14,8 @@ export const tastesSchema = z.strictObject({
   cuisines: z.partialRecord(z.enum(CUISINE_KEYS), z.enum(["like", "explore", "show_less", "hide"])).default({}),
   difficulty: z.enum(DIFFICULTIES).nullable().default(null),
   style: z.enum(STYLES).nullable().default(null),
+  /** How spicy they like food (PRO-12). It moves recipes up or down and never hides one. */
+  spice: z.enum(SPICES).nullable().default(null),
   nutrition: z.enum(NUTRITION_TAGS).nullable().default(null),
   servings: z.int().min(1).max(12).default(2),
   extraMeals: z.array(z.enum(MEALS).extract(["snack", "dessert"])).default([]),
@@ -52,6 +54,8 @@ export type Rating = "loved" | "liked" | "okay" | "not_liked";
 /** Times are milliseconds since 1970. */
 export interface Activity {
   ratings: Record<string, Rating>;
+  /** Recipes rated with the reason "Too spicy". */
+  tooSpicy: string[];
   neverRecommend: string[];
   notNow: Record<string, number>;
   cooked: Record<string, number>;
@@ -60,7 +64,7 @@ export interface Activity {
   lastShown: Record<string, number>;
 }
 export const newActivity = (): Activity => ({
-  ratings: {}, neverRecommend: [], notNow: {}, cooked: {}, saved: [], planned: [], lastShown: {},
+  ratings: {}, tooSpicy: [], neverRecommend: [], notNow: {}, cooked: {}, saved: [], planned: [], lastShown: {},
 });
 
 /** SET-05: keeps saved recipes and the plan. */
@@ -101,6 +105,6 @@ export function addToKitchen(k: Kitchen, name: string, list: IngredientList, amo
   };
 }
 
-/** KIT-05: staples offered in K2, without anything the profile blocks. */
+/** KIT-05: staples offered in K2, whole spices included, without anything the profile blocks. */
 export const staplesToOffer = (safety: SafetyProfile, list: IngredientList) =>
   list.all().filter((i) => i.kind === "staple" && ingredientBlocks(i.id, safety, list).length === 0);

@@ -3,7 +3,9 @@ import type { Db, Query } from "./db.ts";
 /** A copy of everything people have saved (TEC-13). Used only by scripts/backup.ts and scripts/tester.ts. Nothing in the app calls this. */
 export interface Backup { format: 1; takenAt: string; versions: string[]; tables: Record<string, Record<string, unknown>[]> }
 /** Accounts come first, because everything else belongs to one. */
-const KEPT = ["accounts", "profiles", "kitchens", "saved_recipes", "recipe_feedback", "plan_entries", "shopping_weeks", "events", "tester_feedback"];
+const KEPT = ["accounts", "profiles", "kitchens", "saved_recipes", "recipe_feedback", "plan_entries", "shopping_weeks", "events", "tester_feedback", "recipe_notes"];
+/** Kept tables that came later, with the change that made them. A database or backup from before that has none of it. */
+const ADDED: Record<string, string> = { recipe_notes: "003_notes_and_reminders.sql" };
 /** Sign-ins are not kept, so a restore signs everyone out. Errors belong to nobody. */
 const LEFT_OUT = ["sessions", "sign_in_failures", "errors"];
 
@@ -19,15 +21,16 @@ async function columnsOf(q: Query): Promise<Map<string, Set<string>>> {
 export const takeBackup = (db: Db, now: number): Promise<Backup> => db.tx(async (q) => {
   await q("set transaction isolation level repeatable read, read only"); // one moment in time, even while people use the app
   await q("set local timezone = 'UTC'"); // so that times read the same from any database
-  await columnsOf(q);
+  const have = await columnsOf(q);
   const tables: Backup["tables"] = {};
-  for (const t of KEPT) tables[t] = (await q<{ row: Record<string, unknown> }>(`select to_jsonb(t) as row from fickle.${t} t order by to_jsonb(t)::text`)).map((r) => r.row);
+  for (const t of KEPT) tables[t] = !have.has(t) && ADDED[t] ? [] : (await q<{ row: Record<string, unknown> }>(`select to_jsonb(t) as row from fickle.${t} t order by to_jsonb(t)::text`)).map((r) => r.row);
   return { format: 1, takenAt: new Date(now).toISOString(), versions: await versionsOf(q), tables };
 });
 
 export function readBackup(text: string): Backup {
   let b: Partial<Backup> | null = null;
   try { b = JSON.parse(text) as Partial<Backup> | null; } catch { /* said below */ }
+  for (const [t, since] of Object.entries(ADDED)) if (b?.tables && Array.isArray(b.versions) && !b.versions.includes(since)) b.tables[t] ??= [];
   if (b?.format !== 1 || !Array.isArray(b.versions) || !b.tables || !KEPT.every((t) => Array.isArray(b.tables![t]))) throw new Error("that file isn't a complete Fickle backup. Nothing was changed.");
   return b as Backup;
 }
@@ -48,7 +51,12 @@ export const restoreBackup = (db: Db, b: Backup): Promise<void> => db.tx(async (
   }
 });
 
-export const sameRecords = (a: Backup, b: Backup): boolean => KEPT.every((t) => JSON.stringify(a.tables[t]) === JSON.stringify(b.tables[t]));
+/** Whether `now` holds exactly what `b` does. Columns added since `b` was made are not in it, so they are not compared. */
+export const sameRecords = (now: Backup, b: Backup): boolean => KEPT.every((t) => {
+  const names = [...new Set(b.tables[t]!.flatMap((r) => Object.keys(r)))].sort();
+  const rows = (x: Backup) => JSON.stringify(x.tables[t]!.map((r) => JSON.stringify(names.map((n) => r[n] ?? null))).sort());
+  return rows(now) === rows(b);
+});
 export const countOf = (b: Backup) => ({ people: b.tables["accounts"]!.length, records: KEPT.slice(1).reduce((n, t) => n + b.tables[t]!.length, 0) });
 
 /** QLT-12: when someone's data is deleted, it must leave the backups too. Undefined if they aren't in this one. */

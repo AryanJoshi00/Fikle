@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { ingredients } from "../data/ingredients.ts";
-import { readRecipe, type Recipe } from "./domain/recipe.ts";
+import { checkPairings, readRecipe, type Recipe } from "./domain/recipe.ts";
 import type { NutritionTable } from "./domain/nutrition.ts";
 
 /** Read from the project folder, which is where the app, scripts and tests all start. */
@@ -16,6 +16,7 @@ export function loadAllRecipes(): Recipe[] {
     if (`${r.id}.yaml` !== f) throw new Error(`${f}: file name must match id ${r.id}`);
     return r;
   });
+  checkPairings(recipes);
   return recipes;
 }
 

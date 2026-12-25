@@ -1,17 +1,19 @@
 import "server-only";
+import { startAhead } from "../domain/ahead.ts";
 import { addDays, weekStart } from "../domain/dates.ts";
 import { WEEKS_EITHER_SIDE } from "../domain/plan.ts";
 import { estimateNutrition, nutritionTags } from "../domain/nutrition.ts";
 import { atHome, matchRecipe, substituteAtHome } from "../domain/matching.ts";
 import { DIET_NAME } from "../domain/onboarding.ts";
-import { cuisineKey, isAtHome } from "../domain/person.ts";
-import type { Ranked } from "../domain/ranking.ts";
-import { smallPhoto, type Recipe } from "../domain/recipe.ts";
+import { cuisineKey } from "../domain/person.ts";
+import { suggestible, type Ranked } from "../domain/ranking.ts";
+import { pairings, smallPhoto, type Recipe } from "../domain/recipe.ts";
 import { allergyNotice, allowedSubstitutes, allowedVideos, assess, equipmentNote } from "../domain/safety.ts";
 import { fitsDiet } from "../domain/search.ts";
 import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
-import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL } from "../domain/vocabulary.ts";
+import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL, SPICE_NAME } from "../domain/vocabulary.ts";
 import { hasArt } from "../art/list.ts";
+import type { AheadCard } from "../ui/start-ahead.tsx";
 import type { Me } from "./app.ts";
 import type { OnList } from "./service.ts";
 
@@ -36,6 +38,7 @@ export function tagsFor(r: Recipe, m: Me): string[] {
 export interface Card {
   id: string; name: string; time: string; cuisine: string; tags: string[]; saved: boolean; draft: boolean;
   photo: PhotoView | null; /** Shown while there is no photo. */ art: string; reason?: string; note?: string; planMeal: string;
+  /** Other dishes that make a meal with it (RCP-13). */ goesWith: { id: string; name: string }[];
 }
 export interface PhotoView { src: string; small: string; alt: string }
 /** Each photo is stored large and small (see scripts/recipe.ts), so lists stay quick on a phone. */
@@ -43,12 +46,19 @@ export const photoOf = (r: Recipe): PhotoView | null => (r.photo ? { src: `/phot
 export const artOf = (id: string): string => `/dishes/${hasArt(id) ? id : "_any"}.svg`;
 /** What a dish looks like, for places that show little else about it. */
 export const pictureOf = (r: Recipe) => ({ photo: photoOf(r), art: artOf(r.id) });
+/** RCP-13. These are suggestions, so whatever Fickle would not suggest to this person is left out. Worked out once for each request. */
+const offered = new WeakMap<Me["d"], ReadonlySet<string>>();
+export function goesWith(r: Recipe, m: Me): Recipe[] {
+  let ok = offered.get(m.d);
+  if (!ok) offered.set(m.d, ok = new Set(suggestible(m.d.person, m.x.catalogue, "plan_suggestions").map((o) => o.id)));
+  return pairings(r, m.x.catalogue.recipes).filter((o) => ok.has(o.id)).slice(0, 6);
+}
 /** HOM-07. The time includes any soaking, so nobody is caught out. */
 export function card(r: Recipe, m: Me, more: { reason?: string | undefined; note?: string | undefined } = {}): Card {
   const wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";
   return {
     id: r.id, name: r.name, time: minutesText(r.minutes.prep + r.minutes.cook) + wait, cuisine: cuisineName(r), tags: tagsFor(r, m).slice(0, 2),
-    saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), art: artOf(r.id), planMeal: r.meals[0]!,
+    saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), art: artOf(r.id), planMeal: r.meals[0]!, goesWith: goesWith(r, m).map((o) => ({ id: o.id, name: o.name })),
     ...(more.reason ? { reason: more.reason } : {}), ...(more.note ? { note: more.note } : {}),
   };
 }
@@ -68,6 +78,12 @@ export function matchCard(x: Ranked, m: Me, onList: OnList): MatchCard {
     needMore: x.match.mayNeedMore.map((id) => `You may need more ${lower(m, id)}`),
   };
 }
+
+/** HOM-11 */
+export const aheadCards = (m: Me): AheadCard[] => startAhead(m.d.plan, m.x.clock, m.d.started, m.d.person.safety, m.x.catalogue).map((a) => ({
+  dish: a.dish, recipeId: a.recipeId, name: a.name, what: a.what[0]!.toLowerCase() + a.what.slice(1), when: a.when ?? "Start as soon as you can",
+  why: `For ${a.date === m.x.clock.day ? "today’s" : "tomorrow’s"} ${a.meal}, ${a.name}. Allow ${minutesText(a.minutes)}${a.when ? "." : ", so it may not be ready in time."}`,
+}));
 
 export type RecipeView = Exclude<ReturnType<typeof recipeView>, null | { blocked: true }>;
 /** R1, or R2 when the profile blocks it. R2 carries no ingredients, method or videos at all (SAF-03). */
@@ -94,12 +110,11 @@ export function recipeView(id: string, m: Me, onList: ReadonlySet<string>) {
     };
   });
   const n = estimateNutrition(r, c.nutrition);
-  const used = new Set(r.ingredients.map((l) => l.ingredient));
   return {
     ...card(r, m, { note: equipmentNote(a) }), blocked: false as const, description: r.description, otherNames: r.otherNames,
     region: r.region ? (CUISINE_WORD[r.region].endsWith(r.cuisine) ? CUISINE_WORD[r.region] : `${CUISINE_WORD[r.region]}, ${r.cuisine}`) : r.cuisine, allTags: tagsFor(r, m), meals: r.meals, yields: r.yield,
     prep: minutesText(r.minutes.prep), cook: minutesText(r.minutes.cook), waiting: r.minutes.waiting ? minutesText(r.minutes.waiting) : undefined,
-    total: minutesText(r.minutes.prep + r.minutes.cook + r.minutes.waiting), difficulty: capital(r.difficulty), spice: { none: "Not spicy", mild: "Mild", medium: "Medium", hot: "Hot" }[r.spice],
+    total: minutesText(r.minutes.prep + r.minutes.cook + r.minutes.waiting), difficulty: capital(r.difficulty), spice: SPICE_NAME[r.spice],
     baseServings: r.servings, servings: person.tastes.servings, allergyNotice: allergyNotice(person.safety), ingredients,
     equipment: r.equipment.map((e) => ({ name: EQUIPMENT_NAME[e.needs], alternative: e.alternative?.verified ? e.alternative.method : undefined })), utensils: r.utensils,
     method: r.method, tips: r.tips, storage: r.storage, variations: r.variations, serveWith: r.serveWith, safetyNotes: r.safetyNotes,
@@ -107,9 +122,7 @@ export function recipeView(id: string, m: Me, onList: ReadonlySet<string>) {
     nutrition: { values: n.perServing, reliable: n.reliable, notCounted: n.notCounted.map((i) => lower(m, i)) },
     rating: person.activity.ratings[id] ?? null, neverRecommend: person.activity.neverRecommend.includes(id),
     plannedToday: plan.some((p) => p.recipeId === id && p.date === clock.day && !p.cooked),
-    /** R6: only things that are in the kitchen now. */
-    couldUseUp: [...new Set([...person.kitchen.items.filter(isAtHome).map((i) => i.ingredient), ...person.kitchen.staples])]
-      .filter((i) => used.has(i) || [...used].some((u) => c.ingredients.get(i)?.varietyOf === u)).map((i) => ({ id: i, name: nameOf(m, i) })),
+    myNote: m.d.recipeNotes[id] ?? "", pairs: goesWith(r, m).map((o) => card(o, m)),
   };
 }
 

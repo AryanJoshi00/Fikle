@@ -87,7 +87,7 @@ describe("a person's records", () => {
     const x = await someone();
     await s.saveRecipe(x, "chole", true); await s.saveRecipe({ ...x, clock: { ...x.clock, now: NOW + 5 } }, "sambar", true);
     await s.notNow(x, "kanda-poha", "too_long"); await s.neverRecommend(x, "egg-curry", true); await s.rate(x, "sambar", "loved", "other");
-    await s.cookedRecipe(x, "sambar");
+    await s.cookedRecipe(x, "sambar", 2);
     expect((await see(x)).person.activity).toMatchObject({ saved: ["sambar", "chole"], notNow: { "kanda-poha": NOW }, neverRecommend: ["egg-curry"], ratings: { sambar: "loved" }, cooked: { sambar: NOW } });
     await s.undoNotNow(x, "kanda-poha"); await s.neverRecommend(x, "egg-curry", false); await s.rate(x, "sambar", null);
     const at = await s.unsaveRecipe(x, "chole");
@@ -99,7 +99,7 @@ describe("a person's records", () => {
   });
   it("refuses to save, rate, cook, plan or shop for a blocked recipe", async () => {
     const x = await someone({ allergies: { answer: "some", allergens: ["peanut"], ingredients: [] } });
-    for (const f of [() => s.saveRecipe(x, "kanda-poha", true), () => s.rate(x, "kanda-poha", "liked"), () => s.cookedRecipe(x, "kanda-poha"), () => s.addMissing(x, "kanda-poha", ["poha"], 2)]) await fails(f(), /isn’t available/);
+    for (const f of [() => s.saveRecipe(x, "kanda-poha", true), () => s.rate(x, "kanda-poha", "liked"), () => s.cookedRecipe(x, "kanda-poha", 2), () => s.addMissing(x, "kanda-poha", ["poha"], 2)]) await fails(f(), /isn’t available/);
     await fails(s.planDish(x, { date: TODAY, meal: "lunch", recipeId: "kanda-poha" }), /doesn’t fit/);
     await fails(s.saveRecipe(x, "nope", true), /isn’t available/);
     expect((await see(x)).plan).toEqual([]);
@@ -123,7 +123,7 @@ describe("kitchen", () => {
     expect((await see(x)).person.kitchen.items).toEqual([]);
     await s.restoreIngredient(x, gone);
     await s.chooseStaples(x, ["rice", "ghee", "salt", "nope"]);
-    await s.finishIngredient(x, "brinjal", true); await s.usedUp(x, ["ghee"]); await s.removeKitchenNote(x, "Dragon fruit");
+    await s.finishIngredient(x, "brinjal", true); await s.usedInCooking(x, { recipe: "chole", servings: 2, amounts: [], finished: ["ghee"] }); await s.removeKitchenNote(x, "Dragon fruit");
     expect(await see(x)).toMatchObject({ staplesSeen: true, person: { kitchen: { items: [{ ingredient: "brinjal", finished: true }], staples: ["rice"], notes: [] } } });
     await s.finishIngredient(x, "brinjal", false);
     expect((await see(x)).person.kitchen.items).toEqual([{ ingredient: "brinjal" }]);
@@ -140,7 +140,7 @@ describe("kitchen", () => {
 describe("plan and shopping", () => {
   it("plans, moves, replaces, removes and restores dishes in order", async () => {
     const x = await someone();
-    const [a, b, d] = [await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" }), await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "dal-tadka", servings: 5 }), await s.planDish(x, { date: "2026-12-25", meal: "lunch", recipeId: "sambar" })];
+    const [[a], [b], [d]] = [await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" }), await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "dal-tadka", servings: 5 }), await s.planDish(x, { date: "2026-12-25", meal: "lunch", recipeId: "sambar" })];
     await s.servePlanned(x, a!, 3); await s.movePlanned(x, d!, TODAY, "dinner"); await s.replacePlanned(x, d!, "lemon-rice");
     const order = async () => (await see(x)).plan.map((e) => [e.recipeId, e.servings, e.date, e.meal]);
     const want = [["chole", 3, TODAY, "dinner"], ["dal-tadka", 5, TODAY, "dinner"], ["lemon-rice", 2, TODAY, "dinner"]];
@@ -164,30 +164,30 @@ describe("plan and shopping", () => {
     const planned = () => asAccount(db, x.accountId, (q) => q("select 1 from fickle.events where kind = 'planned'")).then((e) => e.length);
     expect(await planned()).toBe(4);
     await fails(s.repeatPlannedWeek(x, addDays(TODAY, -14)), /Past weeks/);
-    const other = await someone(); await s.undoRepeat(other, r.added); expect((await see(x)).plan).toHaveLength(5); // nobody else's
-    await s.cookPlanned(x, r.added[0]!, true); await s.undoRepeat(x, r.added);
+    const other = await someone(); await s.undoPlanned(other, r.added); expect((await see(x)).plan).toHaveLength(5); // nobody else's
+    await s.cookPlanned(x, r.added[0]!, true); await s.undoPlanned(x, r.added);
     expect((await see(x)).plan.map((d) => d.recipeId)).toEqual(["chole", "sambar", "kanda-poha", "chole"]);
     expect(await planned()).toBe(3);
   });
   it("links cooking on the recipe page with today's plan, and can undo it", async () => {
     const x = await someone();
-    const id = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });
-    const event = await s.cookedRecipe(x, "chole");
+    const [id] = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });
+    const { event } = await s.cookedRecipe(x, "chole", 2);
     expect((await see(x)).plan[0]!.cooked).toBe(true);
     expect((await list(x)).main).toEqual([]);
     await s.undoCooked(x, event);
     expect(await see(x)).toMatchObject({ plan: [{ cooked: false }], person: { activity: { cooked: {} } } });
-    await s.cookPlanned(x, id, true); await s.cookPlanned(x, id, true);
+    await s.cookPlanned(x, id!, true); await s.cookPlanned(x, id!, true);
     expect((await see(x)).person.activity.cooked).toEqual({ chole: NOW });
-    await s.cookPlanned(x, id, false);
+    await s.cookPlanned(x, id!, false);
     expect((await see(x)).person.activity.cooked).toEqual({});
   });
   it("never mixes up a dish with the one that replaced it", async () => {
-    const x = await someone(), id = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });
-    const event = await s.cookedRecipe(x, "chole");
-    await s.replacePlanned(x, id, "sambar"); await s.cookPlanned(x, id, true); await s.cookPlanned(x, id, false);
+    const x = await someone(), [id] = await s.planDish(x, { date: TODAY, meal: "dinner", recipeId: "chole" });
+    const { event } = await s.cookedRecipe(x, "chole", 2);
+    await s.replacePlanned(x, id!, "sambar"); await s.cookPlanned(x, id!, true); await s.cookPlanned(x, id!, false);
     expect((await see(x)).person.activity.cooked).toEqual({ chole: NOW });
-    await s.cookPlanned(x, id, true); await s.undoCooked(x, event);
+    await s.cookPlanned(x, id!, true); await s.undoCooked(x, event);
     expect(await see(x)).toMatchObject({ plan: [{ recipeId: "sambar", cooked: true }], person: { activity: { cooked: { sambar: NOW } } } });
   });
   it("stops asking for a recipe's extra ingredients once it is cooked, and undo brings back what was removed (SHP-10)", async () => {
@@ -195,11 +195,11 @@ describe("plan and shopping", () => {
     const names = async () => (await list(x)).main.flatMap((g) => g.items.map((i) => [i.ingredient, i.added]));
     await s.addMissing(x, "palak-paneer", ["paneer"], 2);
     expect(await names()).toEqual([["paneer", true]]);
-    const event = await s.cookedRecipe(later, "palak-paneer");
+    const { event } = await s.cookedRecipe(later, "palak-paneer", 2);
     expect(await names()).toEqual([]);
     await s.undoCooked(later, event);
     expect(await names()).toEqual([["paneer", true]]);
-    await s.cookedRecipe(later, "palak-paneer"); await s.addMissing(latest, "palak-paneer", ["paneer"], 2); // wants to cook it again
+    await s.cookedRecipe(later, "palak-paneer", 2); await s.addMissing(latest, "palak-paneer", ["paneer"], 2); // wants to cook it again
     expect(await names()).toEqual([["paneer", true]]);
     const gone = await s.removeAdded(x, TODAY, "paneer");
     expect(await names()).toEqual([]);
@@ -210,8 +210,8 @@ describe("plan and shopping", () => {
   });
   it("records a dish from an earlier day on that day", async () => {
     const x = await someone();
-    const id = await s.planDish(x, { date: "2026-12-22", meal: "dinner", recipeId: "chole" });
-    await s.cookPlanned(x, id, true);
+    const [id] = await s.planDish(x, { date: "2026-12-22", meal: "dinner", recipeId: "chole" });
+    await s.cookPlanned(x, id!, true);
     expect((await see(x)).person.activity.cooked["chole"]).toBe(Date.parse("2026-12-22T12:00:00Z"));
   });
   it("builds, ticks, copies and moves a shopping list", async () => {

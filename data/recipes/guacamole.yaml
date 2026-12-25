@@ -36,6 +36,7 @@ variations:
   - "Leave out the lime, as many cooks in central Mexico do."
   - "Leave the chilli seeds out for a milder dip."
 serveWith: ["Corn tortillas, toasted until crisp", "Cucumber sticks", "Black Bean Tacos"]
+goesWith: [black-bean-tacos, chicken-burrito-bowl]
 safetyNotes: []
 videos: []
 record:

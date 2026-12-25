@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedAction, repeatWeekAction, replacePlannedAction, servePlannedAction, undoRemovePlannedAction, undoRepeatAction } from "@/actions/food";
+import { cookPlannedAction, movePlannedAction, planDishAction, removePlannedAction, repeatWeekAction, replacePlannedAction, servePlannedAction, undoPlannedAction, undoRemovePlannedAction } from "@/actions/food";
+import type { UsedView } from "@/domain/using";
 import type { Card } from "@/server/views";
 import { useMessages, useRun } from "@/ui/messages";
 import { isRestoring, JumpLink, useAppInfo, useReturnTo } from "@/ui/navigation";
-import { Button, cx, FieldError, MenuRow, Photo, Tag, type Picture } from "@/ui/parts";
+import { Button, cx, FieldError, MenuRow, Photo, Tag, textLink, type Picture } from "@/ui/parts";
 import { cardRow, PlanForm, RecipeCard } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
+import { hasUses, Used } from "./recipe";
 import { Servings } from "@/ui/stepper";
 import { Icon, type IconName } from "@/ui/icons";
 
@@ -16,7 +18,7 @@ export interface Dish { id: string; recipeId: string; name: string; servings: nu
 export interface Day { date: string; name: string; short: string; number: string; label: string; isToday: boolean; meals: { meal: string; label: string; full: boolean; dishes: Dish[] }[] }
 
 /** P3 */
-function Options({ dish, editable, move, setMove }: { dish: Dish; editable: boolean; move: boolean; setMove: () => void }) {
+function Options({ dish, editable, move, setMove, setUsed }: { dish: Dish; editable: boolean; move: boolean; setMove: () => void; setUsed: (u: { used: UsedView; event: string }) => void }) {
   const close = useCloseSheet(), { run, say } = useMessages(), info = useAppInfo();
   const [n, setN] = useState(dish.servings), [error, setError] = useState(""), [go, busy] = useRun();
   if (move) {
@@ -27,6 +29,12 @@ function Options({ dish, editable, move, setMove }: { dish: Dish; editable: bool
       return undefined;
     }} />;
   }
+  const cooked = async () => {
+    if (dish.cooked) { await run(() => cookPlannedAction(dish.id, false), { done: "Marked as not cooked", undo: () => cookPlannedAction(dish.id, true) }); return; }
+    // With something of it at home, the next question is what was used, and Undo is there. Otherwise a message is enough.
+    const r = await run(() => cookPlannedAction(dish.id, true), { done: (v) => (v && hasUses(v.used) ? undefined : `${dish.name} marked as cooked`), undo: () => cookPlannedAction(dish.id, false) });
+    if (r.ok && r.value && hasUses(r.value.used)) setUsed(r.value);
+  };
   const change = editable && !dish.unavailable;
   return (
     <div className="space-y-2">
@@ -34,7 +42,7 @@ function Options({ dish, editable, move, setMove }: { dish: Dish; editable: bool
       {change && <div className="space-y-2 pb-3"><Servings value={n} onChange={setN} /><FieldError>{error}</FieldError>
         {n !== dish.servings && <Button wide busy={busy} onClick={async () => { const r = await go(() => servePlannedAction(dish.id, n), { quiet: true }); if (r.ok) close(); else setError(r.message); }}>Save servings</Button>}</div>}
       <div><GoRow icon="cookbook" href={`/recipe/${dish.recipeId}`}>{dish.unavailable ? "See why" : "Open recipe"}</GoRow>
-      {!dish.unavailable && <MenuRow icon="check" onClick={() => close(() => void run(() => cookPlannedAction(dish.id, !dish.cooked), { done: dish.cooked ? "Marked as not cooked" : `${dish.name} marked as cooked`, undo: () => cookPlannedAction(dish.id, dish.cooked) }))}>{dish.cooked ? "Mark as not cooked" : "Mark as cooked"}</MenuRow>}
+      {!dish.unavailable && <MenuRow icon="check" onClick={() => close(() => void cooked())}>{dish.cooked ? "Mark as not cooked" : "Mark as cooked"}</MenuRow>}
       {editable && <>
         <GoRow icon="again" href={`/plan/choose?replace=${dish.id}`}>Replace</GoRow>
         {!dish.unavailable && <MenuRow icon="plan" onClick={setMove}>Move to…</MenuRow>}
@@ -52,7 +60,7 @@ const dishes = (n: number) => `${n} dish${n === 1 ? "" : "es"}`;
 function Repeat({ week, count }: { week: string; count: number }) {
   const [go, busy] = useRun();
   return <Button look="haldi" wide icon="again" busy={busy} className="mb-3" onClick={() => void go(() => repeatWeekAction(week), {
-    done: (r) => `${dishes(r.added.length)} added${r.leftOut ? `. ${dishes(r.leftOut)} left out, because ${r.leftOut === 1 ? "it doesn’t" : "they don’t"} fit your profile` : ""}`, undo: (r) => undoRepeatAction(r.added),
+    done: (r) => `${dishes(r.added.length)} added${r.leftOut ? `. ${dishes(r.leftOut)} left out, because ${r.leftOut === 1 ? "it doesn’t" : "they don’t"} fit your profile` : ""}`, undo: (r) => undoPlannedAction(r.added),
   })}>Repeat last week ({dishes(count)})</Button>;
 }
 
@@ -60,7 +68,8 @@ function Repeat({ week, count }: { week: string; count: number }) {
 export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable: boolean; repeat?: number }) {
   const [open, setOpen] = useState<{ id: string; move: boolean } | null>(null);
   const dish = open && days.flatMap((d) => d.meals.flatMap((m) => m.dishes)).find((d) => d.id === open.id);
-  const start = days[0]!.date;
+  const [used, setUsed] = useState<{ used: UsedView; event: string } | null>(null);
+  const start = days[0]!.date, { today } = useAppInfo();
   useEffect(() => {
     // Opens on today (PLN-01), unless coming back to where the person was.
     if (isRestoring() || window.location.hash) return;
@@ -86,9 +95,11 @@ export function WeekPlan({ days, editable, repeat = 0 }: { days: Day[]; editable
                   <span className={cx("min-w-0 flex-1 font-semibold", x.unavailable && "text-muted line-through")}>{x.name}</span>
                   {x.unavailable ? <Tag>Unavailable</Tag> : x.cooked ? <Tag tone="leaf">Cooked</Tag> : <span className="text-small text-muted">Serves {x.servings}</span>}<Icon name="more" className="size-5 text-muted" /></button></li>))}</ul>
                 : !editable && <p className="pb-2">Nothing planned</p>}
+              {d.date >= today && m.dishes.filter((x) => !x.cooked && !x.unavailable).length > 1 && <Link href={`/plan/cook?date=${d.date}&meal=${m.meal}`} prefetch={false} aria-label={`Cook together: ${m.label.toLowerCase()}, ${d.label}`} className={textLink}>Cook together</Link>}
             </div>))}
         </section>))}
-      <Sheet open={Boolean(dish)} onClose={() => setOpen(null)} title={dish ? (open.move ? `Move ${dish.name}` : dish.name) : ""}>{dish && <Options dish={dish} editable={editable} move={open.move} setMove={() => setOpen({ ...open, move: true })} />}</Sheet>
+      <Sheet open={Boolean(dish)} onClose={() => setOpen(null)} title={dish ? (open.move ? `Move ${dish.name}` : dish.name) : ""}>{dish && <Options dish={dish} editable={editable} move={open.move} setUsed={setUsed} setMove={() => setOpen({ ...open, move: true })} />}</Sheet>
+      <Sheet open={used !== null} onClose={() => setUsed(null)} title="What did you use?">{used && <Used of={used.used} event={used.event} />}</Sheet>
     </>
   );
 }

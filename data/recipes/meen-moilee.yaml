@@ -48,6 +48,7 @@ storage: "Best on the day. Refrigerate for up to 1 day and reheat gently until s
 variations:
   - "Shallow-fry the fish for a minute on each side first for a firmer texture."
 serveWith: ["Appam", "Steamed rice", "Bread"]
+goesWith: [cabbage-thoran]
 safetyNotes:
   - "Check for bones, especially when serving children. Cook until the fish is opaque all the way through."
 videos: []

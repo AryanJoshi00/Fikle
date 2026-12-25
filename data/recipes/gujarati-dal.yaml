@@ -59,6 +59,7 @@ variations:
   - "Boil a spoonful of peanuts with the dal if everyone eating can have them. This is very traditional."
   - "Use 2 pieces of kokum instead of the lemon."
 serveWith: ["Steamed rice", "Rotli", "Potato or bhindi sabzi"]
+goesWith: [bhindi-sabzi, methi-thepla, khaman-dhokla]
 safetyNotes: []
 videos: []
 record:

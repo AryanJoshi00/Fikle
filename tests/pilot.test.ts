@@ -52,7 +52,7 @@ describe("reading the database", () => {
     await s.answerStep(x, "diet", { pattern: "vegetarian" }); await s.answerStep(x, "allergies", { answer: "none" });
     for (const k of ["never", "tastes", "cooking", "nutrition"] as const) await s.answerStep(x, k, undefined);
     await s.finishOnboarding(x);
-    await s.note(x, "kitchen_match"); await s.saveRecipe(x, "chole", true); await s.cookedRecipe(x, "chole"); await s.rate(x, "chole", "loved", "too_spicy");
+    await s.note(x, "kitchen_match"); await s.saveRecipe(x, "chole", true); await s.cookedRecipe(x, "chole", 2); await s.rate(x, "chole", "loved", "too_spicy");
     await asAccount(db, accountId, (q) => markShown(q, ["chole", "dal-tadka"], NOW));
     await s.sendFeedback(x, { type: "idea", message: "More dals <b>please</b>", score: 5, screen: "/" }, "0.1.0");
     const r = pilotResults(await pilotPeople(db), c, NOW);

@@ -52,6 +52,7 @@ variations:
   - "Use half masoor dal for faster cooking."
   - "Finish with a squeeze of lemon."
 serveWith: ["Jeera rice", "Roti", "Sliced onion with lemon"]
+goesWith: [matar-pulao, bhindi-sabzi, gobi-matar]
 safetyNotes: []
 videos: []
 record:

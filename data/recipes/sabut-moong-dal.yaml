@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: whole-moong
 servings: 4
 minutes: { prep: 10, cook: 40, waiting: 180 }
+startAhead: "Soak the whole moong"
 difficulty: easy
 spice: medium
 equipment:
@@ -50,6 +51,7 @@ variations:
   - "If you eat onion and garlic, fry some after the cumin seeds until golden, before adding the tomatoes."
   - "Finish with a squeeze of lemon."
 serveWith: ["Steamed rice", "Roti", "Cucumber salad"]
+goesWith: [bhindi-sabzi]
 safetyNotes: []
 videos: []
 record:

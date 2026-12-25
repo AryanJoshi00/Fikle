@@ -48,6 +48,7 @@ variations:
   - "Use mustard oil for the traditional flavour if everyone eating can have mustard. Heat it until it just smokes, then let it cool slightly before adding the seeds."
   - "Stir in a pinch of kasuri methi at the end."
 serveWith: ["Poori", "Roti", "Dal and rice"]
+goesWith: [dal-tadka]
 safetyNotes: []
 videos: []
 record:

@@ -13,6 +13,7 @@ mainIngredient: idli-rice
 servings: 4
 yield: "About 16 idlis"
 minutes: { prep: 30, cook: 20, waiting: 960 }
+startAhead: "Soak the rice and dal for the batter"
 difficulty: medium
 spice: none
 equipment:
@@ -45,6 +46,7 @@ variations:
   - "Soak a spoonful of thick poha with the dal for extra softness."
   - "Use batter that has lost its fluffiness for dosas."
 serveWith: ["Coconut chutney", "Sambar"]
+goesWith: [sambar]
 safetyNotes:
   - "Throw the batter away if it smells rotten or shows any mould or pink or black spots. It should smell pleasantly sour."
 videos: []

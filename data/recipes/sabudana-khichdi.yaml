@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: sabudana
 servings: 3
 minutes: { prep: 15, cook: 25, waiting: 300 }
+startAhead: "Soak the sabudana"
 difficulty: medium
 spice: mild
 equipment:

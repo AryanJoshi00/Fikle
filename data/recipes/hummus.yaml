@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: chickpeas
 servings: 6
 minutes: { prep: 15, cook: 60, waiting: 480 }
+startAhead: "Soak the chickpeas"
 difficulty: easy
 spice: none
 equipment:
@@ -42,6 +43,7 @@ variations:
   - "Blend in a small clove of garlic, soaked in the lemon juice for 10 minutes first, if everyone eating can have it."
   - "Dust with chilli powder or smoked paprika."
 serveWith: ["Cucumber sticks", "Pita bread", "Falafel"]
+goesWith: [falafel-bowl, shakshuka]
 safetyNotes:
   - "Use a deep pan and watch it. Baking soda makes the water foam up quickly."
 videos: []

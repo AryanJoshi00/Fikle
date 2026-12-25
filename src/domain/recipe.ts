@@ -1,9 +1,12 @@
 import * as z from "zod";
-import { CUISINES, DIFFICULTIES, EQUIPMENT, MEALS, REGIONS, STYLES, type Cuisine, type Region } from "./vocabulary.ts";
+import { CUISINES, DIFFICULTIES, EQUIPMENT, MEALS, REGIONS, SPICES, STYLES, type Cuisine, type Region } from "./vocabulary.ts";
 import type { IngredientList } from "./ingredients.ts";
 
 const text = z.string().trim().min(1);
 const date = z.iso.date();
+
+/** Waiting this long, in minutes, has to be thought of before the day itself (HOM-11). */
+export const START_AHEAD_FROM = 180;
 
 export const UNITS = ["g", "ml", "piece", "tsp", "tbsp", "cup", "clove", "sprig", "to_taste"] as const;
 
@@ -44,8 +47,10 @@ export const recipeSchema = z.strictObject({
     /** Hands-off soaking or resting. Shown separately, never hidden inside the total. */
     waiting: z.int().nonnegative(),
   }),
+  /** What has to be done long before cooking, as a short instruction: "Soak the rajma". Needed when the wait is 3 hours or more. */
+  startAhead: text.max(60).optional(),
   difficulty: z.enum(DIFFICULTIES),
-  spice: z.enum(["none", "mild", "medium", "hot"]),
+  spice: z.enum(SPICES),
   equipment: z.array(z.strictObject({
     needs: z.enum(EQUIPMENT),
     alternative: z.strictObject({
@@ -59,6 +64,8 @@ export const recipeSchema = z.strictObject({
   storage: text,
   variations: z.array(text),
   serveWith: z.array(text),
+  /** Ids of other recipes that make a meal with this one (RCP-13). Checked together in `checkPairings`. */
+  goesWith: z.array(text).max(6).default([]),
   safetyNotes: z.array(text),
   videos: z.array(z.strictObject({
     url: z.url(), title: text, channel: text, language: text,
@@ -122,9 +129,24 @@ export function readRecipe(input: unknown, list: IngredientList): Recipe {
   for (const id of refs) if (!list.get(id)) throw new Error(`${r.id}: unknown ingredient ${id}`);
   if (r.region && r.cuisine !== "Indian") throw new Error(`${r.id}: only Indian recipes have a region`);
   if (!r.ingredients.some((l) => l.ingredient === r.mainIngredient)) throw new Error(`${r.id}: main ingredient is not in the ingredient list`);
+  if ((r.minutes.waiting >= START_AHEAD_FROM) !== (r.startAhead !== undefined)) throw new Error(`${r.id}: startAhead goes with a wait of ${START_AHEAD_FROM} minutes or more`);
   if (r.status === "published") {
     const problems = publishingProblems(r, list);
     if (problems.length) throw new Error(`${r.id} cannot be published: ${problems.join("; ")}`);
   }
   return r;
 }
+
+/** RCP-13: every pairing must lead to another real recipe, once. */
+export function checkPairings(recipes: readonly Recipe[]): void {
+  const ids = new Set(recipes.map((r) => r.id));
+  for (const r of recipes) {
+    for (const id of r.goesWith) if (id === r.id || !ids.has(id)) throw new Error(`${r.id}: goesWith has ${id}, which isn't another recipe`);
+    if (new Set(r.goesWith).size !== r.goesWith.length) throw new Error(`${r.id}: goesWith has the same recipe twice`);
+  }
+}
+/** Recipes that go with this one, whichever of the two says so. The recipe's own choices come first. */
+export const pairings = (r: Recipe, recipes: readonly Recipe[]): Recipe[] => [
+  ...r.goesWith.flatMap((id) => recipes.filter((o) => o.id === id)),
+  ...recipes.filter((o) => o.goesWith.includes(r.id) && !r.goesWith.includes(o.id)),
+];

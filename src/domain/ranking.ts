@@ -4,7 +4,7 @@ import { cuisineKey, cuisinePreference, type Catalogue, type Person } from "./pe
 import { RANKING as S } from "./ranking-settings.ts";
 import type { Recipe } from "./recipe.ts";
 import { assess, mayAppear, type Surface } from "./safety.ts";
-import { CUISINE_WORD, NUTRITION_LABEL } from "./vocabulary.ts";
+import { CUISINE_WORD, NUTRITION_LABEL, SPICE_NAME, SPICES } from "./vocabulary.ts";
 
 export interface Signal { points: number; reason?: string }
 export interface Ranked {
@@ -60,6 +60,13 @@ export function signals(r: Recipe, m: Match, p: Person, c: Catalogue): Signal[] 
 
   if (t.difficulty === r.difficulty) add(S.difficulty, { easy: "Easy to make", medium: "Your preferred difficulty", advanced: "A cooking challenge" }[r.difficulty]);
   if (t.style === r.style) add(S.style, r.style === "everyday" ? "Good for everyday cooking" : "Something adventurous");
+  const heat = SPICES.indexOf(r.spice);
+  if (t.spice) {
+    const over = heat - SPICES.indexOf(t.spice);
+    if (over > 0) add(over * S.spice.hotter);
+    else if (over === 0 && r.dishType !== "dessert") add(S.spice.match, `${SPICE_NAME[r.spice]}, the way you like it`);
+  }
+  if (c.recipes.some((o) => o.id !== r.id && p.activity.tooSpicy.includes(o.id) && heat >= SPICES.indexOf(o.spice))) add(S.spice.tooSpicy);
   if (t.nutrition && nutritionTags(estimateNutrition(r, c.nutrition)).includes(t.nutrition)) add(S.nutrition, `${NUTRITION_LABEL[t.nutrition]} (estimate)`);
 
   const rating = p.activity.ratings[r.id];

@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: black-chickpeas
 servings: 4
 minutes: { prep: 10, cook: 45, waiting: 480 }
+startAhead: "Soak the black chickpeas"
 difficulty: easy
 spice: medium
 equipment:
@@ -50,6 +51,7 @@ variations:
   - "Fry a spoonful of grated ginger with the chillies if everyone eating can have it."
   - "Toss with chopped tomato and cucumber for a quick chaat."
 serveWith: ["Poori", "Roti", "Sooji halwa"]
+goesWith: [sooji-halwa]
 safetyNotes: []
 videos: []
 record:

@@ -13,6 +13,7 @@ mainIngredient: whole-moong
 servings: 4
 yield: "About 8 dosas"
 minutes: { prep: 15, cook: 30, waiting: 360 }
+startAhead: "Soak the whole moong and rice"
 difficulty: medium
 spice: medium
 equipment:
@@ -43,6 +44,7 @@ variations:
   - "Many homes scatter chopped onion, cumin and chilli on top before flipping."
   - "Serve it folded around plain upma for MLA pesarattu."
 serveWith: ["Ginger chutney", "Coconut chutney", "Upma"]
+goesWith: [vegetable-upma]
 safetyNotes: []
 videos: []
 record:

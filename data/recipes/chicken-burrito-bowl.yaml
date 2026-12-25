@@ -50,6 +50,7 @@ variations:
   - "Use fried paneer or tofu instead of chicken for a vegetarian bowl."
   - "Add a spoonful of thick curd if you eat dairy."
 serveWith: ["Lime wedges", "Pickled jalapenos", "Tortilla chips"]
+goesWith: [guacamole, calabacitas]
 safetyNotes:
   - "Chicken is safe when the thickest piece reaches 74°C, or when no pink remains and the juices run clear. Wash your hands, knife and board after handling it raw."
   - "If you cook dried beans yourself, soak them, throw away the water and boil them hard for at least 10 minutes before simmering until soft."

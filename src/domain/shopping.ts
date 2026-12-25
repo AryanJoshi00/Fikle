@@ -22,6 +22,29 @@ export const shoppingStateSchema = z.strictObject({
 });
 export const emptyShopping = (): ShoppingState => ({ ticks: {}, own: [], extras: [] });
 
+/**
+ * SHP-13: what nobody ticked by the end of a week moves on to this week's list. Ticked things were bought, so they stay
+ * behind. Dishes are not moved, because their day has passed. Returns this week's list and the earlier weeks without
+ * what was moved, so that saving both can never leave something in two places.
+ */
+export function carryOver(current: ShoppingState, earlier: readonly ShoppingState[], recipes: readonly Recipe[]): { state: ShoppingState; earlier: ShoppingState[] } {
+  const byId = new Map(recipes.map((r) => [r.id, r]));
+  const grams = (e: Extra) => { const r = byId.get(e.recipeId); return r ? r.ingredients.reduce((n, l) => n + (l.ingredient === e.ingredient ? l.grams : 0), 0) * e.servings / r.servings : 0; };
+  // A tick covers the amount it was made for. More added afterwards still has to be bought (SHP-07).
+  const bought = (s: ShoppingState, id: string) => Object.hasOwn(s.ticks, id) && s.extras.reduce((n, e) => n + (e.ingredient === id ? grams(e) : 0), 0) <= s.ticks[id]! + 0.5;
+  const own = new Map<string, OwnItem>(), extras = new Map<string, Extra>();
+  for (const s of earlier) {
+    for (const o of s.own) if (!o.ticked) own.set(o.id, o);
+    for (const e of s.extras) if (!bought(s, e.ingredient)) extras.set(`${e.recipeId} ${e.ingredient}`, e);
+  }
+  for (const o of current.own) own.delete(o.id);
+  for (const e of current.extras) extras.delete(`${e.recipeId} ${e.ingredient}`); // this week's choice is the latest
+  return {
+    state: own.size + extras.size ? { ...current, own: [...own.values(), ...current.own], extras: [...extras.values(), ...current.extras] } : current,
+    earlier: earlier.map((s) => ({ ...s, own: s.own.filter((o) => o.ticked), extras: s.extras.filter((e) => bought(s, e.ingredient)) })),
+  };
+}
+
 export interface ShoppingItem {
   ingredient: string; name: string; category: string;
   /** Still to buy. In "Please check" this is the full amount needed. */

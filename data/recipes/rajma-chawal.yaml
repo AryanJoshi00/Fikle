@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: rajma
 servings: 4
 minutes: { prep: 20, cook: 85, waiting: 480 }
+startAhead: "Soak the rajma"
 difficulty: medium
 spice: medium
 equipment:
@@ -73,6 +74,7 @@ variations:
   - Stir in a spoonful of ghee at the end if you eat dairy.
   - Use light-coloured chitra rajma, which usually cooks faster.
 serveWith: [Sliced onion with lemon, Plain curd, Pickle]
+goesWith: [gobi-matar]
 safetyNotes:
   - Raw or undercooked red kidney beans can make you ill. Soak them, throw away the water and boil them hard for at least 10 minutes. Never cook dried rajma from raw in a slow cooker.
 videos: []

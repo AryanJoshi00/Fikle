@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: curd
 servings: 4
 minutes: { prep: 20, cook: 0, waiting: 510 }
+startAhead: "Hang the curd to drain"
 difficulty: easy
 spice: none
 equipment: []
@@ -39,6 +40,7 @@ variations:
   - "Scatter with chopped pistachios or almonds if everyone eating can have them."
   - "Fold in thick mango pulp to make amrakhand."
 serveWith: ["Puri", "On its own"]
+goesWith: [methi-thepla]
 safetyNotes:
   - "Drain the curd in the fridge and not on the counter, so it stays fresh."
 videos: []

@@ -53,6 +53,7 @@ variations:
   - "Use bone-in curry-cut chicken for more flavour. Buy about 900 grams and simmer for 25 to 30 minutes."
   - "Add potato chunks with the water."
 serveWith: ["Steamed rice", "Roti", "Kachumber"]
+goesWith: [matar-pulao, gobi-matar]
 safetyNotes:
   - "Chicken is safe when the thickest piece reaches 74°C, or when no pink remains and the juices run clear. Wash your hands, knife and board after handling it raw."
 videos: []

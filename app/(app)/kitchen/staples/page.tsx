@@ -12,8 +12,8 @@ export default async function StaplesPage() {
   return (
     <>
       <Top title="Which staples do you keep?" {...(first ? {} : { back: "/kitchen" })} />
-      <p className="my-4 text-muted">Tick what you nearly always have. We already assume basics like salt, oil and common spices.</p>
-      <Staples options={staplesToOffer(d.person.safety, x.catalogue.ingredients).map((i) => ({ id: i.id, name: i.name }))} ticked={d.person.kitchen.staples} first={first} />
+      <p className="my-4 text-muted">Tick what you nearly always have. We already assume basics like salt, oil, turmeric and cumin.</p>
+      <Staples options={staplesToOffer(d.person.safety, x.catalogue.ingredients).map((i) => ({ id: i.id, name: i.name, spice: i.category === "Spices" }))} ticked={d.person.kitchen.staples} first={first} />
       <CatchUp />
     </>
   );

@@ -47,6 +47,7 @@ variations:
   - "Use any vegetables in season, such as cabbage, spinach or peas."
   - "Blend a ladleful and stir it back in for a thicker soup."
 serveWith: ["Crusty bread", "Grated hard cheese, if you eat it"]
+goesWith: [mushroom-risotto]
 safetyNotes: []
 videos: []
 record:

@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: chickpeas
 servings: 4
 minutes: { prep: 10, cook: 85, waiting: 480 }
+startAhead: "Soak the chickpeas"
 difficulty: easy
 spice: mild
 equipment:
@@ -42,6 +43,7 @@ variations:
   - "Start with mustard seeds and a little urad dal in the oil if everyone eating can have mustard. This is the traditional way."
   - "Use kala chana in place of chickpeas."
 serveWith: ["Tea", "Curd rice"]
+goesWith: [lemon-rice]
 safetyNotes: []
 videos: []
 record:

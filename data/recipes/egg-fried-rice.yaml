@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: rice
 servings: 3
 minutes: { prep: 10, cook: 25, waiting: 240 }
+startAhead: "Cook and chill the rice"
 difficulty: easy
 spice: none
 equipment:

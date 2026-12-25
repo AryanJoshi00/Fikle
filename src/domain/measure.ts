@@ -19,6 +19,10 @@ export function toAmount(quantity: number | null | undefined, unit: Unit | undef
   return { kind, value: quantity * factor };
 }
 
+const MANY: Partial<Record<Unit, string>> = { l: "litre", piece: "piece", cup: "cup", clove: "clove", sprig: "sprig" };
+/** An amount as a person would say it: "800 g", "1 cup", "0.5 cup", "3 pieces". */
+export const amountText = (quantity: number, unit: Unit): string => { const word = MANY[unit]; return `${quantity} ${word ? word + (quantity > 1 ? "s" : "") : unit}`; };
+
 const FRACTIONS: Record<string, string> = { "0.25": "¼", "0.5": "½", "0.75": "¾" };
 export function formatNumber(n: number): string {
   const whole = Math.floor(n);

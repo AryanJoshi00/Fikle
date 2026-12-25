@@ -73,7 +73,7 @@ describe("ranking points", () => {
     expect(ids(person({ activity: { lastShown: { b: 5 } } }))).toEqual(["c", "b", "a"]);
   });
   it("never uses cooking time", () => {
-    const slow = mk("plain", ["tomato", "peas"], { minutes: { prep: 90, cook: 300, waiting: 900 } });
+    const slow = mk("plain", ["tomato", "peas"], { minutes: { prep: 90, cook: 300, waiting: 900 }, startAhead: "Soak it" });
     expect(signals(slow, scoreOf(slow, person()).match, person(), catalogue([slow]))).toEqual([]);
   });
 });
@@ -90,8 +90,8 @@ describe("profile choices", () => {
     expect(r).toMatchObject({ clashes: ["paneer"], tastes: { favourites: ["peas"] } });
   });
   it("resets learning without losing saved or planned recipes", () => {
-    const a = person({ activity: { saved: ["a"], planned: ["b"], ratings: { a: "loved" }, neverRecommend: ["c"], cooked: { a: 1 }, notNow: { d: 1 } } }).activity;
-    expect(resetLearning(a)).toEqual({ ratings: {}, neverRecommend: [], notNow: {}, cooked: {}, saved: ["a"], planned: ["b"], lastShown: {} });
+    const a = person({ activity: { saved: ["a"], planned: ["b"], ratings: { a: "loved" }, neverRecommend: ["c"], cooked: { a: 1 }, tooSpicy: ["a"], notNow: { d: 1 } } }).activity;
+    expect(resetLearning(a)).toEqual({ ratings: {}, tooSpicy: [], neverRecommend: [], notNow: {}, cooked: {}, saved: ["a"], planned: ["b"], lastShown: {} });
   });
 });
 

@@ -1,7 +1,7 @@
 import "server-only";
 import { DIET_HINT, DIET_NAME, type Step } from "../domain/onboarding.ts";
 import {
-  ALLERGEN_LABEL, ALLERGENS, CUISINES, CUISINE_WORD, CUSTOM_GROUPS, DIET_PATTERNS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, JAIN_OPTIONAL, JAIN_SUGGESTED, NUTRITION_LABEL, NUTRITION_TAGS, REGIONS,
+  ALLERGEN_LABEL, ALLERGENS, CUISINES, CUISINE_WORD, CUSTOM_GROUPS, DIET_PATTERNS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, JAIN_OPTIONAL, JAIN_SUGGESTED, NUTRITION_LABEL, NUTRITION_TAGS, REGIONS, SPICE_NAME, SPICES,
   TRAIT_LABEL, type CuisineKey, type NutritionTag, type Trait,
 } from "../domain/vocabulary.ts";
 import type { QuestionLists } from "../ui/questions.tsx";
@@ -22,7 +22,7 @@ const LISTS: Omit<QuestionLists, "foods"> = {
   neverGroups: traits(["beef", "pork", "onion", "garlic", "mushroom", "brinjal", "egg", "seafood", "alcohol"]),
   cuisines: [{ title: "Indian food", options: cuisines(["Indian", ...Object.keys(REGIONS)]).map((o, i) => (i ? o : { ...o, label: "All Indian food" })) }, { title: "International food", options: cuisines(Object.keys(CUISINES).filter((c) => c !== "Indian")) }],
   equipment: EQUIPMENT.map((value) => ({ value, label: EQUIPMENT_NAME[value] })),
-  difficulties: DIFFICULTIES.map((value) => ({ value, label: cap(value) })), styles: [{ value: "everyday", label: "Everyday" }, { value: "adventurous", label: "Adventurous" }],
+  difficulties: DIFFICULTIES.map((value) => ({ value, label: cap(value) })), styles: [{ value: "everyday", label: "Everyday" }, { value: "adventurous", label: "Adventurous" }], spices: SPICES.map((value) => ({ value, label: SPICE_NAME[value] })),
   nutrition: NUTRITION_TAGS.map((value) => ({ value, label: NUTRITION_LABEL[value], hint: MEANING[value] })),
 };
 export const questionLists = (x: Ctx): QuestionLists => ({ ...LISTS, foods: foodOptions({ x }) });

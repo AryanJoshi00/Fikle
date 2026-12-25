@@ -48,6 +48,7 @@ storage: "Refrigerate for up to 2 days and reheat gently on low heat."
 variations:
   - "Swap some of the cream for milk for a lighter gravy."
 serveWith: ["Butter roti or naan", "Jeera rice"]
+goesWith: [matar-pulao]
 safetyNotes: []
 videos: []
 record:

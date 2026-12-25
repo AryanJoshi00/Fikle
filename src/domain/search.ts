@@ -7,13 +7,13 @@ import type { Recipe } from "./recipe.ts";
 import { assess, equipmentNote, mayAppear, mayInvolve } from "./safety.ts";
 import {
   CUISINE_KEYS, CUISINE_WORD, DIET_EXCLUSIONS, JAIN_SUGGESTED, type CuisineKey, type Difficulty, type DietPattern,
-  type Equipment, type Meal, type NutritionTag, type Trait,
+  type Equipment, type Meal, type NutritionTag, type Spice, type Trait,
 } from "./vocabulary.ts";
 
 export type DietFilter = Exclude<DietPattern, "custom">;
 export interface Filters {
   diet?: DietFilter[]; meal?: Meal[]; cuisine?: CuisineKey[]; difficulty?: Difficulty[];
-  equipment?: Equipment[]; nutrition?: NutritionTag[];
+  equipment?: Equipment[]; spice?: Spice[]; nutrition?: NutritionTag[];
 }
 
 const FLESH: readonly Trait[] = ["meat", "poultry", "fish", "seafood"];
@@ -33,6 +33,7 @@ export function passesFilters(r: Recipe, f: Filters, c: Catalogue): boolean {
     && any(f.meal, (m) => r.meals.includes(m))
     && any(f.cuisine, (k) => k === r.region || k === r.cuisine)
     && any(f.difficulty, (d) => d === r.difficulty)
+    && any(f.spice, (s) => s === r.spice)
     && any(f.equipment, (e) => r.equipment.some((x) => x.needs === e))
     && any(f.nutrition, (t) => nutritionTags(estimateNutrition(r, c.nutrition)).includes(t));
 }

@@ -10,7 +10,7 @@ import { APP_VERSION } from "@/version";
 
 function ConfirmReset() {
   const close = useCloseSheet(), { run } = useMessages();
-  return <div className="space-y-3"><p>This clears your ratings, hidden recipes, “Not now” choices and cooking history. It can’t be undone.</p><p className="text-muted">Your profile, kitchen, saved recipes and plan stay.</p><Button look="danger" wide onClick={() => close(() => void run(() => resetLearningAction(), { done: "Learning reset" }))}>Reset learning</Button><Button look="second" wide onClick={() => close()}>Cancel</Button></div>;
+  return <div className="space-y-3"><p>This clears your ratings, hidden recipes, “Not now” choices and cooking history. It can’t be undone.</p><p className="text-muted">Your profile, kitchen, saved recipes, plan and recipe notes stay.</p><Button look="danger" wide onClick={() => close(() => void run(() => resetLearningAction(), { done: "Learning reset" }))}>Reset learning</Button><Button look="second" wide onClick={() => close()}>Cancel</Button></div>;
 }
 /** M4 */
 export function SettingsForm({ servings, extraMeals }: { servings: number; extraMeals: string[] }) {

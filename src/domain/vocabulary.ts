@@ -91,6 +91,10 @@ export const MEALS = ["breakfast", "lunch", "dinner", "snack", "dessert"] as con
 export type Meal = (typeof MEALS)[number];
 export const DIFFICULTIES = ["easy", "medium", "advanced"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
+/** Mildest first, so that places in this list can be compared. */
+export const SPICES = ["none", "mild", "medium", "hot"] as const;
+export type Spice = (typeof SPICES)[number];
+export const SPICE_NAME: Record<Spice, string> = { none: "Not spicy", mild: "Mild", medium: "Medium", hot: "Hot" };
 export const STYLES = ["everyday", "adventurous"] as const;
 export const NUTRITION_TAGS = ["high_protein", "high_fibre", "lower_calorie", "lower_carbohydrate", "balanced"] as const;
 export type NutritionTag = (typeof NUTRITION_TAGS)[number];

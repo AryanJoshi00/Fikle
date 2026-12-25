@@ -16,7 +16,7 @@ describe.each(["local", "online driver"])("database: %s", (kind) => {
       db = await openOnline(`postgres://postgres:postgres@127.0.0.1:${port}/postgres`);
       stop = async () => { await db.close(); await server.stop(); await inner.close(); };
     }
-    expect(await migrate(db)).toEqual(["001_start.sql", "002_errors.sql"]);
+    expect(await migrate(db)).toEqual(["001_start.sql", "002_errors.sql", "003_notes_and_reminders.sql"]);
     expect(await migrate(db)).toEqual([]);
     a = await createAccount(db, { username: "Asha", firstName: "Asha", password: "right-one", role: "tester" });
     b = await createAccount(db, { username: "ben", firstName: "Ben", password: "other", role: "tester" });

@@ -3,7 +3,7 @@ import type { IngredientList } from "./ingredients.ts";
 import { settleFavourites, tastesSchema, type Tastes } from "./person.ts";
 import { allergiesSchema, foodRef, readSafetyProfile, type FoodRef, type SafetyProfile } from "./profile.ts";
 import {
-  ALLERGEN_LABEL, CUISINE_KEYS, CUISINE_WORD, CUSTOM_GROUPS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, NUTRITION_LABEL, NUTRITION_TAGS, STYLES, TRAIT_LABEL,
+  ALLERGEN_LABEL, CUISINE_KEYS, CUISINE_WORD, CUSTOM_GROUPS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, NUTRITION_LABEL, NUTRITION_TAGS, SPICE_NAME, SPICES, STYLES, TRAIT_LABEL,
   type CuisineKey, type DietPattern,
 } from "./vocabulary.ts";
 
@@ -30,7 +30,8 @@ export const draftSchema = z.strictObject({
   tastes: z.strictObject({ favourites: ids, showLess: ids, cuisines }).optional(),
   cooking: z.strictObject({
     equipment: z.array(z.enum(EQUIPMENT)).nullable(), difficulty: z.enum(DIFFICULTIES).nullable(),
-    style: z.enum(STYLES).nullable(), servings: z.int().min(1).max(12),
+    // Left out in answers saved before this question existed.
+    style: z.enum(STYLES).nullable(), spice: z.enum(SPICES).nullable().default(null), servings: z.int().min(1).max(12),
   }).optional(),
   nutrition: z.strictObject({ tag: z.enum(NUTRITION_TAGS).nullable() }).optional(),
 });
@@ -38,7 +39,7 @@ export type Draft = z.infer<typeof draftSchema>;
 
 const SKIPPED: Partial<Draft> = {
   never: [], tastes: { favourites: [], showLess: [], cuisines: {} },
-  cooking: { equipment: null, difficulty: null, style: null, servings: 2 }, nutrition: { tag: null },
+  cooking: { equipment: null, difficulty: null, style: null, spice: null, servings: 2 }, nutrition: { tag: null },
 };
 
 /** The steps this person sees. The Jain step appears only for a Jain diet (ONB-02). */
@@ -89,7 +90,7 @@ export function finish(d: Draft, list: IngredientList, extraMeals: Tastes["extra
     allergies: d.allergies, neverEat: d.never ?? [], equipment: cooking.equipment,
   }, list);
   const { tastes, clashes } = settleFavourites(tastesSchema.parse({
-    ...(d.tastes ?? SKIPPED.tastes), difficulty: cooking.difficulty, style: cooking.style, servings: cooking.servings, nutrition: d.nutrition?.tag ?? null, extraMeals,
+    ...(d.tastes ?? SKIPPED.tastes), difficulty: cooking.difficulty, style: cooking.style, spice: cooking.spice, servings: cooking.servings, nutrition: d.nutrition?.tag ?? null, extraMeals,
   }), safety, list);
   return { safety, tastes, clashes };
 }
@@ -99,7 +100,7 @@ export const toDraft = (s: SafetyProfile, t: Tastes): Draft => draftSchema.parse
   diet: s.diet.pattern === "custom" ? { pattern: "custom", exclude: s.diet.exclude } : { pattern: s.diet.pattern },
   ...(s.diet.pattern === "jain" ? { jain: { exclusions: s.diet.exclusions } } : {}),
   allergies: s.allergies, never: s.neverEat, tastes: { favourites: t.favourites, showLess: t.showLess, cuisines: t.cuisines },
-  cooking: { equipment: s.equipment, difficulty: t.difficulty, style: t.style, servings: t.servings }, nutrition: { tag: t.nutrition },
+  cooking: { equipment: s.equipment, difficulty: t.difficulty, style: t.style, spice: t.spice, servings: t.servings }, nutrition: { tag: t.nutrition },
 });
 
 export const DIET_NAME: Record<DietPattern, string> = {
@@ -130,6 +131,7 @@ export function summarise(d: Draft, list: IngredientList): SummaryPart[] {
     cooking: [
       ...line("Equipment", d.cooking?.equipment?.map((e) => EQUIPMENT_NAME[e]).join(", ") ?? "Not set"),
       ...line("Difficulty", d.cooking?.difficulty ? d.cooking.difficulty[0]!.toUpperCase() + d.cooking.difficulty.slice(1) : ""),
+      ...line("Spice", d.cooking?.spice ? SPICE_NAME[d.cooking.spice] : ""),
       ...line("Style", d.cooking?.style ? { everyday: "Everyday", adventurous: "Adventurous" }[d.cooking.style] : ""), `Usually cooks for ${d.cooking?.servings ?? 2}`],
     nutrition: [d.nutrition?.tag ? NUTRITION_LABEL[d.nutrition.tag] : "No preference"],
   };

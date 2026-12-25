@@ -12,6 +12,7 @@ mainIngredient: chickpeas
 servings: 4
 yield: "About 16 small patties"
 minutes: { prep: 35, cook: 20, waiting: 750 }
+startAhead: "Soak the dried chickpeas"
 difficulty: medium
 spice: mild
 equipment:
@@ -50,6 +51,7 @@ variations:
   - "Brush with oil and bake at 200°C for about 25 minutes, turning once."
   - "Stuff the falafel into warm pita with the salad."
 serveWith: ["Warm pita", "Hummus", "Pickled chillies"]
+goesWith: [hummus]
 safetyNotes: []
 videos: []
 record:

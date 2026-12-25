@@ -51,6 +51,7 @@ storage: "Refrigerate for up to 2 days. The gatte soak up gravy, so add hot wate
 variations:
   - "Fry the boiled gatte lightly before adding them for a firmer bite."
 serveWith: ["Roti or bajra rotla", "Steamed rice"]
+goesWith: [bajra-rotla, panchmel-dal]
 safetyNotes: []
 videos: []
 record:

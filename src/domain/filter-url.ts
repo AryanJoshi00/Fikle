@@ -1,5 +1,5 @@
 import type { Filters } from "./search.ts";
-import { CUISINE_KEYS, CUISINE_WORD, DIET_PATTERNS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, MEALS, NUTRITION_LABEL, NUTRITION_TAGS } from "./vocabulary.ts";
+import { CUISINE_KEYS, CUISINE_WORD, DIET_PATTERNS, DIFFICULTIES, EQUIPMENT, EQUIPMENT_NAME, MEALS, NUTRITION_LABEL, NUTRITION_TAGS, SPICE_NAME, SPICES } from "./vocabulary.ts";
 
 /** Filters live in the page address, so Back, refresh and tabs all keep them. Unknown values are ignored. */
 export type FilterGroup = keyof Filters;
@@ -12,6 +12,7 @@ export const FILTER_GROUPS: { id: FilterGroup; title: string; options: { value: 
   { id: "meal", title: "Meal", options: from(MEALS, capital) },
   { id: "cuisine", title: "Cuisine and region", options: from(CUISINE_KEYS, (k) => CUISINE_WORD[k as keyof typeof CUISINE_WORD]) },
   { id: "difficulty", title: "Difficulty", options: from(DIFFICULTIES, capital) },
+  { id: "spice", title: "Spice", options: from(SPICES, (s) => SPICE_NAME[s as keyof typeof SPICE_NAME]) },
   { id: "equipment", title: "Uses", options: from(EQUIPMENT, (e) => EQUIPMENT_NAME[e as keyof typeof EQUIPMENT_NAME]) },
   { id: "nutrition", title: "Nutrition (estimated)", options: from(NUTRITION_TAGS, (n) => NUTRITION_LABEL[n as keyof typeof NUTRITION_LABEL]) },
 ];

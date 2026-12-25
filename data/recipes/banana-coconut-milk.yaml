@@ -34,6 +34,7 @@ storage: "Refrigerate within 2 hours and eat within 2 days. Reheat gently withou
 variations:
   - "Scatter with toasted sesame seeds if everyone eating can have them."
 serveWith: ["On its own"]
+goesWith: [thai-basil-tofu, thai-green-chicken-curry]
 safetyNotes: []
 videos: []
 record:
