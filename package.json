@@ -20,6 +20,7 @@
     "accounts:create": "node --env-file-if-exists=.env.online --experimental-strip-types --no-warnings scripts/create-accounts.ts",
     "tester": "node --env-file-if-exists=.env.online --experimental-strip-types --no-warnings scripts/tester.ts",
     "pilot": "node --env-file-if-exists=.env.online --experimental-strip-types --no-warnings scripts/pilot.ts",
+    "backup": "node --env-file-if-exists=.env.online --experimental-strip-types --no-warnings scripts/backup.ts",
     "ready": "node --env-file-if-exists=.env.online --experimental-strip-types --no-warnings scripts/ready.ts",
     "screens": "node --experimental-strip-types --no-warnings scripts/screens.ts"
   },

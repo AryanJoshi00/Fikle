@@ -4,6 +4,7 @@ import type { Catalogue } from "../domain/person.ts";
 import { passwordMatches, type NewAccount } from "./accounts.ts";
 import { certificateFor, onlineAddress, type Db } from "./db.ts";
 import { pilotPeople, pilotResults } from "./pilot.ts";
+import { recentTrouble } from "./trouble.ts";
 
 /** What must be true before testers get the link (TEC-09). "warn" is worth fixing but does not stop the pilot. */
 export interface Check { is: "ok" | "warn" | "stop"; text: string }
@@ -42,6 +43,9 @@ export async function databaseChecks(db: Db, c: Catalogue, madeUp: readonly NewA
   const known: string[] = [];
   for (const m of madeUp) { const a = accounts.find((x) => x.username === m.username); if (a && await passwordMatches(m.password, a.password_hash)) known.push(a.username); }
   if (known.length) out.push({ is: "stop", text: `These accounts use a password that is public in this project: ${known.join(", ")}. Give each a new one with: npm run tester -- password <username>` });
+
+  const errors = (await recentTrouble(db, 7)).reduce((n, e) => n + e.times, 0);
+  out.push(errors ? { is: "warn", text: `Fickle had ${errors} error${errors === 1 ? "" : "s"} in the last 7 days. See them with: npm run pilot` } : { is: "ok", text: "No errors in the last 7 days." });
 
   const r = pilotResults(await pilotPeople(db), c, now), ready = r.each.filter((e) => e.onboarded).length;
   for (const e of r.tooFew) out.push({ is: "stop", text: `${e.username} has only ${e.eligible} recipes that fit. Everyone needs at least 12. Add recipes, never loosen a rule.` });

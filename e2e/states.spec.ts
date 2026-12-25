@@ -84,6 +84,19 @@ test("online: drafts stay hidden, and losing the database shows an error, never 
     await page.goto("/recipe/chole"); await expect(page.getByText("We can’t find that page")).toBeVisible(); await page.goto("/design"); await expect(page.getByText("We can’t find that page")).toBeVisible(); // TEC-04
     const c = (await page.context().cookies()).find((x) => x.name === "__Host-fickle")!; expect(c).toMatchObject({ secure: true, httpOnly: true, sameSite: "Lax" });
 
+    // Errors are written down without saying who, what they typed or which recipe (TEC-14): a page, a change and a phone.
+    const kept = async () => (await inner.query<{ row: string }>("select concat_ws(' ', source, place, name, times) as row from fickle.errors order by 1")).rows.map((r) => r.row);
+    expect(await kept()).toEqual([]);
+    await page.goto("/kitchen/quick"); await inner.exec("alter table fickle.kitchens rename to hidden");
+    await admin.goto("/recipe/chole"); await expect(admin.getByText("Something went wrong")).toBeVisible();
+    await page.goto("/profile/feedback"); await expect(page.getByText("Something went wrong")).toBeVisible(); await inner.exec("alter table fickle.hidden rename to kitchens; alter table fickle.tester_feedback rename to hidden");
+    await page.goto("/profile/feedback"); await page.getByLabel("Your message").fill("Private words"); await page.waitForLoadState("networkidle"); await page.getByRole("button", { name: "Send feedback" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Your change wasn’t saved." })).toBeVisible(); await inner.exec("alter table fickle.hidden rename to tester_feedback");
+    await page.evaluate(() => { for (let i = 0; i < 3; i++) { const e = new TypeError("Private words"); e.stack = `TypeError: Private words\n    at ${location.origin}/_next/static/chunks/a.js:1:2`; window.dispatchEvent(new ErrorEvent("error", { error: e })); } });
+    await expect.poll(kept).toEqual(["change /profile/feedback PostgresError 42P01 1", "page /profile/feedback PostgresError 42P01 1", "page /recipe/* PostgresError 42P01 1", "phone /profile/feedback TypeError 1"]);
+    expect(JSON.stringify((await inner.query("select * from fickle.errors")).rows)).not.toMatch(/Private|chole|pilot|Pia/);
+    expect(await fetch(`${at}/api/trouble`, { method: "POST", body: "{}" }).then((r) => r.status)).toBe(401);
+
     await page.goto("/profile/feedback"); await page.getByLabel("Your message").fill("Typed before the fault"); await page.waitForLoadState("networkidle");
     await server.stop();
     await page.getByRole("button", { name: "Send feedback" }).click(); await expect(page.getByRole("alert").filter({ hasText: "Something went wrong. Your change wasn’t saved." })).toBeVisible({ timeout: 25_000 });

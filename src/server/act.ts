@@ -2,6 +2,7 @@ import "server-only";
 import { refresh } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { contextIf } from "./app.ts";
+import { noteFailedChange } from "./note-trouble.ts";
 import { UserError, type Ctx } from "./service.ts";
 import type { Result } from "../ui/result.ts";
 
@@ -21,6 +22,7 @@ export async function act<T>(work: (x: Ctx) => Promise<T>, o: { ready?: "onboard
     if (e instanceof UserError) return { ok: false, message: e.message };
     // The error itself is logged, never what the person sent.
     console.error("Action failed:", e instanceof Error ? `${e.name}: ${e.stack?.split("\n").slice(1, 4).join(" ").trim()}` : "unknown");
+    await noteFailedChange(e);
     return { ok: false, message: "Something went wrong. Your change wasn’t saved." };
   }
 }

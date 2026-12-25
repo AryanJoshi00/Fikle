@@ -46,7 +46,7 @@ export function DesignScreen({ cards }: { cards: Card[] }) {
       <Section title="List rows"><ul><Row><p className="flex-1 py-2">Tomatoes</p><Button look="second">Add</Button></Row><Row><p className="flex-1 py-2">Rice</p><span className="text-small text-muted">At home</span></Row></ul></Section>
       <Section title="Pop-ups"><div className="flex flex-wrap gap-2"><Button look="second" aria-haspopup="dialog" onClick={() => setOpen(true)}>Open a sheet</Button><Button look="second" onClick={() => say({ text: "Saved to Cookbook", action: { label: "Undo", run: () => {} } })}>Show a message</Button></div></Section>
       <Section title="Nothing here"><Empty title="No saved recipes yet" action={<Button>Find recipes</Button>}>Save a recipe and it will be listed here.</Empty></Section>
-      <Section title="Something went wrong"><Problem retry={() => {}} /></Section>
+      <Section title="Something went wrong"><Problem error={undefined} retry={() => {}} /></Section>
       <Section title="Loading"><Loading /></Section>
       <Section title="Icons"><ul className="flex flex-wrap gap-4">{ICON_NAMES.map((i) => <li key={i} className="w-16 text-center text-small"><Icon name={i} className="mx-auto size-6" />{i}</li>)}</ul></Section>
       <Sheet open={open} onClose={() => setOpen(false)} title="A sheet"><p>Everything that pops up uses this.</p><Button wide className="mt-4" >Main action</Button></Sheet>

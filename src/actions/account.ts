@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { act } from "../server/act.ts";
 import { signIn, signOut, SESSION_DAYS } from "../server/accounts.ts";
 import { getDb, isOnline, sessionCookie } from "../server/app.ts";
+import { noteFailedChange } from "../server/note-trouble.ts";
 import { searchAllergy } from "../domain/profile.ts";
 import { isStep, nextStep } from "../domain/onboarding.ts";
 import * as s from "../server/service.ts";
@@ -20,6 +21,7 @@ export async function signInAction(_: SignInState, form: FormData): Promise<Sign
     result = await signIn(await getDb(), username, password, network);
   } catch (e) {
     console.error("Sign-in failed:", e instanceof Error ? e.message : "unknown");
+    await noteFailedChange(e);
     return { username, message: "We couldn’t sign you in just now. Please try again." };
   }
   if (!result.ok) return { username, message: result.reason === "slow_down" ? "Too many tries. Wait a few minutes, then try again." : "That username or password doesn’t match." };

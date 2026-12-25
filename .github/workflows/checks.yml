@@ -1,0 +1,62 @@
+# Every push is tested here. Vercel waits for the last job, "Safe to go live", before the live site changes (TEC-15).
+# Renaming that job means choosing it again in Vercel, under Settings > Build and Deployment > Deployment Checks.
+name: Checks
+on: push
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  rules:
+    name: Rules and recipes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+
+  app:
+    name: App in ${{ matrix.phone }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { phone: Chrome, run: "test:app", browser: "" }
+          - { phone: iPhone Safari's engine, run: "test:iphone", browser: webkit }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: matrix.browser != ''
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npm run ${{ matrix.run }}
+      # What the screen looked like when a test failed. The accounts in it are made up.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "failed-${{ matrix.run == 'test:app' && 'chrome' || 'iphone' }}", path: test-results, retention-days: 7 }
+
+  safe:
+    name: Safe to go live
+    needs: [rules, app]
+    # Without "always", a failed test would leave this job skipped, and a skipped job can count as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env: { RULES: "${{ needs.rules.result }}", APP: "${{ needs.app.result }}" }
+        run: |
+          echo "Rules and recipes: $RULES. App: $APP."
+          [ "$RULES" = success ] && [ "$APP" = success ]

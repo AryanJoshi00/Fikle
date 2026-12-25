@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { ingredients } from "../data/ingredients.ts";
 import { loadAllRecipes, nutritionTable, publishedRecipes } from "../src/catalogue.ts";
 import { ENOUGH_RECIPES, pilotPeople, pilotResults, type PilotResults } from "../src/server/pilot.ts";
+import { recentTrouble, type TroubleRow } from "../src/server/trouble.ts";
 import { openLocal, type Db } from "../src/server/db.ts";
 import { withOnlineDatabase } from "./online.ts";
 
@@ -18,7 +19,8 @@ const when = (t: number | null) => (t ? new Intl.DateTimeFormat("en-GB", { day: 
 const words = (xs: [string, number][]) => xs.map(([w, n]) => `${esc(w.replaceAll("_", " "))} ${n}`).join(", ");
 const table = (head: string[], rows: (string | number)[][], none: string) => (rows.length ? `<div class="wide"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : `<p>${none}</p>`);
 
-function page(r: PilotResults, published: number): string {
+const WHERE = { page: "Opening", request: "Loading in", change: "Saving in", phone: "On a phone, in" }, ERROR_DAYS = 30;
+function page(r: PilotResults, published: number, errors: TroubleRow[]): string {
   const alerts = [
     ...r.conflicts.map((c) => `<b>Pause the pilot.</b> ${esc(c.username)} was shown ${esc(c.recipe)}, which conflicts with their profile.`),
     ...r.tooFew.map((e) => `${esc(e.username)} has only ${e.eligible} recipes. Everyone needs at least ${ENOUGH_RECIPES}. Add recipes, never loosen a rule.`),
@@ -31,14 +33,16 @@ ${alerts.length ? alerts.map((a) => `<p class="alert">${a}</p>`).join("") : "<p>
 <h2>Targets</h2>${table(["Question", "So far", "Target", "Met?", "How it is counted"], [...r.targets.map((t) => [esc(t.question), `${t.done} of ${t.of}`, t.target, t.met ? "Yes" : "Not yet", esc(t.how)]), ["Is it trustworthy?", `${r.conflicts.length} conflicting recipes shown`, 0, r.conflicts.length ? "<b>No</b>" : "Yes", "Recipes shown or opened that the current profile rules out, since that profile last changed."]], "")}
 <p><small>Ten people show patterns, not proof. "Reset learning" removes a person's cooking history, so their numbers can go down.</small></p>
 <h2>Testers</h2>${table(["Tester", "Set up", "Recipes that fit", "Days used", "Last used", "Saved", "Planned", "Cooked", "Kitchen views", "Empty searches", "Score"], r.each.map((e) => [`${esc(e.firstName)} (${esc(e.username)})`, e.onboarded ? "Yes" : "No", e.eligible ?? "&ndash;", e.activeDays, when(e.lastSeen), e.saved, e.planned, e.cooked, e.kitchen, e.emptySearches, e.score ?? "&ndash;"]), "No testers yet.")}
+<h2>Errors in the last ${ERROR_DAYS} days</h2><p><small>These never say who it happened to or what they typed. Send this table to whoever fixes Fickle.</small></p>${table(["Where", "What", "Times", "On how many days", "Last", "Place in the code", "Version"], errors.map((e) => [`${WHERE[e.source]} ${esc(e.place)}`, esc(e.name), e.times, e.days, when(e.lastAt), esc(e.spot || "–"), esc(e.version)]), "None.")}
 <h2>Feedback</h2>${table(["When", "Tester", "About", "Message", "Score", "Screen", "Version"], r.feedback.map((f) => [when(f.at), esc(f.username), esc(f.type.replaceAll("_", " ")), esc(f.message).replaceAll("\n", "<br>"), f.score ?? "&ndash;", esc(f.screen), esc(f.version)]), "None yet.")}
 <h2>Recipes</h2>${table(["Recipe", "Shown", "Opened", "Saved", "Planned", "Cooked", "Ratings", "Reasons given", "Never again"], r.recipes.map((x) => [esc(x.name), x.shown, x.opened, x.saved, x.planned, x.cooked, words(x.ratings), words(x.reasons), x.never]), "No recipes.")}</html>`;
 }
 async function report(db: Db): Promise<void> {
   const recipes = test ? loadAllRecipes() : publishedRecipes();
   const r = pilotResults(await pilotPeople(db), { recipes, ingredients, nutrition: nutritionTable() }, Date.now());
-  writeFileSync(FILE, page(r, recipes.length), { mode: 0o600 });
-  console.log(`${r.targets.filter((t) => t.met).length} of ${r.targets.length} targets met so far. ${r.conflicts.length ? `STOP: ${r.conflicts.length} conflicting recipes were shown.` : "No conflicting recipes shown."} The full report is in ${FILE}.`);
+  const errors = await recentTrouble(db, ERROR_DAYS), times = errors.reduce((n, e) => n + e.times, 0);
+  writeFileSync(FILE, page(r, recipes.length, errors), { mode: 0o600 });
+  console.log(`${r.targets.filter((t) => t.met).length} of ${r.targets.length} targets met so far. ${r.conflicts.length ? `STOP: ${r.conflicts.length} conflicting recipes were shown.` : "No conflicting recipes shown."} ${times ? `${times} error${times === 1 ? "" : "s"}` : "No errors"} in the last ${ERROR_DAYS} days. The full report is in ${FILE}.`);
 }
 
 if (!test) await withOnlineDatabase(report);

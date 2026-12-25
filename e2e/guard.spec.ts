@@ -13,7 +13,7 @@ test("nothing is served, saved or counted without signing in and finishing the p
   for (const i of [...app.icons.map((x) => x.src), "/apple-icon.png"]) expect((await request.get(i)).headers()["content-type"], i).toBe("image/png");
   // Signing in only ever leads back into Fickle.
   for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example"]) {
-    await page.context().clearCookies(); await page.goto(`/signin?next=${encodeURIComponent(bad)}`); await signIn(page, "internal"); expect(new URL(page.url()).origin).toBe(baseURL);
+    await page.context().clearCookies(); await page.goto(`/signin?next=${encodeURIComponent(bad)}`); await signIn(page, "internal"); await expect(page.getByRole("button", { name: "I agree" })).toBeVisible(); expect(new URL(page.url()).origin).toBe(baseURL);
   }
   const c = (await page.context().cookies()).find((x) => x.name === "fickle")!;
   expect(c).toMatchObject({ httpOnly: true, sameSite: "Lax" });

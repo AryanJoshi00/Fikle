@@ -7,6 +7,7 @@ import { BROWSER_COLOUR } from "@/ui/browser-colour";
 import { Messages } from "@/ui/messages";
 import { OfflineBar, TimeZone, WatchBack } from "@/ui/navigation";
 import { Dabba } from "@/ui/parts";
+import { WatchTrouble } from "@/ui/trouble";
 import "./globals.css";
 
 /** The file holds only the letters, weights (400 to 700) and widths (100 to 125%) that Fickle uses. */
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </div>
         <div className="relative mx-auto min-h-dvh max-w-(--app-width) bg-surface">
           <WatchBack />
+          <WatchTrouble />
           <TimeZone known={(await cookies()).get(TIME_ZONE_COOKIE)?.value} />
           <Messages><OfflineBar />{children}</Messages>
         </div>

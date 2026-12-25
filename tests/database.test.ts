@@ -16,7 +16,7 @@ describe.each(["local", "online driver"])("database: %s", (kind) => {
       db = await openOnline(`postgres://postgres:postgres@127.0.0.1:${port}/postgres`);
       stop = async () => { await db.close(); await server.stop(); await inner.close(); };
     }
-    expect(await migrate(db)).toEqual(["001_start.sql"]);
+    expect(await migrate(db)).toEqual(["001_start.sql", "002_errors.sql"]);
     expect(await migrate(db)).toEqual([]);
     a = await createAccount(db, { username: "Asha", firstName: "Asha", password: "right-one", role: "tester" });
     b = await createAccount(db, { username: "ben", firstName: "Ben", password: "other", role: "tester" });
@@ -37,7 +37,7 @@ describe.each(["local", "online driver"])("database: %s", (kind) => {
     expect(await asAccount(db, "00000000-0000-0000-0000-000000000000", (q) => q("select 1 from fickle.profiles"))).toEqual([]);
   });
   it("hides passwords and sessions from requests made for a person", async () => {
-    for (const s of ["select password_hash from fickle.accounts", "select * from fickle.sessions", "select * from fickle.sign_in_failures", "update fickle.accounts set role = 'internal'"]) {
+    for (const s of ["select password_hash from fickle.accounts", "select * from fickle.sessions", "select * from fickle.sign_in_failures", "select * from fickle.errors", "insert into fickle.errors (day, version, source, place, name, spot) values (now(), '', 'page', '', '', '')", "update fickle.accounts set role = 'internal'"]) {
       await expect(asAccount(db, a, (q) => q(s))).rejects.toThrow(/permission denied/);
     }
     expect(await asAccount(db, a, (q) => q("select username from fickle.accounts"))).toEqual([{ username: "asha" }]);
