@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.5 |
+| Version | 1.1.6 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -640,10 +640,10 @@ While a recipe has no photo:
 - **TEC-09** `npm run ready` checks, without changing anything, what must be true before testers get the link: settings, database version, private records, tester accounts, no public test passwords, enough published recipes, and enough recipes for each tester who has set up a profile.
 - **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, to look through or to use in Figma.
 - **TEC-11** Pages run only Fickle’s own code: each visit gets a new code that every script must carry. Browsers are told to use only the encrypted address, and other sites cannot show Fickle inside their pages.
-- **TEC-12** The pilot runs at `cookfickle.vercel.app`, on Vercel's and Supabase's free plans, with both in Mumbai. Every push to the live branch, `aj-uiux` for now, publishes a new version once it passes its tests (`TEC-15`). The branch can be changed in Vercel. The live site gets its database address from Vercel. The owner's commands read theirs from `.env.online`, which the test copy never opens, so trying things out cannot touch testers' records. Other branches get no database. Fickle always checks Supabase's certificate.
+- **TEC-12** The pilot runs at `cookfickle.vercel.app`, on Vercel's and Supabase's free plans, with both in Mumbai. Every push to the live branch, `aj-uiux` for now, publishes a new version straight away. The branch can be changed in Vercel. The live site gets its database address from Vercel. The owner's commands read theirs from `.env.online`, which the test copy never opens, so trying things out cannot touch testers' records. Other branches get no database. Fickle always checks Supabase's certificate.
 - **TEC-13** `npm run backup` saves everything people have stored online to a file on the owner's computer, and proves it by restoring it into a temporary database. The same command can put a backup back, after showing what would change and saving a fresh copy. Supabase's free plan makes no backups, so run it at least once a week during the pilot and before any database change. Backups hold personal data: they are never saved to GitHub, deleting a tester removes them from backups in the project folder too, and all are deleted when the pilot's data is (`QLT-12`).
 - **TEC-14** Fickle keeps a record of errors for 90 days: the kind of page, the type of error, its place in the code, the version, and how often it happened each day. It never records who it happened to, which recipe, or an error's own message, because that can repeat what someone typed. `npm run pilot` shows the record, and `npm run ready` warns about errors in the last week.
-- **TEC-15** Every push to GitHub runs all tests, in Chrome and in the engine iPhone Safari uses. The live site keeps its current version until they pass. If a version needs a database change, run `npm run db:migrate` before pushing it. Changes must always work with the version that is already live.
+- **TEC-15** Run all tests, in Chrome and in the engine iPhone Safari uses, before testers start and before any big change goes live. They run on the owner's computer. GitHub can run them too, but only when someone starts them, and they do not hold back the live site. If a version needs a database change, run `npm run db:migrate` before pushing it. Changes must always work with the version that is already live.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -867,6 +867,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.6 | 25 December 2026 | Tests no longer run on every push or hold back the live site, by the owner's choice. TEC-12 and TEC-15 changed |
 | 1.1.5 | 25 December 2026 | Backups, a record of errors, and tests before anything goes live. New rules: TEC-13, TEC-14 and TEC-15 |
 | 1.1.4 | 25 December 2026 | Admins see draft recipes online (DEC-28). Changed: ACC-01 and TEC-04 |
 | 1.1.3 | 25 December 2026 | Made exact: ACC-01, with two admin accounts instead of one internal account |

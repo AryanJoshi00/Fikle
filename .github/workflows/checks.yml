@@ -1,7 +1,8 @@
-# Every push is tested here. Vercel waits for the last job, "Safe to go live", before the live site changes (TEC-15).
-# Renaming that job means choosing it again in Vercel, under Settings > Build and Deployment > Deployment Checks.
+# Runs all tests, only when someone starts it (TEC-15). It is also switched off on GitHub, under Actions > Checks.
+# To make the live site wait for it again: change "workflow_dispatch" to "push", switch it on, then choose "Safe to go live"
+# in Vercel, under Settings > Build and Deployment > Deployment Checks.
 name: Checks
-on: push
+on: workflow_dispatch
 permissions:
   contents: read
 concurrency:
