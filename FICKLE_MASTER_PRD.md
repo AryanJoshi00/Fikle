@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.3 |
+| Version | 1.1.4 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -191,7 +191,7 @@ The app has 48 views: 33 screens, 11 sheets or dialogs, and 4 shared states. Eve
 
 ### 5.1 Accounts
 
-- **ACC-01** Exactly 10 tester accounts and 1 admin account, `aj`, are created in advance. Admins see the same app as testers and are left out of the pilot results. There is no sign-up.
+- **ACC-01** Exactly 10 tester accounts and 1 admin account, `aj`, are created in advance. Admins use the same app as testers, also see draft recipes (`TEC-04`), and are left out of the pilot results. There is no sign-up.
 - **ACC-02** Each tester receives a unique username and a random password privately.
 - **ACC-03** Passwords never appear in the app's code, repository, web page or logs.
 - **ACC-04** A person stays signed in for 30 days on that device or until they sign out.
@@ -632,7 +632,7 @@ While a recipe has no photo:
 
 - **TEC-01** Database rules ensure each account can read and change only its own records.
 - **TEC-02** Quantities are stored in standard units (g, ml or piece). Cups and spoons are for display.
-- **TEC-04** Draft recipes appear only in the test copy, always labelled as drafts. Online, only published recipes exist. The app refuses to run on Vercel without its online database.
+- **TEC-04** Online, testers can reach only published recipes, by any route. Draft recipes appear only to the two admin accounts and in the test copy, always labelled as drafts. The app refuses to run on Vercel without its online database.
 - **TEC-05** The owner has one command each to give a tester a new password, copy their data and delete it. Results are files on the owner's computer that are never saved to GitHub.
 - **TEC-06** The owner records test cooks, allergen checks and photos, and publishes, with `npm run recipe`. `npm run review` makes the reading page and a printable allergen sheet. `npm run pilot` makes a private report against 15.4. Photos are stored at 1200 and 480 px wide with hidden details removed.
 - **TEC-07** Every saved record is checked again just before it is written. A person can keep up to 100 kitchen notes and 100 shopping items of their own.
@@ -766,6 +766,7 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 | DEC-25 | 12 dessert and snack recipes added, making 66. The Indian share is now 71% | As DEC-23 |
 | DEC-26 | Cooking timers (RCP-10) and Repeat last week (PLN-10) move into the MVP. Each is separate, so it can be removed without affecting anything else | As DEC-23 |
 | DEC-27 | The owner asked for a finished design without waiting for Figma, and left the choices open. The style in 17.1 and the dish drawings (CNT-09) were made on that basis. Replaces DEC-21, and DEC-10 and DEC-20 until a Figma design arrives | Requested 25 December 2026; the style itself is open to change |
+| DEC-28 | The two admins see draft recipes online, so they can use the whole app and cook from it. Testers never do | Approved 25 December 2026 |
 
 **Why DEC-14 was chosen.** v0.2 called for hard-coded accounts with local storage. That would expose passwords to anyone inspecting the app, lose data when a tester changes phone or clears their browser, and prevent the owner from seeing pilot results. Testers notice no difference and there is still no sign-up.
 
@@ -863,6 +864,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.4 | 25 December 2026 | Admins see draft recipes online (DEC-28). Changed: ACC-01 and TEC-04 |
 | 1.1.3 | 25 December 2026 | Made exact: ACC-01, with two admin accounts instead of one internal account |
 | 1.1.2 | 25 December 2026 | Fickle is online for the pilot, with no recipes published yet. New rule: TEC-12. The pilot contact is chosen |
 | 1.1.1 | 25 December 2026 | Full check of the finished app against this PRD. New rules: NAV-06, RCP-11, PLN-11 and TEC-11. Made exact: ACC-06, PLN-07 and SHP-10. Order of work (15.1) and older design decisions now agree with DEC-27. Times, wording or spice amounts corrected in 11 recipes |

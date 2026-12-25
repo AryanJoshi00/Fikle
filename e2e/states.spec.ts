@@ -62,17 +62,25 @@ test("online: drafts stay hidden, and losing the database shows an error, never 
   let server = await open(), app: ChildProcess | undefined, log = "";
   const url = "postgres://postgres:postgres@127.0.0.1:5497/postgres", at = "http://localhost:3297", password = "stand-in-password";
   try {
-    const db = await openOnline(url); await migrate(db); await createAccount(db, { username: "pilot", firstName: "Pia", password, role: "tester" }); await db.close();
+    const db = await openOnline(url); await migrate(db); await createAccount(db, { username: "pilot", firstName: "Pia", password, role: "tester" }); await createAccount(db, { username: "admin", firstName: "Ada", password, role: "internal" }); await db.close();
     app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3297", "-H", "localhost"], { env: { ...process.env, DATABASE_URL: url, PILOT_CONTACT: "Asha" }, stdio: ["ignore", "pipe", "pipe"] });
     for (const s of [app.stdout!, app.stderr!]) s.on("data", (d) => { log += d; });
     await expect.poll(() => fetch(`${at}/api/ping`).then((r) => r.status, () => 0), { timeout: 30_000 }).toBe(204);
-    const page = await (await browser.newContext({ baseURL: at, viewport: { width: 360, height: 740 } })).newPage();
-    await page.goto("/signin"); await page.getByText("Trouble signing in?").click(); await expect(page.getByText(/Asha/).first()).toBeVisible(); // ACC-07
-    await page.getByLabel("Username").fill("pilot"); await page.getByLabel("Password", { exact: true }).fill(password); await page.getByRole("button", { name: "Sign in" }).click();
-    await page.getByRole("button", { name: "I agree" }).click(); await choose(page, "Vegetarian"); await page.getByRole("button", { name: "Continue" }).click(); await expect(page.getByRole("heading", { name: "Any allergies?" })).toBeVisible();
-    await choose(page, "Peanuts"); await page.getByRole("button", { name: "Continue" }).click();
-    for (const h of ["Foods you never eat", "What do you like?", "How do you cook?", "Any nutrition preference?"]) { await expect(page.getByRole("heading", { name: h })).toBeVisible(); await page.getByRole("button", { name: "Skip" }).click(); }
-    await page.getByRole("button", { name: "Finish and see recipes" }).click(); await expect(page.getByText("No recipes have been published yet")).toBeVisible();
+    const start = async (name: string) => {
+      const page = await (await browser.newContext({ baseURL: at, viewport: { width: 360, height: 740 } })).newPage();
+      await page.goto("/signin"); await page.getByText("Trouble signing in?").click(); await expect(page.getByText(/Asha/).first()).toBeVisible(); // ACC-07
+      await page.getByLabel("Username").fill(name); await page.getByLabel("Password", { exact: true }).fill(password); await page.getByRole("button", { name: "Sign in" }).click();
+      await page.getByRole("button", { name: "I agree" }).click(); await choose(page, "Vegetarian"); await page.getByRole("button", { name: "Continue" }).click(); await expect(page.getByRole("heading", { name: "Any allergies?" })).toBeVisible();
+      await choose(page, "Peanuts"); await page.getByRole("button", { name: "Continue" }).click();
+      for (const h of ["Foods you never eat", "What do you like?", "How do you cook?", "Any nutrition preference?"]) { await expect(page.getByRole("heading", { name: h })).toBeVisible(); await page.getByRole("button", { name: "Skip" }).click(); }
+      await page.getByRole("button", { name: "Finish and see recipes" }).click(); return page;
+    };
+    const found = (p: Page) => p.evaluate(() => fetch("/api/suggest?q=chole").then(async (r) => ((await r.json()) as { recipes: { id: string }[] }).recipes.map((x) => x.id)));
+    // An admin sees every draft, marked as one, and the same running app still shows a tester none of them (TEC-04).
+    const admin = await start("admin"); await expect(admin.getByText("Only admins see recipes marked Draft.")).toBeVisible(); await expect(admin.getByText("Draft", { exact: true }).first()).toBeVisible();
+    await admin.goto("/recipe/chole"); await expect(admin.getByText("Draft recipe.")).toBeVisible(); await tidy(admin, "admin draft"); expect(await found(admin)).toContain("chole");
+    const page = await start("pilot"); await expect(page.getByText("No recipes have been published yet")).toBeVisible(); await expect(page.getByText("Draft")).toHaveCount(0);
+    expect(await found(page)).toEqual([]); await page.goto("/recipe/chole/cook"); await expect(page.getByText("We can’t find that page")).toBeVisible();
     await page.goto("/recipe/chole"); await expect(page.getByText("We can’t find that page")).toBeVisible(); await page.goto("/design"); await expect(page.getByText("We can’t find that page")).toBeVisible(); // TEC-04
     const c = (await page.context().cookies()).find((x) => x.name === "__Host-fickle")!; expect(c).toMatchObject({ secure: true, httpOnly: true, sameSite: "Lax" });
 

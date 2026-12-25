@@ -19,6 +19,7 @@ export async function passwordMatches(password: string, stored: string): Promise
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
+/** "internal" is an admin (ACC-01). */
 export interface NewAccount { username: string; firstName: string; password: string; role: "tester" | "internal" }
 export const cleanUsername = (s: string) => s.trim().toLowerCase();
 

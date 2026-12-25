@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { ingredients } from "../../data/ingredients.ts";
-import { loadAllRecipes, nutritionTable, publishedRecipes } from "../catalogue.ts";
+import { loadAllRecipes, nutritionTable } from "../catalogue.ts";
 import type { Catalogue } from "../domain/person.ts";
 import { accountForToken, createAccount, type Account, type NewAccount } from "./accounts.ts";
 import { clockIn } from "./clock.ts";
@@ -19,7 +19,7 @@ const address = () => (process.env["VERCEL"] ? onlineAddress(process.env) : proc
 export const isOnline = () => Boolean(address());
 
 /** Everything the running app keeps open. Held globally so that code reloads do not open it twice. */
-interface Shared { db?: Promise<Db>; catalogue?: Catalogue }
+interface Shared { db?: Promise<Db>; catalogues?: { published: Catalogue; withDrafts: Catalogue } }
 const shared = ((globalThis as { fickle?: Shared }).fickle ??= {});
 
 /** Two copies of the app writing to the same files would damage them, so only one may run. */
@@ -55,9 +55,14 @@ async function openDb(): Promise<Db> {
 }
 export const getDb = (): Promise<Db> => (shared.db ??= openDb().catch((e: unknown) => { delete shared.db; throw e; }));
 
-/** Drafts appear only in the test copy, where they are labelled. Online, only published recipes exist (CNT-02). */
-export const getCatalogue = (): Catalogue =>
-  (shared.catalogue ??= { recipes: isOnline() ? publishedRecipes() : loadAllRecipes(), ingredients, nutrition: nutritionTable() });
+/** The recipes one person may see. Online, testers get only published ones. Admins, and everyone in the test copy, also get drafts, which are labelled (TEC-04). */
+function catalogueFor(a: Account): Catalogue {
+  if (!shared.catalogues) {
+    const withDrafts: Catalogue = { recipes: loadAllRecipes(), ingredients, nutrition: nutritionTable() };
+    shared.catalogues = { withDrafts, published: { ...withDrafts, recipes: withDrafts.recipes.filter((r) => r.status === "published") } };
+  }
+  return !isOnline() || a.role === "internal" ? shared.catalogues.withDrafts : shared.catalogues.published;
+}
 
 export const sessionCookie = () => (isOnline() ? "__Host-fickle" : "fickle");
 export const TIME_ZONE_COOKIE = "fickle-tz";
@@ -74,7 +79,7 @@ export const currentAccount = cache(async (): Promise<Account | undefined> => {
 });
 
 async function contextFor(a: Account): Promise<Ctx> {
-  return { db: await getDb(), accountId: a.id, catalogue: getCatalogue(), clock: clockIn((await cookies()).get(TIME_ZONE_COOKIE)?.value) };
+  return { db: await getDb(), accountId: a.id, catalogue: catalogueFor(a), clock: clockIn((await cookies()).get(TIME_ZONE_COOKIE)?.value) };
 }
 export const hasAgreed = (a: Account) => a.consentVersion === CONSENT_VERSION;
 

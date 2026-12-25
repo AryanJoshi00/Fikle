@@ -35,7 +35,7 @@ export default async function Home() {
   return (
     <>
       <TabTop title={<><span className="inline-block">{GREETING[meal]},</span> {account.firstName}</>}><div className="mt-5"><SearchLink href="/discover/search">Search recipes, ingredients or cuisines</SearchLink></div></TabTop>
-      {!isOnline() && <p className="mt-3 text-small text-muted">Test copy. Recipes marked Draft haven’t been cooked or checked yet.</p>}
+      {x.catalogue.recipes.some((r) => r.status === "draft") && <p className="mt-3 text-small text-muted">{isOnline() ? "Only admins see recipes marked Draft. They" : "Test copy. Recipes marked Draft"} haven’t been cooked or checked yet.</p>}
       {home.lead && <Section title={`Today’s idea for ${meal}`}><RecipeCard card={rankedCard(home.lead, m)} look="lead" /></Section>}
       <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
         <Shortcut href="/kitchen" className="bg-haldi" picture={<Dabba className="absolute -right-8 -bottom-12 w-32" />}>What’s in your kitchen?</Shortcut>
