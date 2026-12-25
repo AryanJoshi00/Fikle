@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Catalogue } from "../domain/person.ts";
 import { passwordMatches, type NewAccount } from "./accounts.ts";
-import type { Db } from "./db.ts";
+import { certificateFor, onlineAddress, type Db } from "./db.ts";
 import { pilotPeople, pilotResults } from "./pilot.ts";
 
 /** What must be true before testers get the link (TEC-09). "warn" is worth fixing but does not stop the pilot. */
@@ -10,16 +10,16 @@ export interface Check { is: "ok" | "warn" | "stop"; text: string }
 export const LAUNCH_RECIPES = 40, TESTERS = 10;
 
 export function settingsChecks(env: Record<string, string | undefined>, c: Catalogue): Check[] {
-  const out: Check[] = [], url = env["DATABASE_URL"]?.trim(), contact = env["PILOT_CONTACT"]?.trim();
+  const out: Check[] = [], url = onlineAddress(env), contact = env["PILOT_CONTACT"]?.trim();
   const n = c.recipes.length;
   out.push(n >= LAUNCH_RECIPES ? { is: "ok", text: `${n} recipes are published.` } : { is: "stop", text: `${n} recipes are published. The pilot needs ${LAUNCH_RECIPES}. See what each one still needs with: npm run recipe` });
   if (!contact) out.push({ is: "stop", text: "PILOT_CONTACT is empty, so testers can't see who to ask for help. Use a first name." });
   else if (/@|\d{5,}/.test(contact.replace(/[\s-]/g, ""))) out.push({ is: "stop", text: "PILOT_CONTACT looks like a phone number or email address. Anyone who opens the sign-in page can read it, so use a first name." });
   else out.push({ is: "ok", text: "The sign-in page says who to ask for help." });
-  if (!url) out.push({ is: "stop", text: "DATABASE_URL is missing. Add it to a file called .env.local in this folder." });
+  if (!url) out.push({ is: "stop", text: "DATABASE_URL is missing. Add it to a file called .env.online in this folder." });
   else {
     if (/@db\.[^/]*\.supabase\.co/.test(url)) out.push({ is: "warn", text: "DATABASE_URL is Supabase's direct address, which Vercel usually can't reach. Use the one called Transaction pooler." });
-    if (!env["DATABASE_CA"]?.trim()) out.push({ is: "warn", text: "DATABASE_CA is empty. The connection is encrypted, but Fickle can't confirm it is really talking to your database. Add Supabase's certificate." });
+    if (!certificateFor(url, env["DATABASE_CA"])) out.push({ is: "warn", text: "DATABASE_CA is empty. The connection is encrypted, but Fickle can't confirm it is really talking to your database. Add the provider's certificate." });
   }
   return out;
 }

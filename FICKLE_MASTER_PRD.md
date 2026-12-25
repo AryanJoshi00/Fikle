@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1.1 |
+| Version | 1.1.2 |
 | Date | 25 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
@@ -640,6 +640,7 @@ While a recipe has no photo:
 - **TEC-09** `npm run ready` checks, without changing anything, what must be true before testers get the link: settings, database version, private records, tester accounts, no public test passwords, enough published recipes, and enough recipes for each tester who has set up a profile.
 - **TEC-10** Two tools help with the design. `/design`, in the test copy only, shows every shared piece in every state. `npm run screens` photographs every screen at phone size into `review/screens`, to look through or to use in Figma.
 - **TEC-11** Pages run only Fickle’s own code: each visit gets a new code that every script must carry. Browsers are told to use only the encrypted address, and other sites cannot show Fickle inside their pages.
+- **TEC-12** The pilot runs at `cookfickle.vercel.app`, on Vercel's and Supabase's free plans, with both in Mumbai. Every push to the live branch, `aj-uiux` for now, publishes a new version. The branch can be changed in Vercel. The live site gets its database address from Vercel. The owner's commands read theirs from `.env.online`, which the test copy never opens, so trying things out cannot touch testers' records. Other branches get no database. Fickle always checks Supabase's certificate.
 - **TEC-03** Supabase's free plan pauses projects after about a week of low activity. Use the paid plan during the pilot or confirm the project is active before each session.
 
 ### 13.3 Pilot measurement
@@ -774,7 +775,6 @@ An issue seen by 3 or more testers is a pattern. Rank patterns by impact, then e
 |---|---|
 | Choose who photographs the dishes, or a licensed source | Before recipe production |
 | Name the second reviewer for allergens | Before the first recipe is published |
-| Name the pilot contact shown on sign-in (`PILOT_CONTACT`) | Before the pilot |
 
 ### 16.3 Main risks
 
@@ -863,6 +863,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.1.2 | 25 December 2026 | Fickle is online for the pilot, with no recipes published yet. New rule: TEC-12. The pilot contact is chosen |
 | 1.1.1 | 25 December 2026 | Full check of the finished app against this PRD. New rules: NAV-06, RCP-11, PLN-11 and TEC-11. Made exact: ACC-06, PLN-07 and SHP-10. Order of work (15.1) and older design decisions now agree with DEC-27. Times, wording or spice amounts corrected in 11 recipes |
 | 1.1.0 | 25 December 2026 | Every screen designed (DEC-27), with a drawing for each dish (CNT-09). 17.1 rewritten to describe the look. No rule or behaviour changed |
 | 1.0.9 | 24 December 2026 | 12 desserts and snacks (DEC-25); cooking timers and Repeat last week (DEC-26); go-live check and design tools. New rules: HOM-10, RCP-10, PLN-10, TEC-09 and TEC-10. Made exact: HOM-02, so that a roti alone is never the idea for dinner while something more filling fits. 17.1 now explains how to check a design |

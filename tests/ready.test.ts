@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadAllRecipes } from "../src/catalogue.ts";
 import { createAccount, type NewAccount } from "../src/server/accounts.ts";
-import { migrate, openLocal, type Db } from "../src/server/db.ts";
+import { migrate, openLocal, withoutNotes, type Db } from "../src/server/db.ts";
 import { databaseChecks, settingsChecks, type Check } from "../src/server/ready.ts";
 import * as s from "../src/server/service.ts";
 import { catalogue } from "./helpers.ts";
@@ -9,16 +9,21 @@ import { catalogue } from "./helpers.ts";
 const all = catalogue(loadAllRecipes()), none = catalogue([]), NOW = Date.UTC(2027, 0, 20, 6);
 const stops = (x: Check[]) => x.filter((y) => y.is === "stop").map((y) => y.text).join(" ");
 const warns = (x: Check[]) => x.filter((y) => y.is === "warn").map((y) => y.text).join(" ");
-const good = { DATABASE_URL: "postgres://u:p@aws-0.pooler.supabase.com:6543/postgres", DATABASE_CA: "cert", PILOT_CONTACT: "Asha" };
+const good = { DATABASE_URL: "postgres://u:p@aws-0.pooler.supabase.com:6543/postgres", PILOT_CONTACT: "Asha" };
 
 describe("go-live check: settings (TEC-09)", () => {
   it("is happy when everything is set", () => { expect(settingsChecks(good, all).every((x) => x.is === "ok")).toBe(true); });
   it("names each thing that is missing, and never repeats a secret", () => {
     expect(stops(settingsChecks({}, none))).toMatch(/0 recipes are published.*PILOT_CONTACT is empty.*DATABASE_URL is missing/);
     for (const PILOT_CONTACT of ["asha@example.com", "+91 98765 43210", "Asha 98765-43210"]) expect(stops(settingsChecks({ ...good, PILOT_CONTACT }, all))).toMatch(/looks like a phone number/);
-    const direct = settingsChecks({ ...good, DATABASE_URL: "postgres://postgres:hush@db.abc.supabase.co:5432/postgres", DATABASE_CA: " " }, all);
-    expect(stops(direct)).toBe(""); expect(warns(direct)).toMatch(/Transaction pooler.*DATABASE_CA is empty/); expect(JSON.stringify(direct)).not.toContain("hush");
+    const { DATABASE_URL, ...rest } = good; expect(stops(settingsChecks({ ...rest, POSTGRES_URL: DATABASE_URL }, all))).toBe("");
+    const direct = settingsChecks({ ...good, DATABASE_URL: "postgres://postgres:hush@db.abc.supabase.co:5432/postgres" }, all), elsewhere = settingsChecks({ ...good, DATABASE_URL: "postgres://u:hush@db.example.com:5432/postgres" }, all);
+    expect(stops(direct)).toBe(""); expect(warns(direct)).toMatch(/Transaction pooler/); expect(warns(elsewhere)).toMatch(/DATABASE_CA is empty/); expect(JSON.stringify([direct, elsewhere])).not.toContain("hush");
   });
+});
+it("removes only the notes Vercel adds to the database address", () => {
+  const a = "postgres://u.ref:p%40ss@aws-0.pooler.supabase.com:6543/postgres";
+  expect(withoutNotes(`${a}?sslmode=require&supa=base-pooler.x`)).toBe(`${a}?sslmode=require`); expect(withoutNotes(a)).toBe(a); expect(withoutNotes("not an address")).toBe("not an address");
 });
 describe("go-live check: database", () => {
   let db: Db;

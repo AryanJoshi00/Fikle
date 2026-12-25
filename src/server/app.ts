@@ -9,12 +9,14 @@ import { loadAllRecipes, nutritionTable, publishedRecipes } from "../catalogue.t
 import type { Catalogue } from "../domain/person.ts";
 import { accountForToken, createAccount, type Account, type NewAccount } from "./accounts.ts";
 import { clockIn } from "./clock.ts";
-import { asAccount, migrate, openLocal, openOnline, type Db } from "./db.ts";
+import { asAccount, migrate, onlineAddress, openLocal, openOnline, type Db } from "./db.ts";
 import { CONSENT_VERSION, type Ctx } from "./service.ts";
 import { load, type Loaded } from "./store.ts";
 
-/** With DATABASE_URL the app is online. Without it, this is a test copy on someone's own computer. */
-export const isOnline = () => Boolean(process.env["DATABASE_URL"]);
+/** Only Vercel may use Vercel's own name for the address, so settings copied to a computer can't point its test copy at real people's data. */
+const address = () => (process.env["VERCEL"] ? onlineAddress(process.env) : process.env["DATABASE_URL"]);
+/** With an online database the app is online. Without one, this is a test copy on someone's own computer. */
+export const isOnline = () => Boolean(address());
 
 /** Everything the running app keeps open. Held globally so that code reloads do not open it twice. */
 interface Shared { db?: Promise<Db>; catalogue?: Catalogue }
@@ -36,7 +38,7 @@ function claim(dir: string): void {
 }
 
 async function openDb(): Promise<Db> {
-  const url = process.env["DATABASE_URL"];
+  const url = address();
   if (url) return openOnline(url, process.env["DATABASE_CA"]);
   // On a hosting service this would mean lost data and well-known passwords, so refuse.
   if (process.env["VERCEL"]) throw new Error("DATABASE_URL is missing");
