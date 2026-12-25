@@ -24,15 +24,17 @@ jobs:
       - run: npm run check
 
   app:
-    name: App in ${{ matrix.phone }}
+    name: App in ${{ matrix.phone }}, part ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        phone: [Chrome, "iPhone Safari's engine"]
+        part: [1, 2]
         include:
           - { phone: Chrome, run: "test:app", browser: "" }
-          - { phone: iPhone Safari's engine, run: "test:iphone", browser: webkit }
+          - { phone: "iPhone Safari's engine", run: "test:iphone", browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -42,11 +44,11 @@ jobs:
       - if: matrix.browser != ''
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - run: npm run ${{ matrix.run }}
+      - run: npm run ${{ matrix.run }} -- --shard=${{ matrix.part }}/2
       # What the screen looked like when a test failed. The accounts in it are made up.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "failed-${{ matrix.run == 'test:app' && 'chrome' || 'iphone' }}", path: test-results, retention-days: 7 }
+        with: { name: "failed-${{ matrix.run == 'test:app' && 'chrome' || 'iphone' }}-${{ matrix.part }}", path: test-results, retention-days: 7 }
 
   safe:
     name: Safe to go live

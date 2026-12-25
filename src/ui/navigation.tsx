@@ -56,7 +56,14 @@ function Tabs() {
       const until = memory.quietUntil = Date.now() + 15_000, moves = ["pointerdown", "touchstart", "wheel", "keydown"] as const;
       const done = () => { if (stop) return; stop = true; memory.quietUntil = Math.min(until, Date.now() + 1500); for (const m of moves) window.removeEventListener(m, done); };
       let stop = false;
-      const go = () => { if (stop) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(go); else done(); };
+      // Once there, hold it for a moment. After a quick Back, Next.js can still be about to scroll for the page just left.
+      let there = 0;
+      const go = () => {
+        if (stop) return;
+        if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+        if (Math.abs(window.scrollY - y) <= 2) there ||= Date.now();
+        if (Date.now() < until && (!there || Date.now() - there < 1000)) requestAnimationFrame(go); else done();
+      };
       for (const m of moves) window.addEventListener(m, done, { passive: true });
       go();
       giveUp = done;
