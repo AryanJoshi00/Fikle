@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.2.0 |
-| Date | 25 December 2026 |
+| Version | 1.2.1 |
+| Date | 26 December 2026 |
 | Replaces | Fickle Master Product Specification v0.2 (Word document) |
 | Stage | Product behaviour defined. A working app with a complete design exists for testing (DEC-27). Its recipes are still drafts. |
 
@@ -685,7 +685,7 @@ Record only: onboarding completed, recipe shown, opened, saved, planned, cooked,
 | ID | Requirement |
 |---|---|
 | **QLT-01** | Works from 360 to 430 px wide on current and previous major versions of iPhone Safari and Android Chrome |
-| **QLT-02** | On larger screens the MVP shows the phone layout centred, up to 480 px wide |
+| **QLT-02** | On larger screens the MVP shows the phone layout centred, up to 480 px wide. On a phone held on its side the bars get smaller, so that a cooking step can still be read |
 | **QLT-03** | Meets WCAG 2.2 AA: text contrast at least 4.5:1 (3:1 for large text), and control and icon contrast at least 3:1 |
 | **QLT-04** | Touch targets are at least 44 × 44 px |
 | **QLT-05** | Works at 200% text size, by keyboard and with a screen reader |
@@ -897,6 +897,7 @@ Rules, safety checks and saved data live in `src/domain/` and `src/server/`. App
 |---|---|---|
 | 1.0.4 | 24 December 2026 | Rules made exact while building the logic: REC-05, REC-08, DIS-10, KIT-14, SHP-11, HOM-06, and items already covered by the kitchen |
 | 1.0.5 | 24 December 2026 | DEC-03 approved. All 40 launch recipes researched and written as drafts. They meet every minimum in 12.1, and an automatic check now enforces those minimums. No recipe has been cooked or reviewed yet |
+| 1.2.1 | 26 December 2026 | Check of every screen at six sizes. Smaller bars on a phone held on its side (QLT-02), and page titles that name the page. No other rule changed |
 | 1.2.0 | 25 December 2026 | Eight extra changes made by aj in the `aj-uiux` branch (DEC-29, listed in 3.3). New rules: PRO-12, HOM-11, REC-09, KIT-16, RCP-12, RCP-13, PLN-12 and SHP-13. New screen: P6. Changed: KIT-05, DIS-03, RCP-10, FBK-02, SET-05, 7.3, 12.2 and 13.1. Needs the database change `003_notes_and_reminders.sql` |
 | 1.1.6 | 25 December 2026 | Tests no longer run on every push or hold back the live site, by the owner's choice. TEC-12 and TEC-15 changed |
 | 1.1.5 | 25 December 2026 | Backups, a record of errors, and tests before anything goes live. New rules: TEC-13, TEC-14 and TEC-15 |
