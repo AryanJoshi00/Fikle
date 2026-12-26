@@ -7,7 +7,10 @@ import { Top } from "@/ui/navigation";
 import { EditQuestion, SafetyBadge } from "@/ui/questions";
 import { CatchUp } from "@/ui/catch-up";
 
-export const metadata: Metadata = { title: "Edit profile" };
+export async function generateMetadata({ params }: PageProps<"/profile/edit/[step]">): Promise<Metadata> {
+  const { step } = await params;
+  return { title: isStep(step) ? QUESTION[step].title : "Page not found" };
+}
 /** M2 */
 export default async function Edit({ params }: PageProps<"/profile/edit/[step]">) {
   const { step } = await params;

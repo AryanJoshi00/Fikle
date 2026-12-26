@@ -10,7 +10,7 @@ import { RecipeScreen } from "@/ui/screens/recipe";
 
 export async function generateMetadata({ params }: PageProps<"/recipe/[id]">): Promise<Metadata> {
   const { id } = await params, m = await me();
-  return { title: m.x.catalogue.recipes.find((r) => r.id === id)?.name ?? "Recipe" };
+  return { title: m.x.catalogue.recipes.find((r) => r.id === id)?.name ?? "Page not found" };
 }
 /** R1, or R2 when the profile blocks it. */
 export default async function RecipePage({ params }: PageProps<"/recipe/[id]">) {

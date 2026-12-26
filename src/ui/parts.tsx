@@ -53,7 +53,7 @@ export const Choices = ({ legend, hint, children, stacked = false, hideLegend = 
   <fieldset className="min-w-0">
     <legend className={hideLegend ? "sr-only" : "text-title font-semibold"}>{legend}</legend>
     {hint && <p className="mt-1 text-muted">{hint}</p>}
-    <div className={cx("mt-3 flex", stacked ? "flex-col gap-2" : "flex-wrap", tight ? "gap-1.5 [&_label>span]:px-3" : "gap-2")}>{children}</div>
+    <div className={cx("mt-3 flex", stacked ? "flex-col gap-2" : "flex-wrap", tight ? "gap-1 [&_label>span]:gap-1.5 [&_label>span]:pr-1 [&_label>span]:pl-2" : "gap-2")}>{children}</div>
   </fieldset>
 );
 export const ChipLink = ({ children, className, ...rest }: ComponentProps<typeof Link>) => <Link {...rest} className={cx(chip, "bg-tint font-semibold text-accent", className)}>{children}</Link>;

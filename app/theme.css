@@ -77,3 +77,5 @@
 }
 
 :root { --app-width: 480px; --tabs-height: 4.25rem; --tile-width: 11.5rem; --thumb: min(6rem, 25vw); }
+/* A phone on its side has little height to spare. */
+@media (max-height: 30rem) and (orientation: landscape) { :root { --tabs-height: 3rem; } }

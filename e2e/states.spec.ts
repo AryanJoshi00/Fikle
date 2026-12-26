@@ -22,6 +22,7 @@ test("every empty state says what to do next, and a slow page shows that it is l
     ["/plan/shopping", "Nothing to buy yet"], [`/plan/choose?date=${day}&meal=dinner&tab=saved`, "No saved recipes yet"], [`/plan/choose?date=${day}&meal=dinner&tab=search&q=zzzz`, "No recipes match"],
     ["/recipe/not-a-recipe", "We can’t find that page"], ["/recipe/not-a-recipe/cook", "We can’t find that page"], ["/no-such-page", "We can’t find that page"],
   ] as const) { await page.goto(url); await expect(page.getByText(says), url).toBeVisible(); await tidy(page, url); }
+  for (const [url, title] of [["/no-such-page", "Page not found"], ["/recipe/not-a-recipe", "Page not found"], ["/recipe/not-a-recipe/cook", "Page not found"], ["/profile/edit/allergies", "Any allergies?"]] as const) { await page.goto(url); await expect(page, url).toHaveTitle(`${title} | Fickle`); }
 
   // DIS-08: the cause is named, and the one button offered fixes it.
   for (const [url, fix] of [["/discover?q=zzzz", /search/i], ["/discover?difficulty=advanced&meal=dessert", /filter/i], ["/discover?q=omelette", /profile|search/i]] as const) {
@@ -38,6 +39,10 @@ test("every empty state says what to do next, and a slow page shows that it is l
 test("timers keep going across steps and a reload, and last week can be repeated", async ({ page }) => {
   await page.clock.install(); await onboard(page, "helper", { diet: "Vegetarian" });
   const start = (n: number) => page.getByRole("button", { name: `Start ${n} min timer` }), left = page.getByRole("timer"), next = page.getByRole("button", { name: "Next step" });
+  // With the phone on its side, a step can still be read above the bars.
+  const upright = page.viewportSize()!; await page.setViewportSize({ width: 740, height: 360 }); await page.goto("/recipe/paneer-bhurji/cook"); await page.waitForLoadState("networkidle"); await next.click();
+  const words = (await page.getByText("Add the ginger, garlic").boundingBox())!, bar = (await next.boundingBox())!; expect(words.y).toBeGreaterThan(0); expect(words.y + words.height).toBeLessThan(bar.y);
+  await tidy(page, "on its side"); await page.getByRole("button", { name: "Back a step" }).click(); await page.setViewportSize(upright);
   await page.goto("/recipe/paneer-bhurji/cook"); await page.waitForLoadState("networkidle"); await start(5).click(); await expect(left).toHaveText(/^(5:00|4:5\d)$/); await expect(start(5)).toHaveCount(0);
   await next.click(); await expect(left).toBeVisible(); await tidy(page, "timer running"); await page.clock.fastForward("02:00"); await expect(left).toHaveText(/^2:\d\d$/);
   await page.reload(); await expect(left).toHaveText(/^2:\d\d$/); await page.clock.fastForward("03:01");

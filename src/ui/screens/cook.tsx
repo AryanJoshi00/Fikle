@@ -81,14 +81,14 @@ export function CookScreen({ dishes, back }: { dishes: CookView[]; back: string 
   const cooked = (c: Cooked | undefined) => { if (c) setEnd(c); else done(); };
   return (
     <div className="night -mx-4 -mb-[calc(var(--dock)+2rem)] flex min-h-dvh flex-col bg-surface px-4 pb-(--dock) text-ink">
-      <header className="sticky top-0 z-10 -mx-4 flex min-h-16 flex-wrap items-center justify-end gap-x-1 bg-surface px-2 py-1.5">
+      <header className="sticky top-0 z-10 -mx-4 flex min-h-16 short:static flex-wrap items-center justify-end gap-x-1 bg-surface px-2 py-1.5">
         <BackButton fallback={back} /><h1 className="min-w-1/3 flex-1 text-title font-semibold">{v.name}</h1>
         <Button look="quiet" aria-haspopup="dialog" onClick={() => setList(true)}>Ingredients</Button>
       </header>
       {all.length > 1 && <nav aria-label="Dishes in this meal"><ul className="mb-3 flex flex-wrap gap-2">{all.map((d) => (
         <li key={d.id}><Button look={d.id === v.id ? "main" : "second"} disabled={finished.includes(d.id)} {...(d.id === v.id ? { "aria-current": "true" as const } : {})} onClick={() => { setOpen(d.id); show(); }}>
           {d.name}<span className="font-normal">{finished.includes(d.id) ? "done" : `${(steps[d.id] ?? 0) + 1} of ${d.method.length}`}</span></Button></li>))}</ul></nav>}
-      <div className="mt-2 flex-1 space-y-6">
+      <div className="mt-2 flex-1 space-y-6 short:space-y-3">
         <Steps at={step} of={last + 1} />
         {step === 0 && v.draft && <Notice><p><strong>Draft recipe.</strong> Its steps and allergens haven’t been checked yet.</p></Notice>}
         {step === 0 && v.safetyNotes.map((s) => <Notice key={s}><p>{s}</p></Notice>)}
@@ -101,7 +101,7 @@ export function CookScreen({ dishes, back }: { dishes: CookView[]; back: string 
         <StartTimers of={stepTimers(v.method[step]!)} step={step + 1} dish={v} use={timers} />
         {on && <p className="text-small text-muted">Your screen will stay on.</p>}
       </div>
-      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 border-t border-line bg-surface px-4 py-3">
+      <div className="sticky bottom-(--dock) z-5 -mx-4 mt-8 border-t border-line bg-surface px-4 py-3 short:py-1.5">
         <RunningTimers use={timers} dish={v} />
         <div className="flex flex-wrap gap-2"><Button look="second" className="flex-1" disabled={step === 0} onClick={() => go(step - 1)}>Back a step</Button>
         {step < last ? <Button className="flex-1" onClick={() => go(step + 1)}>Next step</Button>

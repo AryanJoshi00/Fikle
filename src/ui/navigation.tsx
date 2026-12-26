@@ -92,8 +92,8 @@ function Tabs() {
                 memory.restore = place?.y;
                 router.push(place?.url ?? t.href, { scroll: !place });
               }}
-              className={cx("flex h-full flex-col items-center justify-center gap-0.5", active === t.href ? "font-semibold text-ink" : "text-muted")}>
-              <span className={cx("flex w-full max-w-14 justify-center rounded-round py-1 transition-colors duration-150", active === t.href && "bg-haldi")}>
+              className={cx("flex h-full flex-col items-center justify-center gap-0.5 short:flex-row short:gap-1", active === t.href ? "font-semibold text-ink" : "text-muted")}>
+              <span className={cx("flex w-full max-w-14 justify-center rounded-round py-1 transition-colors duration-150 short:w-auto short:px-1", active === t.href && "bg-haldi")}>
               <Icon name={t.icon} /></span>
               {/* Capped so five names still fit when text is enlarged. */}
               <span className="text-tab leading-tight">{t.name}</span>
