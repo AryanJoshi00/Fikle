@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: bhindi
 servings: 4
 minutes: { prep: 15, cook: 25, waiting: 0 }
+moods: [light, tangy]
 difficulty: easy
 spice: medium
 equipment:

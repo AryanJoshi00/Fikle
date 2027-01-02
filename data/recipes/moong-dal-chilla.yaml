@@ -14,6 +14,9 @@ servings: 3
 yield: "About 8 chillas"
 minutes: { prep: 15, cook: 35, waiting: 180 }
 startAhead: "Soak the moong dal"
+waits:
+  - { kind: soak, what: "the moong dal", minutes: 180 }
+moods: [light]
 difficulty: easy
 spice: mild
 equipment:

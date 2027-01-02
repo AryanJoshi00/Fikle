@@ -10,8 +10,8 @@ export interface Trouble { source: Source; place: string; name: string; spot: st
 export const KEEP_DAYS = 90;
 
 const NAMES = new Set(["Error", "TypeError", "RangeError", "ReferenceError", "SyntaxError", "ZodError", "PostgresError", "AbortError", "TimeoutError", "DOMException", "PlanError", "NotAllowedError", "QuotaExceededError", "SecurityError", "InvalidStateError"]);
-const PLACES = new Set(["/", "/signin", "/consent", "/start", "/start/review", "/start/*", "/discover", "/discover/search", "/discover/surprise", "/plan/cook", "/kitchen", "/kitchen/matches", "/kitchen/quick", "/kitchen/staples", "/plan", "/plan/choose", "/plan/shopping",
-  "/cookbook", "/cookbook/cooked", "/profile", "/profile/edit", "/profile/edit/*", "/profile/feedback", "/profile/hidden", "/profile/privacy", "/profile/settings", "/recipe/*", "/recipe/*/cook", "/api/count", "/api/seen", "/api/suggest", "/api/trouble", "/api/ping"]);
+const PLACES = new Set(["/", "/signin", "/consent", "/start", "/start/review", "/start/*", "/discover", "/discover/search", "/discover/surprise", "/now", "/plan/cook", "/plan/week", "/kitchen", "/kitchen/leftovers", "/kitchen/matches", "/kitchen/quick", "/kitchen/staples", "/plan", "/plan/choose", "/plan/shopping",
+  "/cookbook", "/cookbook/cooked", "/profile", "/profile/edit", "/profile/edit/*", "/profile/feedback", "/profile/hidden", "/profile/privacy", "/profile/settings", "/recipe/*", "/recipe/*/cook", "/recipe/*/similar", "/api/count", "/api/seen", "/api/suggest", "/api/trouble", "/api/ping"]);
 
 /** "/recipe/chole?serves=4" becomes "/recipe/*", so nobody can tell which recipe it was. */
 export function placeOf(path: string): string {

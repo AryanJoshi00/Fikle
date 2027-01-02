@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: white-fish
 servings: 4
 minutes: { prep: 10, cook: 15, waiting: 0 }
+moods: [light, tangy]
 difficulty: easy
 spice: none
 equipment:

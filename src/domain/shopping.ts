@@ -230,11 +230,13 @@ export function copyText(l: ShoppingList): string {
  * If the old amount was unknown or cannot be added to, it stays unknown, and the item keeps its tick
  * so that the list does not ask about it again.
  */
-export function moveTickedToKitchen(state: ShoppingState, l: ShoppingList, kitchen: Kitchen): { state: ShoppingState; kitchen: Kitchen } {
+export function moveTickedToKitchen(state: ShoppingState, l: ShoppingList, kitchen: Kitchen, today = ""): { state: ShoppingState; kitchen: Kitchen } {
   const bought = [...l.main.flatMap((g) => g.items), ...l.pleaseCheck].filter((i) => i.ticked);
   const ids = new Set(bought.map((i) => i.ingredient));
   const unitOf: Record<Kind, NonNullable<KitchenItem["unit"]>> = { weight: "g", volume: "ml", piece: "piece", clove: "clove", sprig: "sprig" };
-  const fresh = bought.map((i): KitchenItem => {
+  // Some of it is still the old food, so its date stays, unless it has passed (KIT-17).
+  const fresh = bought.map((i): KitchenItem => { const old = kitchen.items.find((k) => k.ingredient === i.ingredient && isAtHome(k)); return { ...merged(i), ...(old?.useBy && old.useBy >= today ? { useBy: old.useBy } : {}) }; });
+  function merged(i: ShoppingItem): KitchenItem {
     const old = kitchen.items.find((k) => k.ingredient === i.ingredient && isAtHome(k));
     const had = old && toAmount(old.quantity, old.unit);
     if (had?.kind === "weight" && !kitchen.staples.includes(i.ingredient)) {
@@ -244,7 +246,7 @@ export function moveTickedToKitchen(state: ShoppingState, l: ShoppingList, kitch
     // Whole pieces are bought, and rounding is always up so that a bought item cannot look short.
     const bit = i.toBuy.kind === "weight" || i.toBuy.kind === "volume" ? 100 : 1;
     return { ingredient: i.ingredient, quantity: (had?.value ?? 0) + Math.ceil(i.toBuy.value * bit) / bit, unit: unitOf[i.toBuy.kind] };
-  });
+  }
   const known = new Set(fresh.filter((i) => i.quantity !== undefined).map((i) => i.ingredient));
   return {
     state: {

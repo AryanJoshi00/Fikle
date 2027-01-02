@@ -12,6 +12,9 @@ import { allergyNotice, allowedSubstitutes, allowedVideos, assess, equipmentNote
 import { fitsDiet } from "../domain/search.ts";
 import { MAX_SERVINGS, scaleAmount } from "../domain/servings.ts";
 import { CUISINE_WORD, EQUIPMENT_NAME, NUTRITION_LABEL, SPICE_NAME } from "../domain/vocabulary.ts";
+import { closest } from "../domain/similar.ts";
+import { aheadLabel, minutesText, totalMinutes, waitText } from "../domain/timing.ts";
+import { cookTwice } from "../domain/leftovers.ts";
 import { hasArt } from "../art/list.ts";
 import type { AheadCard } from "../ui/start-ahead.tsx";
 import type { Me } from "./app.ts";
@@ -19,10 +22,7 @@ import type { OnList } from "./service.ts";
 
 /** Turns recipes into exactly what a screen shows. Nothing else is sent to the browser. */
 
-export const minutesText = (m: number): string => {
-  const h = Math.floor(m / 60), rest = m % 60;
-  return [h && `${h} hr`, (rest || !h) && `${rest} min`].filter(Boolean).join(" ");
-};
+export { minutesText };
 const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 export const cuisineName = (r: Recipe) => CUISINE_WORD[cuisineKey(r)];
 
@@ -37,7 +37,7 @@ export function tagsFor(r: Recipe, m: Me): string[] {
 
 export interface Card {
   id: string; name: string; time: string; cuisine: string; tags: string[]; saved: boolean; draft: boolean;
-  photo: PhotoView | null; /** Shown while there is no photo. */ art: string; reason?: string; note?: string; planMeal: string;
+  photo: PhotoView | null; /** Shown while there is no photo. */ art: string; reason?: string; note?: string; planMeal: string; /** "Soak 8 hr or overnight": only when it can't be made right away (RCP-14). */ ahead?: string;
   /** Other dishes that make a meal with it (RCP-13). */ goesWith: { id: string; name: string }[];
 }
 export interface PhotoView { src: string; small: string; alt: string }
@@ -53,13 +53,14 @@ export function goesWith(r: Recipe, m: Me): Recipe[] {
   if (!ok) offered.set(m.d, ok = new Set(suggestible(m.d.person, m.x.catalogue, "plan_suggestions").map((o) => o.id)));
   return pairings(r, m.x.catalogue.recipes).filter((o) => ok.has(o.id)).slice(0, 6);
 }
+const LEFTOVER_WORD: Record<Recipe["leaves"][number], string> = { cooked_rice: "plain rice", cooked_dal: "plain dal", cooked_chickpeas: "boiled chickpeas", cooked_beans: "boiled beans", cooked_vegetables: "vegetables", boiled_potato: "boiled potatoes", flatbread: "rotis", cooked_chicken: "chicken" };
 /** HOM-07. The time includes any soaking, so nobody is caught out. */
 export function card(r: Recipe, m: Me, more: { reason?: string | undefined; note?: string | undefined } = {}): Card {
-  const wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";
+  const ahead = aheadLabel(r), wait = r.minutes.waiting ? ` + ${minutesText(r.minutes.waiting)} waiting` : "";
   return {
     id: r.id, name: r.name, time: minutesText(r.minutes.prep + r.minutes.cook) + wait, cuisine: cuisineName(r), tags: tagsFor(r, m).slice(0, 2),
     saved: m.d.person.activity.saved.includes(r.id), draft: r.status === "draft", photo: photoOf(r), art: artOf(r.id), planMeal: r.meals[0]!, goesWith: goesWith(r, m).map((o) => ({ id: o.id, name: o.name })),
-    ...(more.reason ? { reason: more.reason } : {}), ...(more.note ? { note: more.note } : {}),
+    ...(ahead ? { ahead } : {}), ...(more.reason ? { reason: more.reason } : {}), ...(more.note ? { note: more.note } : {}),
   };
 }
 export const rankedCard = (x: Ranked & { note?: string }, m: Me) => card(x.recipe, m, { reason: x.reason, note: x.note });
@@ -78,6 +79,23 @@ export function matchCard(x: Ranked, m: Me, onList: OnList): MatchCard {
     needMore: x.match.mayNeedMore.map((id) => `You may need more ${lower(m, id)}`),
   };
 }
+
+/** One dish to swipe on (NOW-02). */
+export interface SwipeCard extends Card { prep: string; cook: string; waiting?: string; total: string; have: number; missing: string[]; diet: string; nutrition?: string; /** What to show next after "Something similar". */ similar: string[] }
+export function swipeCards(xs: readonly Ranked[], m: Me): SwipeCard[] {
+  const all = xs.map((x) => x.recipe);
+  return xs.map((x) => {
+    const r = x.recipe, n = estimateNutrition(r, m.x.catalogue.nutrition);
+    return {
+      ...card(r, m, { reason: x.reason }), prep: minutesText(r.minutes.prep), cook: minutesText(r.minutes.cook), ...(r.minutes.waiting ? { waiting: minutesText(r.minutes.waiting) } : {}), total: minutesText(totalMinutes(r)),
+      have: x.match.have.length, missing: x.match.missing.map((id) => lower(m, id)), diet: dietTag(r, m), similar: closest(r, all),
+      ...(n.reliable ? { nutrition: `About ${n.perServing.calories} kcal and ${n.perServing.protein} g protein a serving` } : {}),
+    };
+  });
+}
+/** RCP-13: what each dish brings to the plate. */
+const PART: Record<Recipe["dishType"], string> = { main: "For the main dish", side: "On the side", bread_or_rice: "For rice or bread", breakfast: "To eat with it", snack: "To nibble", dessert: "Something sweet" };
+const listed = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 
 /** HOM-11 */
 export const aheadCards = (m: Me): AheadCard[] => startAhead(m.d.plan, m.x.clock, m.d.started, m.d.person.safety, m.x.catalogue).map((a) => ({
@@ -122,7 +140,12 @@ export function recipeView(id: string, m: Me, onList: ReadonlySet<string>) {
     nutrition: { values: n.perServing, reliable: n.reliable, notCounted: n.notCounted.map((i) => lower(m, i)) },
     rating: person.activity.ratings[id] ?? null, neverRecommend: person.activity.neverRecommend.includes(id),
     plannedToday: plan.some((p) => p.recipeId === id && p.date === clock.day && !p.cooked),
-    myNote: m.d.recipeNotes[id] ?? "", pairs: goesWith(r, m).map((o) => card(o, m)),
+    waits: r.waits.map(waitText),
+    myNote: m.d.recipeNotes[id] ?? "", pairs: goesWith(r, m).map((o) => card(o, m, { reason: PART[o.dishType] })),
+    twice: cookTwice(r, person, c).map((t) => ({
+      id: t.recipe.id, name: t.recipe.name, picture: pictureOf(t.recipe),
+      why: t.extra ? `Make extra ${LEFTOVER_WORD[t.extra.food]} now. ${t.extra.how}` : `Also uses ${listed(t.shares.map((i) => lower(m, i)))}, so you can buy or prepare it once.`,
+    })),
   };
 }
 

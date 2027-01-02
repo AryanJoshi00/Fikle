@@ -13,6 +13,10 @@ servings: 4
 yield: "About 16 small patties"
 minutes: { prep: 35, cook: 20, waiting: 750 }
 startAhead: "Soak the dried chickpeas"
+waits:
+  - { kind: soak, what: "the chickpeas", minutes: 720, overnight: true }
+  - { kind: chill, what: "the falafel mix", minutes: 30 }
+moods: [crunchy]
 difficulty: medium
 spice: mild
 equipment:

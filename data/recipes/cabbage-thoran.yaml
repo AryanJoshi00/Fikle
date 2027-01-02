@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: cabbage
 servings: 4
 minutes: { prep: 15, cook: 15, waiting: 0 }
+moods: [light, crunchy]
 difficulty: easy
 spice: mild
 equipment:

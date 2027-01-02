@@ -11,6 +11,7 @@ style: adventurous
 mainIngredient: mushroom
 servings: 4
 minutes: { prep: 15, cook: 45, waiting: 0 }
+moods: [comfort, indulgent]
 difficulty: medium
 spice: none
 equipment:

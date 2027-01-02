@@ -11,6 +11,10 @@ style: adventurous
 mainIngredient: glutinous-rice
 servings: 4
 minutes: { prep: 15, cook: 35, waiting: 75 }
+waits:
+  - { kind: soak, what: "the sticky rice", minutes: 60, overnight: true, fridge: overnight }
+  - { kind: rest, what: "the rice in coconut milk", minutes: 15 }
+moods: [indulgent]
 difficulty: medium
 spice: none
 equipment:

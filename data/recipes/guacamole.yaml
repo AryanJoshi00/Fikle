@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: avocado
 servings: 4
 minutes: { prep: 10, cook: 0, waiting: 0 }
+moods: [light, tangy]
 difficulty: easy
 spice: medium
 equipment: []

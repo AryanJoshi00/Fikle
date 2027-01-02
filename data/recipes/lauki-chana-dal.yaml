@@ -13,6 +13,9 @@ mainIngredient: bottle-gourd
 servings: 3
 minutes: { prep: 15, cook: 55, waiting: 180 }
 startAhead: "Soak the chana dal"
+waits:
+  - { kind: soak, what: "the chana dal", minutes: 180 }
+moods: [comfort, light]
 difficulty: easy
 spice: mild
 equipment:

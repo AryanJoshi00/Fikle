@@ -56,7 +56,10 @@ try {
   await page.locator("main").getByRole("button", { name: /^Paneer/ }).first().click(); await shot("K4", "Edit ingredient", false); await closeSheet();
   await go("/kitchen/matches"); await shot("K5", "What you can make"); await go("/kitchen/quick?with=besan,curd"); await shot("K6", "One-time ingredient search");
 
-  await go("/"); await shot("H1", "Home"); await tap(/^More for/); await shot("H2", "Recipe options", false); await tap(/^Not now/); await shot("H2", "Not now", false); await closeSheet();
+  await go("/"); await shot("H1", "Home"); await tap(/^More for/); await shot("H2", "Recipe options", false); await closeSheet();
+  await go("/now"); await shot("N1", "Which meal"); await go("/now?meal=dinner"); await shot("N2", "What to use"); await go("/now?meal=dinner&use=any"); await shot("N3", "One dish at a time", false); await tap("Not this"); await page.waitForTimeout(400); await shot("N3", "Why not", false); await tap("Like"); await page.waitForTimeout(400); await shot("N3", "Liked", false);
+  await go("/now?meal=breakfast&use=have"); await shot("N3", "From my kitchen", false); await go("/recipe/paneer-bhurji/similar"); await shot("R8", "Something similar"); await go("/kitchen/leftovers?with=cooked_rice,cooked_vegetables"); await shot("K7", "Use my leftovers");
+  await go("/kitchen"); await page.waitForLoadState("networkidle"); await page.locator("main").getByRole("button", { name: /^Paneer/ }).first().click(); await page.getByLabel("Use by").fill(today); await tap("Save"); await page.getByRole("dialog").waitFor({ state: "detached" }).catch(() => {}); await go("/kitchen"); await shot("K1", "My kitchen, something to use soon");
   await go("/discover"); await shot("D1", "Discover"); await go("/discover/search?q=dal"); await shot("D2", "Search in progress", false); await go("/discover?q=dal"); await shot("D3", "Results"); await go("/discover?q=zzzz"); await shot("D3", "No results");
   await go("/discover"); await page.waitForLoadState("networkidle"); await tap("Filters"); await page.getByRole("button", { name: /^Show \d+/ }).waitFor(); await shot("D4", "Filters", false); await closeSheet(); await go("/discover/surprise"); await page.waitForURL(/pick/); await shot("D5", "Surprise me");
 
@@ -70,6 +73,8 @@ try {
   for (const [q, m] of [["paneer", "lunch"], ["dal", "dinner"], ["sabzi", "dinner"]] as const) { await go(`/plan/choose?date=${today}&meal=${m}&tab=search&q=${q}`); await page.waitForLoadState("networkidle"); await tap(/^Add to/); await page.waitForURL(/week=/); }
   await go(`/plan/cook?date=${today}&meal=dinner`); await shot("P6", "Cook a meal together");
   await go(`/plan/choose?date=${today}&meal=dinner`); await shot("P2", "Choose a recipe"); await go("/plan"); await shot("P1", "Weekly plan"); await page.locator("[data-today] li button").first().click(); await shot("P3", "Planned dish options", false); await closeSheet();
+  await go("/plan/week"); await shot("P7", "Plan my week"); await page.waitForLoadState("networkidle"); await pick("Next week"); await tap("Suggest my meals"); await page.waitForURL(/plan\?week=/); await shot("P1", "Weekly plan, suggested"); await go("/"); await shot("H1", "Home, later on");
+  await go("/recipe/rajma-chawal"); await shot("R1", "Recipe that needs soaking");
   await go("/plan/shopping"); await page.waitForLoadState("networkidle"); await page.locator("main li").getByRole("checkbox").first().check(); await shot("P4", "Shopping list"); await tap("Add an item"); await shot("P5", "Add shopping item", false); await closeSheet();
   for (const r of ["palak-paneer", "gujarati-dal"]) { await go(`/recipe/${r}`); await page.waitForLoadState("networkidle"); await tap(/^Save /); await page.waitForTimeout(400); }
   await go("/cookbook"); await shot("C1", "Cookbook"); await go("/cookbook/cooked"); await shot("C2", "Recipes you have cooked");

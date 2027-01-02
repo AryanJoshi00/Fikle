@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: makhana
 servings: 4
 minutes: { prep: 3, cook: 14, waiting: 0 }
+moods: [light, crunchy]
 difficulty: easy
 spice: mild
 equipment:

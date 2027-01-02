@@ -12,6 +12,11 @@ mainIngredient: chickpeas
 servings: 6
 minutes: { prep: 15, cook: 60, waiting: 480 }
 startAhead: "Soak the chickpeas"
+waits:
+  - { kind: soak, what: "the chickpeas", minutes: 480, overnight: true }
+moods: [tangy]
+usesLeftover:
+  - { food: cooked_chickpeas, how: "Start at step 4. Warm them in a little water first, so they blend smoothly." }
 difficulty: easy
 spice: none
 equipment:

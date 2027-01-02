@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: pasta
 servings: 4
 minutes: { prep: 5, cook: 30, waiting: 0 }
+moods: [comfort]
 difficulty: easy
 spice: medium
 equipment:

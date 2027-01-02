@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: poha
 servings: 4
 minutes: { prep: 15, cook: 15, waiting: 0 }
+moods: [light, tangy]
 difficulty: easy
 spice: mild
 equipment:

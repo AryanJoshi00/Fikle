@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: rohu
 servings: 4
 minutes: { prep: 20, cook: 35, waiting: 0 }
+moods: [comfort, light]
 difficulty: medium
 spice: medium
 equipment:

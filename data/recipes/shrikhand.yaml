@@ -12,7 +12,11 @@ style: everyday
 mainIngredient: curd
 servings: 4
 minutes: { prep: 20, cook: 0, waiting: 510 }
-startAhead: "Hang the curd to drain"
+startAhead: "Hang the curd to drain in the fridge"
+waits:
+  - { kind: drain, what: "the curd", minutes: 480, overnight: true, fridge: always }
+  - { kind: chill, what: "the shrikhand", minutes: 30, serving: true }
+moods: [tangy, indulgent]
 difficulty: easy
 spice: none
 equipment: []

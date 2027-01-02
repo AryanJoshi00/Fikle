@@ -13,6 +13,10 @@ mainIngredient: coconut
 servings: 6
 yield: "12 small ladoos"
 minutes: { prep: 10, cook: 20, waiting: 20 }
+waits:
+  - { kind: cool, what: "the mixture", minutes: 10 }
+  - { kind: cool, what: "the rolled ladoos", minutes: 10, serving: true }
+moods: [indulgent]
 difficulty: medium
 spice: none
 equipment:

@@ -5,7 +5,7 @@ import { dayOf, me } from "@/server/app";
 import { card, dateText } from "@/server/views";
 import { Top } from "@/ui/navigation";
 import { ButtonLink, Empty } from "@/ui/parts";
-import { cardRow, RecipeCard } from "@/ui/recipes";
+import { cardGrid, cardRow, RecipeCard } from "@/ui/recipes";
 
 export const metadata: Metadata = { title: "Recipes you’ve cooked" };
 const SAID = { loved: "You loved it", liked: "You liked it", okay: "You said okay", not_liked: "You didn’t like it" } as const;
@@ -21,7 +21,7 @@ export default async function Cooked() {
   return (
     <>
       <Top title="Recipes you’ve cooked" back="/cookbook" />
-      {cooked.length ? <><h2 className="sr-only">Cooked recipes</h2><ul className="mt-4 space-y-5">{cooked.map((c) => (c.blocked
+      {cooked.length ? <><h2 className="sr-only">Cooked recipes</h2><ul className={`mt-4 ${cardGrid}`}>{cooked.map((c) => (c.blocked
         ? <li key={c.id} className={cardRow}><Link prefetch={false} href={`/recipe/${c.id}`} className="font-semibold text-muted underline underline-offset-4">{c.name}</Link><p className="text-small">{c.note}. Unavailable: doesn’t fit your profile</p></li>
         : <li key={c.id} className={cardRow}><RecipeCard card={c.card} /></li>))}</ul></>
         : <Empty title="Nothing cooked yet" action={<ButtonLink href="/discover">Find something to cook</ButtonLink>}>Tap “I cooked this” on a recipe and it will be listed here.</Empty>}

@@ -37,6 +37,8 @@ export interface KitchenItem {
   quantity?: number;
   unit?: "g" | "kg" | "ml" | "l" | "tsp" | "tbsp" | "cup" | "piece" | "clove" | "sprig";
   finished?: boolean;
+  /** The use-by date this person typed in, e.g. "2027-01-04" (KIT-17). Never guessed. */
+  useBy?: string;
 }
 /** Finished items, and items with nothing left, are not at home. An unknown amount still counts. */
 export const isAtHome = (i: KitchenItem): boolean => !i.finished && (i.quantity === undefined || i.quantity > 0);
@@ -50,6 +52,9 @@ export interface Kitchen {
 }
 export const emptyKitchen = (): Kitchen => ({ items: [], staples: [], notes: [] });
 
+/** FBK-06. "passed" is a swipe with no reason given. The ones after "other" are older answers that are still understood. */
+export const NOT_NOW_REASONS = ["passed", "not_in_the_mood", "too_difficult", "already_made", "other", "too_long", "missing_ingredients"] as const;
+export type NotNowReason = (typeof NOT_NOW_REASONS)[number];
 export type Rating = "loved" | "liked" | "okay" | "not_liked";
 /** Times are milliseconds since 1970. */
 export interface Activity {
@@ -58,6 +63,8 @@ export interface Activity {
   tooSpicy: string[];
   neverRecommend: string[];
   notNow: Record<string, number>;
+  /** Why it was passed over (FBK-06). It decides how long the recipe rests. */
+  notNowReason?: Record<string, NotNowReason>;
   cooked: Record<string, number>;
   saved: string[];
   planned: string[];
@@ -70,7 +77,11 @@ export const newActivity = (): Activity => ({
 /** SET-05: keeps saved recipes and the plan. */
 export const resetLearning = (a: Activity): Activity => ({ ...newActivity(), saved: a.saved, planned: a.planned });
 
-export interface Person { safety: SafetyProfile; tastes: Tastes; kitchen: Kitchen; activity: Activity }
+export interface Person {
+  safety: SafetyProfile; tastes: Tastes; kitchen: Kitchen; activity: Activity;
+  /** What is true today (REC-10). Worked out from the clock by `withToday`, never stored. */
+  today?: { /** When the person’s day began. */ midnight?: number; /** At home and to be used within days. */ soon: readonly string[]; /** Eaten in the last days. */ lately: readonly string[] };
+}
 export interface Catalogue { recipes: readonly Recipe[]; ingredients: IngredientList; nutrition: NutritionTable }
 
 export const cuisineKey = (r: Recipe): CuisineKey => r.region ?? r.cuisine;

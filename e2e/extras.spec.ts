@@ -22,7 +22,7 @@ test("a whole meal: planned together, cooked together, and taken out of the kitc
   await expect(page.locator("main")).not.toContainText("Tick my spices"); await expect(page.locator("main")).toContainText("Cloves");
  
   // Planned in one go from the recipe, and Undo takes all of it back.
-  await open(page, "/recipe/dal-tadka"); await expect(page.getByRole("region", { name: "Goes well with" }).getByRole("link", { name: "Matar Pulao" })).toBeVisible(); await tidy(page, "recipe");
+  await open(page, "/recipe/dal-tadka"); await expect(page.getByRole("region", { name: "Complete your meal" }).getByRole("link", { name: "Matar Pulao" })).toBeVisible(); await tidy(page, "recipe");
   const plan = async () => { await page.getByRole("button", { name: "Add to plan" }).click(); await choose(page, "Dinner"); await choose(page, "Matar Pulao"); await tidy(page, "plan a meal"); await d.getByRole("button", { name: "Add to plan" }).click(); await says(page, "2 dishes added to dinner"); };
   await plan(); await page.getByRole("button", { name: "Undo" }).click(); await says(page, "Undone"); await open(page, "/plan"); await expect(page.getByRole("link", { name: /^Cook together/ })).toHaveCount(0);
   await open(page, "/recipe/dal-tadka"); await plan();

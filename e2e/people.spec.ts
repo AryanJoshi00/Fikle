@@ -157,10 +157,10 @@ test("6. recipe: servings, substitutes, cooking, rating and what was used up", a
   await onboard(page, "tester6");
   await page.goto("/kitchen/staples"); await choose(page, "Onion"); await page.getByRole("button", { name: "Continue to my kitchen" }).click(); await expect(page).toHaveURL(/kitchen$/);
   await page.goto("/recipe/chole");
-  await expect(page.locator("main")).toContainText("Draft recipe."); await expect(page.locator("li").filter({ hasText: "Chickpeas" }).first()).toContainText("½ cup");
+  await expect(page.locator("main")).toContainText("Draft recipe."); await expect(page.locator("li").filter({ hasText: /Chickpeas/ }).first()).toContainText("½ cup");
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "More servings" }).click();
-  await expect(page.locator("li").filter({ hasText: "Chickpeas" }).first()).toContainText("2 cups"); await expect(page.locator("main")).toContainText("Larger batches"); // RCP-05, RCP-07
-  await page.getByRole("button", { name: "Add Chickpeas to shopping list" }).click(); await says(page, /Chickpeas added/); await expect(page.locator("li").filter({ hasText: "Chickpeas" }).first()).toContainText("On your list");
+  await expect(page.locator("li").filter({ hasText: /Chickpeas/ }).first()).toContainText("2 cups"); await expect(page.locator("main")).toContainText("Larger batches"); // RCP-05, RCP-07
+  await page.getByRole("button", { name: "Add Chickpeas to shopping list" }).click(); await says(page, /Chickpeas added/); await expect(page.locator("li").filter({ hasText: /Chickpeas/ }).first()).toContainText("On your list");
   await expect(page.locator("li").filter({ hasText: "2 cups" }).first()).toBeVisible(); // the chosen servings survive the save
   await page.getByRole("button", { name: "I cooked this" }).click();
   const d = page.getByRole("dialog"); await expect(d).toContainText("Marked as cooked."); await d.getByRole("button", { name: "Undo" }).click(); await says(page, "Undone");
@@ -191,8 +191,8 @@ test("7. plan and shopping: four dishes, moving, replacing, undo, ticking and bu
   const before = await order();
   await dinner.getByRole("button", { name: /Lemon Rice/ }).click(); await d.getByRole("button", { name: "More servings" }).click(); await d.getByRole("button", { name: "Save servings" }).click(); await expect(dinner.getByRole("button", { name: /Lemon Rice/ })).toContainText("Serves 3"); await expect(dinner.getByRole("button", { name: /Dal Tadka/ })).toContainText("Serves 2"); // PLN-06
   await dinner.getByRole("button", { name: /Lemon Rice/ }).click(); await d.getByRole("button", { name: "Remove" }).click(); await expect(dinner.getByRole("button", { name: /Lemon Rice/ })).toHaveCount(0); await undo(page); await expect.poll(order).toEqual(before); // back in its place
-  await dinner.getByRole("button", { name: /Punjabi Chole/ }).click(); await d.getByRole("button", { name: "Move to…" }).click(); await d.getByLabel("Day").selectOption({ index: 1 }); await choose(page, "Lunch"); await d.getByRole("button", { name: "Move", exact: true }).click(); await says(page, /Moved to lunch, Tomorrow/); expect(await order()).toHaveLength(3);
-  await dinner.getByRole("button", { name: /Bhindi/ }).click(); await d.getByRole("link", { name: "Replace" }).click(); await page.getByRole("button", { name: /^Use this instead/ }).first().click(); await expect(page).toHaveURL(/\/plan(\?week=.*)?$/); await expect(dinner.getByRole("button", { name: /Bhindi/ })).toHaveCount(0); await expect.poll(async () => (await order()).length).toBe(3);
+  await dinner.getByRole("button", { name: /Punjabi Chole/ }).click(); await d.getByRole("button", { name: "Move to…" }).click(); await d.getByLabel("Day").selectOption({ index: 1 }); await choose(page, "Lunch"); await d.getByRole("button", { name: "Move", exact: true }).click(); await says(page, /Moved to lunch, Tomorrow/); await expect.poll(async () => (await order()).length).toBe(3);
+  await dinner.getByRole("button", { name: /Bhindi/ }).click(); await d.getByRole("link", { name: "Choose a replacement" }).click(); await page.getByRole("button", { name: /^Use this instead/ }).first().click(); await expect(page).toHaveURL(/\/plan(\?week=.*)?$/); await expect(dinner.getByRole("button", { name: /Bhindi/ })).toHaveCount(0); await expect.poll(async () => (await order()).length).toBe(3);
   await page.getByRole("link", { name: "Shopping list" }).click();
   const m = page.locator("main"), row = (n: RegExp) => page.locator("main li").filter({ hasText: n }).first(); await expect(row(/Toor dal/)).toContainText("For");
   await row(/Toor dal/).getByRole("checkbox").check(); await page.waitForLoadState("networkidle"); await page.reload(); await expect(row(/Toor dal/).getByRole("checkbox")).toBeChecked();
@@ -217,9 +217,9 @@ test("8. Home, hiding, tabs, Back, settings and feedback", async ({ page }) => {
   const all = await listed(page); expect(all.length).toBe(new Set(all).size);
   await page.getByRole("button", { name: `More for ${lead}` }).click(); const d = page.getByRole("dialog");
   await page.goBack(); await expect(d).toBeHidden(); await expect(page).toHaveURL(/:\d+\/$/);
-  await page.getByRole("button", { name: `More for ${lead}` }).click(); await d.getByRole("button", { name: /^Not now/ }).click(); await choose(page, "Too long"); await d.getByRole("button", { name: "Hide for 7 days" }).click();
+  await page.getByRole("button", { name: `More for ${lead}` }).click(); await d.getByRole("button", { name: /^Too complicated/ }).click();
   await expect(page.getByRole("button", { name: `More for ${lead}` })).toHaveCount(0); await undo(page); await expect(page.getByRole("button", { name: `More for ${lead}` })).toBeVisible();
-  await page.getByRole("button", { name: `More for ${lead}` }).click(); await d.getByRole("button", { name: /^Never recommend/ }).click(); await expect(page.getByRole("button", { name: `More for ${lead}` })).toHaveCount(0);
+  await page.getByRole("button", { name: `More for ${lead}` }).click(); await d.getByRole("button", { name: /^Don’t like this dish/ }).click(); await expect(page.getByRole("button", { name: `More for ${lead}` })).toHaveCount(0);
   await page.goto("/discover?sort=az"); await expect(page.getByRole("article").filter({ hasText: lead })).toContainText("Hidden by you");
   await page.goto("/profile/hidden"); await page.getByRole("button", { name: `Show again: ${lead}` }).click(); await expect(page.getByText("No hidden recipes")).toBeVisible();
   // NAV-01 and NAV-02
@@ -285,7 +285,7 @@ test("11. Back always leads somewhere sensible, however the page was reached", a
   await page.locator(`a[href="#day-${today}"]`).click(); await expect(page.locator(`#day-${today}`)).toBeInViewport(); expect(await page.evaluate(() => history.length)).toBe(before);
   // Adding a dish returns to the plan it was opened from, and the finished chooser is not waiting behind Back.
   await page.locator("[data-today]").getByRole("link", { name: /Add to dinner/ }).click(); await page.waitForURL(/choose/); await page.getByRole("link", { name: "Search", exact: true }).click(); await page.waitForURL(/tab=search/);
-  await page.getByRole("searchbox").fill("panner"); await page.getByRole("button", { name: "Search", exact: true }).click(); await expect(page.getByText(/^\d+ recipes?/)).toBeVisible();
+  await page.getByRole("searchbox").fill("panner"); await page.getByRole("button", { name: "Search", exact: true }).click(); await page.waitForURL(/panner/); await expect(page.getByText(/^\d+ recipes?/)).toBeVisible();
   await page.getByRole("button", { name: /^Add to dinner: / }).first().click(); await expect(page).toHaveURL(/\/plan(\?week=.*)?$/); await expect(page.locator("[data-today]").getByRole("button", { name: /Paneer/ })).toBeVisible(); await expect(page.locator("[data-today]")).toBeInViewport();
   // Saving a profile answer does the same.
   await page.goto("/profile"); await page.locator('a[href="/profile/edit/never"]').click(); await page.waitForURL(/edit/); await choose(page, "Alcohol"); await page.getByRole("button", { name: "Save", exact: true }).click(); await page.getByRole("button", { name: "Save change" }).click(); await expect(page).toHaveURL(/\/profile$/); await expect(page.locator("main")).toContainText("Alcohol");

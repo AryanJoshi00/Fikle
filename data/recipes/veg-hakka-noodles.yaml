@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: eggless-noodles
 servings: 3
 minutes: { prep: 20, cook: 15, waiting: 0 }
+moods: [comfort]
 difficulty: easy
 spice: medium
 equipment:

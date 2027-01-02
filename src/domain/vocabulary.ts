@@ -96,6 +96,22 @@ export const SPICES = ["none", "mild", "medium", "hot"] as const;
 export type Spice = (typeof SPICES)[number];
 export const SPICE_NAME: Record<Spice, string> = { none: "Not spicy", mild: "Mild", medium: "Medium", hot: "Hot" };
 export const STYLES = ["everyday", "adventurous"] as const;
+/** What someone feels like eating (DIS-13). "spicy" and "sweet" are worked out from the recipe, the rest are written in it. */
+export const WRITTEN_MOODS = ["comfort", "light", "cheesy", "crunchy", "tangy", "indulgent"] as const;
+export const MOODS = ["comfort", "spicy", "light", "cheesy", "crunchy", "tangy", "indulgent", "sweet"] as const;
+export type Mood = (typeof MOODS)[number];
+export const MOOD_NAME: Record<Mood, string> = {
+  comfort: "Comfort food", spicy: "Something spicy", light: "Something light", cheesy: "Something cheesy", crunchy: "Something crunchy",
+  tangy: "Something tangy", indulgent: "Something indulgent", sweet: "Something sweet",
+};
+/** How much time a dish really takes, waiting included (DIS-14). */
+export const TIMES = ["under_15", "under_30", "under_60", "ahead", "overnight", "morning", "slow"] as const;
+export type Time = (typeof TIMES)[number];
+export const TIME_NAME: Record<Time, string> = {
+  under_15: "Under 15 minutes", under_30: "Under 30 minutes", under_60: "Under an hour", ahead: "Requires advance preparation", overnight: "Overnight preparation",
+  morning: "Prepare in the morning, eat later", slow: "Slow cooking",
+};
+export const WAITS = ["soak", "marinate", "chill", "rest", "cool", "drain", "ferment"] as const;
 export const NUTRITION_TAGS = ["high_protein", "high_fibre", "lower_calorie", "lower_carbohydrate", "balanced"] as const;
 export type NutritionTag = (typeof NUTRITION_TAGS)[number];
 export const NUTRITION_LABEL: Record<NutritionTag, string> = {

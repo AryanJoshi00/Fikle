@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { addMissingAction, cookedAction, neverRecommendAction, noteOnRecipeAction, rateAction, undoCookedAction, undoUsedAction, usedAction } from "@/actions/food";
 import type { UsedView } from "@/domain/using";
@@ -7,7 +8,7 @@ import { useMessages, useRun } from "@/ui/messages";
 import { BackButton } from "@/ui/navigation";
 import { Icon } from "@/ui/icons";
 import { Button, ButtonLink, Choice, Choices, DietTag, Field, FieldError, input, Notice, Photo, Row, Section, Tag, textLink } from "@/ui/parts";
-import { AddToPlan, CardStrip, SaveButton } from "@/ui/recipes";
+import { AddToPlan, CardStrip, MoreButton, SaveButton } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 import { Servings } from "@/ui/stepper";
 
@@ -90,8 +91,8 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
   const title = open?.kind === "plan" ? `Plan ${v.name}` : open?.kind === "swap" ? `Instead of ${open.line.name.toLowerCase()}` : open?.kind === "used" ? "What did you use?" : open?.kind === "note" ? `Note on ${v.name}` : `Rate ${v.name}`;
   return (
     <>
-      <div className="relative -mx-4"><Photo of={v} eager className="aspect-[10/9] w-full" />
-        <div className="absolute inset-x-3 top-3 flex justify-between"><span className="rounded-round bg-surface shadow-float"><BackButton fallback="/" /></span><span className="rounded-round bg-surface text-accent shadow-float"><SaveButton id={v.id} name={v.name} saved={v.saved} /></span></div></div>
+      <div className="relative -mx-4"><Photo of={v} eager className="aspect-[10/9] w-full lg:aspect-[2/1]" />
+        <div className="absolute inset-x-3 top-3 flex justify-between"><span className="rounded-round bg-surface shadow-float"><BackButton fallback="/" /></span><span className="flex gap-2 text-accent"><SaveButton id={v.id} name={v.name} saved={v.saved} className="bg-surface shadow-float" /><MoreButton card={v} className="bg-surface shadow-float" /></span></div></div>
       <div className="relative -mx-4 -mt-7 rounded-t-sheet bg-surface px-4 pt-6">
         <p className="font-semibold text-accent">{v.region}</p>
         <h1 className="mt-1 text-display font-semibold">{v.name}</h1>
@@ -106,8 +107,12 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
         {v.myNote && <Notice icon="cookbook"><p className="font-semibold">Your note</p><p className="wrap-anywhere whitespace-pre-line">{v.myNote}</p><button type="button" aria-haspopup="dialog" className={textLink} onClick={() => setOpen({ kind: "note" })}>Change note</button></Notice>}
       </div>
       <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-x-3 gap-y-4 border-y border-line py-5">
-        {([["Prep", v.prep], ["Cook", v.cook], ...(v.waiting ? [["Soak or rest", v.waiting]] : []), ["Total", v.total], ["Difficulty", v.difficulty], ["Spice", v.spice]] as [string, string][]).map(([k, t]) => <div key={k}><dt className="text-small text-muted">{k}</dt><dd className="font-semibold">{t}{k === "Spice" && HEAT[t] && <span aria-hidden="true" className="ml-1 inline-flex align-middle text-danger">{Array.from({ length: HEAT[t] }, (_, i) => <Icon key={i} name="chilli" filled className="-mr-1 size-4" />)}</span>}</dd></div>)}
+        {([["Prep", v.prep], ["Cook", v.cook], ...(v.waiting ? [["Waiting", v.waiting]] : []), ["Total", v.total], ["Difficulty", v.difficulty], ["Spice", v.spice]] as [string, string][]).map(([k, t]) => <div key={k}><dt className="text-small text-muted">{k}</dt><dd className="font-semibold">{t}{k === "Spice" && HEAT[t] && <span aria-hidden="true" className="ml-1 inline-flex align-middle text-danger">{Array.from({ length: HEAT[t] }, (_, i) => <Icon key={i} name="chilli" filled className="-mr-1 size-4" />)}</span>}</dd></div>)}
       </dl>
+
+      {v.waits.length > 0 && <div className="mt-4">{v.ahead
+        ? <Notice icon="clock"><p className="font-semibold">Start this ahead</p><ul className="space-y-1">{v.waits.map((w) => <li key={w}>{w}.</li>)}</ul></Notice>
+        : <p className="text-small text-muted">The waiting: {v.waits.map((w, i) => (i ? w[0]!.toLowerCase() + w.slice(1) : w)).join(", then ")}.</p>}</div>}
 
       <Section title="Ingredients">
         <div className="rounded-card bg-soft py-2 pr-2 pl-4"><Servings value={n} onChange={setN} /></div>
@@ -126,8 +131,13 @@ export function RecipeScreen({ v }: { v: RecipeView }) {
 
       <Section title="Equipment"><ul className="list-disc space-y-1 pl-5 marker:text-accent">{v.equipment.map((e) => <li key={e.name}>{e.name}{e.alternative && <span className="block text-muted">Without it: {e.alternative}</span>}</li>)}{v.utensils.map((u) => <li key={u}>{u}</li>)}</ul></Section>
       <Section title="Method"><ButtonLink look="haldi" wide prefetch={false} href={`/recipe/${v.id}/cook?serves=${n}`}>Cook step by step</ButtonLink><ol className="mt-5 space-y-5">{v.method.map((s, i) => <li key={i} className="flex gap-3"><span aria-hidden="true" className="w-8 shrink-0 text-heading font-semibold text-accent">{i + 1}</span><p className="min-w-0 flex-1 pt-1">{s}</p></li>)}</ol></Section>
-      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["How to serve", v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
-      {v.pairs.length > 0 && <Section title="Goes well with"><CardStrip cards={v.pairs} /></Section>}
+      {v.pairs.length > 0 && <Section title="Complete your meal">
+        <CardStrip cards={v.pairs} />
+        {v.serveWith.length > 0 && <p className="mt-3 text-muted">Also good with it: {v.serveWith.map((s) => s[0]!.toLowerCase() + s.slice(1)).join(", ")}.</p>}
+        <Button look="second" wide icon="plan" className="mt-3" aria-haspopup="dialog" onClick={() => setOpen({ kind: "plan" })}>Plan a whole meal</Button></Section>}
+      {v.twice.length > 0 && <Section title="Cook once, eat twice"><ul>{v.twice.map((t) => (
+        <li key={t.id} className="border-b border-line last:border-0"><Link href={`/recipe/${t.id}`} prefetch={false} className="flex items-start gap-3 py-3"><Photo of={t.picture} zoom width="3.5rem" className="size-14 rounded-round" /><span className="min-w-0 flex-1"><span className="block font-semibold">{t.name}</span><span className="block text-small">{t.why}</span></span></Link></li>))}</ul></Section>}
+      {([["Tips", v.tips], ["Storage", [v.storage]], ["Variations", v.variations], ["How to serve", v.pairs.length ? [] : v.serveWith]] as [string, string[]][]).filter(([, xs]) => xs.length).map(([t, xs]) => <Section key={t} title={t}><ul className="list-disc space-y-1.5 pl-5 marker:text-accent">{xs.map((s) => <li key={s}>{s}</li>)}</ul></Section>)}
       {v.videos.length > 0 && <Section title="Videos"><ul className="space-y-2">{v.videos.map((x) => <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer" className="block rounded-card bg-soft p-4"><span className="font-semibold underline underline-offset-4">{x.title}</span><span className="block text-small text-muted">External video on YouTube · {x.channel} · {x.language}</span>{x.note && <span className="block text-small">{x.note}</span>}</a></li>)}</ul></Section>}
       <Section title="Nutrition per serving (estimate)">
         <dl className="divide-y divide-line">{([["Calories", `${v.nutrition.values.calories} kcal`], ["Protein", `${v.nutrition.values.protein} g`], ["Carbohydrate", `${v.nutrition.values.carbohydrate} g`], ["Fat", `${v.nutrition.values.fat} g`], ["Fibre", `${v.nutrition.values.fibre} g`]] as const).map(([k, t]) => <div key={k} className="flex flex-wrap justify-between py-2"><dt>{k}</dt><dd className="font-semibold">{t}</dd></div>)}</dl>

@@ -3,10 +3,12 @@ import * as z from "zod";
 import { startedKey } from "../domain/ahead.ts";
 import { addDays, weekStart } from "../domain/dates.ts";
 import type { Clock } from "../domain/home.ts";
-import { amountSchema, kitchenItemSchema, KITCHEN_UNITS, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, useUp, type KitchenAmount } from "../domain/kitchen.ts";
+import { amountSchema, kitchenItemSchema, KITCHEN_UNITS, removeItem, removeNote, restoreItem, setAmount, setFinished, setStaples, setUseBy, useUp, type KitchenAmount } from "../domain/kitchen.ts";
 import { answer, finish, OPTIONAL_STEPS, SAFETY_STEPS, toDraft, type Draft, type Step } from "../domain/onboarding.ts";
-import { addToKitchen, type Catalogue, type Kitchen, type KitchenItem, type Rating, type Tastes } from "../domain/person.ts";
-import { addDishes, leftToCook, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type Removal } from "../domain/plan.ts";
+import { addToKitchen, isAtHome, NOT_NOW_REASONS, type NotNowReason, type Catalogue, type Kitchen, type KitchenItem, type Rating, type Tastes } from "../domain/person.ts";
+import { addDishes, keepDish, leftToCook, markCooked, moveDish, PlanError, profileChangeImpact, removeDish, repeatWeek, replaceDish, setServings, undoRemove, WEEKS_EITHER_SIDE, type Plan, type PlannedDish, type Removal } from "../domain/plan.ts";
+import type { NowMeal } from "../domain/now.ts";
+import { wasPassed, withToday } from "../domain/ranking.ts";
 import type { Recipe } from "../domain/recipe.ts";
 import { assess } from "../domain/safety.ts";
 import { checkServings } from "../domain/servings.ts";
@@ -15,6 +17,7 @@ import {
 } from "../domain/shopping.ts";
 import { takeUsed, whatWasUsed, type UsedView } from "../domain/using.ts";
 import type { Meal } from "../domain/vocabulary.ts";
+import { fillWeek, slotsFor, tryAnother, tryOthers, type Changed } from "../domain/week.ts";
 import { asAccount, type Db, type Query } from "./db.ts";
 import { load, loadDraft, loadEarlierShopping, loadShopping, lock, record, saveDraft, saveFeedback, saveKitchen, savePlan, saveProfile, saveRecipeNote, saveShopping, saveStarted, type EventKind, type Loaded } from "./store.ts";
 
@@ -101,10 +104,11 @@ export const resetLearning = (x: Ctx) => change(x, async (q) => {
 
 // ---- Recipes ----
 export const saveRecipe = (x: Ctx, id: string, saved: boolean) => changeLoaded(x, async (q, d) => {
-  if (!saved) { await q("delete from fickle.saved_recipes where account_id = fickle.me() and recipe_id = $1", [id]); return; }
+  if (!saved) { await q("delete from fickle.saved_recipes where account_id = fickle.me() and recipe_id = $1", [id]); return false; }
   usable(x, d, id);
   const added = await q("insert into fickle.saved_recipes (account_id, recipe_id, saved_at) values (fickle.me(), $1, to_timestamp($2::float8 / 1000)) on conflict do nothing returning 1 as done", [id, x.clock.now]);
   if (added.length) await record(q, "saved", { recipeId: id, at: x.clock.now });
+  return added.length > 0;
 });
 /** CKB-02: undo keeps the recipe's old place in the list, even if it is unavailable now. */
 export const unsaveRecipe = (x: Ctx, id: string) => change(x, async (q) => {
@@ -116,14 +120,17 @@ export const restoreSaved = (x: Ctx, id: string, at: number) => change(x, async 
   await q("insert into fickle.saved_recipes (account_id, recipe_id, saved_at) values (fickle.me(), $1, to_timestamp($2::float8 / 1000)) on conflict do nothing", [id, Math.min(at, x.clock.now)]);
 });
 
-export const NOT_NOW_REASONS = ["too_long", "too_difficult", "missing_ingredients", "not_in_the_mood", "other"] as const;
 export const RATING_REASONS = ["too_spicy", "too_bland", "too_long", "too_difficult", "unclear_steps", "other"] as const;
-export const notNow = (x: Ctx, id: string, reason?: (typeof NOT_NOW_REASONS)[number]) => change(x, async (q) => {
+export interface EarlierPass { at: number; reason: NotNowReason | null }
+/** Returns what was said before, so that Undo can put it back. A plain swipe never wipes out a reason that still counts (FBK-06). */
+export const notNow = (x: Ctx, id: string, reason?: NotNowReason) => changeLoaded(x, async (q, d): Promise<EarlierPass | null> => {
   known(x, id);
-  await saveFeedback(q, id, { not_now_at: x.clock.now, not_now_reason: reason ?? null });
+  const at = d.person.activity.notNow[id], why = d.person.activity.notNowReason?.[id];
+  if (!(reason === "passed" && why !== "passed" && wasPassed(withToday(d.person, x.clock), id, x.clock.now))) await saveFeedback(q, id, { not_now_at: x.clock.now, not_now_reason: reason ?? null });
   await record(q, "hidden", { recipeId: id, at: x.clock.now });
+  return at === undefined ? null : { at, reason: why ?? null };
 });
-export const undoNotNow = (x: Ctx, id: string) => change(x, (q) => saveFeedback(q, id, { not_now_at: null, not_now_reason: null }));
+export const undoNotNow = (x: Ctx, id: string, was?: EarlierPass | null) => change(x, (q) => saveFeedback(q, id, { not_now_at: was ? Math.min(was.at, x.clock.now) : null, not_now_reason: was?.reason ?? null }));
 export const neverRecommend = (x: Ctx, id: string, on: boolean) => change(x, async (q) => {
   known(x, id);
   await saveFeedback(q, id, { never_recommend: on });
@@ -187,6 +194,12 @@ const inKitchen = (k: Kitchen, id: string): KitchenItem => {
   return item;
 };
 export const editIngredient = (x: Ctx, id: string, amount?: KitchenAmount) => changeKitchen(x, (k) => { inKitchen(k, id); return { kitchen: setAmount(k, id, amount), result: undefined }; });
+/** KIT-17: a date the person read on the packet, or chose themself. */
+export const dateIngredient = (x: Ctx, id: string, useBy?: string) => changeKitchen(x, (k) => {
+  if (!isAtHome(inKitchen(k, id))) throw new UserError("That ingredient is finished.");
+  if (useBy && (useBy < addDays(x.clock.day, -365) || useBy > addDays(x.clock.day, 3650))) throw new UserError("Check the date.");
+  return { kitchen: setUseBy(k, id, useBy), result: undefined };
+});
 export const finishIngredient = (x: Ctx, id: string, finished: boolean) => changeKitchen(x, (k) => { inKitchen(k, id); return { kitchen: setFinished(k, id, finished), result: undefined }; });
 export const removeIngredient = (x: Ctx, id: string) => changeKitchen(x, (k) => ({ result: inKitchen(k, id), kitchen: removeItem(k, id) }));
 export const restoreIngredient = (x: Ctx, item: unknown) => changeKitchen(x, (k) => {
@@ -251,15 +264,65 @@ export const removePlanned = (x: Ctx, id: string): Promise<Removal & { started: 
 });
 
 const removalSchema = z.strictObject({
-  removed: z.strictObject({ id: z.uuid(), date: z.iso.date(), meal: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]), recipeId: z.string(), servings: z.int().min(1).max(12), cooked: z.boolean() }),
+  removed: z.strictObject({ id: z.uuid(), date: z.iso.date(), meal: z.enum(["breakfast", "lunch", "dinner", "snack", "dessert"]), recipeId: z.string(), servings: z.int().min(1).max(12), cooked: z.boolean(), flexible: z.literal(true).optional() }),
   index: z.int().nonnegative(), started: z.boolean().default(false),
 });
 export const undoRemovePlanned = (x: Ctx, input: unknown) => changeLoaded(x, async (q, d) => {
   const r = removalSchema.parse(input);
   known(x, r.removed.recipeId);
-  try { await savePlan(q, d.plan, undoRemove(d.plan, r, x.clock.day)); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
+  const { flexible, ...dish } = r.removed;
+  try { await savePlan(q, d.plan, undoRemove(d.plan, { index: r.index, removed: { ...dish, ...(flexible ? { flexible } : {}) } }, x.clock.day)); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; }
   if (r.started) await saveStarted(q, r.removed.id, startedKey(r.removed));
 });
+const plannedSchema = z.strictObject({ ...removalSchema.shape.removed.shape, started: z.boolean().optional() });
+const undoable = async (q: Query, x: Ctx, d: Loaded, c: Pick<Changed, "plan" | "added" | "removed" | "empty">) => {
+  await savePlan(q, d.plan, c.plan);
+  for (const e of c.added) await record(q, "planned", { recipeId: e.recipeId, planEntry: e.id, at: x.clock.now });
+  return { added: c.added.map((e) => e.id), removed: c.removed.map((e) => (d.started.has(startedKey(e)) ? { ...e, started: true } : e)), empty: c.empty };
+};
+const planning = <T>(work: () => T): T => { try { return work(); } catch (e) { throw e instanceof PlanError ? new UserError(e.message) : e; } };
+/** PLN-13: "Plan my week". Fills the empty meals asked for and leaves everything else alone. */
+export const planWeekFor = (x: Ctx, { days, meals, servings }: { days: string[]; meals: NowMeal[]; servings: number }) => changeLoaded(x, async (q, d) => {
+  const slots = slotsFor(days, meals, servings, x.clock);
+  if (!slots.length) throw new UserError("Those meals have already passed. Choose another day.");
+  const f = planning(() => fillWeek(d.plan, slots, withToday(d.person, x.clock), x.catalogue, x.clock, randomUUID));
+  if (!f.added.length) throw new UserError(f.empty ? "We couldn’t find dishes that fit these meals. Try other days or meals." : "Those meals already have dishes. Choose other days or meals, or change a dish in your plan.");
+  return undoable(q, x, d, { ...f, removed: [] });
+});
+/** PLN-14 */
+export const tryOtherDishes = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
+  const c = planning(() => tryOthers(d.plan, week, withToday(d.person, x.clock), x.catalogue, x.clock, randomUUID));
+  if (!c.added.length) throw new UserError("There’s nothing else to suggest for these meals right now.");
+  return undoable(q, x, d, c);
+});
+/** PLN-15 */
+export const tryAnotherDish = (x: Ctx, id: string) => changeLoaded(x, async (q, d) => {
+  const c = planning(() => tryAnother(d.plan, id, withToday(d.person, x.clock), x.catalogue, x.clock, randomUUID));
+  if (!c.added.length) throw new UserError("There’s nothing else to suggest for this meal. You can choose a dish yourself.");
+  return { ...await undoable(q, x, d, c), name: x.catalogue.recipes.find((r) => r.id === c.added[0]!.recipeId)?.name ?? "another dish" };
+});
+const changedSchema = z.object({ added: z.array(z.uuid()).max(60), removed: z.array(plannedSchema).max(60) });
+/** Puts back what PLN-14 or PLN-15 changed. A dish cooked or changed in the meantime is left as it is. */
+export const undoChanged = (x: Ctx, input: unknown) => changeLoaded(x, async (q, d) => {
+  const { added, removed } = changedSchema.parse(input); let plan: Plan = d.plan; const gone: string[] = [], soaking: PlannedDish[] = [];
+  for (const [i, was] of removed.entries()) {
+    known(x, was.recipeId);
+    const now = plan.find((e) => e.id === added[i]);
+    if (!now || now.cooked || now.date !== was.date || now.meal !== was.meal || plan.some((e) => e.id === was.id)) continue;
+    const { flexible, started, ...dish } = was; if (started) soaking.push(dish);
+    plan = plan.map((e) => (e === now ? { ...dish, ...(flexible ? { flexible } : {}) } : e)); gone.push(now.id);
+  }
+  await savePlan(q, d.plan, plan);
+  for (const e of soaking) await saveStarted(q, e.id, startedKey(e));
+  await q("delete from fickle.events where account_id = fickle.me() and kind = 'planned' and plan_entry = any($1::text[]::uuid[])", [gone]);
+});
+/** PLN-14: keeps one dish, or lets it change again. */
+export const keepPlanned = (x: Ctx, id: string, keep: boolean) => changePlan(x, (p) => {
+  if (!p.some((e) => e.id === id)) throw new UserError("That dish is no longer in your plan.");
+  return { plan: keepDish(p, id, keep), result: undefined };
+});
+/** PLN-16: the plan is settled, so nothing in this week changes by itself any more. */
+export const keepWeek = (x: Ctx, week: string) => changePlan(x, (p) => ({ plan: p.filter((e) => e.flexible && weekStart(e.date) === weekStart(week)).reduce((n, e) => keepDish(n, e.id), p), result: undefined }));
 /** HOM-11: "I’ve started this". It belongs to this recipe on this day, so replacing or moving the dish brings the reminder back. */
 export const startedAhead = (x: Ctx, id: string, on: boolean) => changeLoaded(x, async (q, d) => {
   const e = d.plan.find((p) => p.id === id);
@@ -376,7 +439,7 @@ export const addMissing = (x: Ctx, recipeId: string, ids: string[], servings: nu
 /** SHP-09 */
 export const boughtToKitchen = (x: Ctx, week: string) => changeLoaded(x, async (q, d) => {
   const { state, save, list } = await shoppingList(q, x, d, shoppingWeek(x, week));
-  const moved = moveTickedToKitchen(state, list, d.person.kitchen);
+  const moved = moveTickedToKitchen(state, list, d.person.kitchen, x.clock.day);
   await saveKitchen(q, moved.kitchen);
   await save(moved.state);
 });

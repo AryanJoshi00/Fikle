@@ -12,6 +12,12 @@ style: everyday
 mainIngredient: toor-dal
 servings: 4
 minutes: { prep: 10, cook: 35, waiting: 20 }
+waits:
+  - { kind: soak, what: "the toor dal", minutes: 20 }
+moods: [comfort, tangy]
+leaves: [cooked_dal]
+usesLeftover:
+  - { food: cooked_dal, how: "Start at step 3." }
 difficulty: medium
 spice: mild
 equipment:

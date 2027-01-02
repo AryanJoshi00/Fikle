@@ -11,6 +11,9 @@ style: everyday
 mainIngredient: moong-dal
 servings: 3
 minutes: { prep: 10, cook: 35, waiting: 15 }
+waits:
+  - { kind: soak, what: "the rice and dal", minutes: 15 }
+moods: [comfort, light]
 difficulty: easy
 spice: mild
 equipment:

@@ -63,9 +63,11 @@
   --animate-serve: serve 0.45s cubic-bezier(0.2, 1.1, 0.4, 1);
   --animate-rise: rise 0.25s ease-out;
   --animate-tick: tick 0.25s ease-out;
+  --animate-away: away 0.32s ease-in forwards;
   @keyframes pulse { 50% { opacity: 0.55; } }
   @keyframes serve { from { transform: scale(1.18) rotate(-10deg); } }   /* a dish set down on the table */
   @keyframes rise { from { transform: translateY(1rem); } }
+  @keyframes away { to { transform: translateX(var(--to)) rotate(var(--turn)); opacity: 0; } }   /* a card swiped off the pile */
   @keyframes tick { from { transform: scale(0.8); } }
 }
 
@@ -77,5 +79,7 @@
 }
 
 :root { --app-width: 480px; --tabs-height: 4.25rem; --tile-width: 11.5rem; --thumb: min(6rem, 25vw); }
+/* A computer has room for two recipes beside each other. */
+@media (min-width: 64rem) { :root { --app-width: 46rem; --tile-width: 13rem; } }
 /* A phone on its side has little height to spare. */
 @media (max-height: 30rem) and (orientation: landscape) { :root { --tabs-height: 3rem; } }

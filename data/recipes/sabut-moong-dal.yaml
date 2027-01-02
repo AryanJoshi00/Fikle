@@ -13,6 +13,9 @@ mainIngredient: whole-moong
 servings: 4
 minutes: { prep: 10, cook: 40, waiting: 180 }
 startAhead: "Soak the whole moong"
+waits:
+  - { kind: soak, what: "the whole moong", minutes: 180 }
+moods: [comfort, light]
 difficulty: easy
 spice: medium
 equipment:

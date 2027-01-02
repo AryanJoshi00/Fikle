@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: sooji
 servings: 3
 minutes: { prep: 10, cook: 20, waiting: 0 }
+moods: [comfort, light]
 difficulty: easy
 spice: mild
 equipment:

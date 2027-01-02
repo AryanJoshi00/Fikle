@@ -14,6 +14,10 @@ servings: 4
 yield: "About 16 idlis"
 minutes: { prep: 30, cook: 20, waiting: 960 }
 startAhead: "Soak the rice and dal for the batter"
+waits:
+  - { kind: soak, what: "the rice and dal", minutes: 360 }
+  - { kind: ferment, what: "the batter", minutes: 600, overnight: true }
+moods: [light]
 difficulty: medium
 spice: none
 equipment:

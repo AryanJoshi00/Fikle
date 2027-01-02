@@ -3,6 +3,8 @@
 @source "../src/ui";
 /* A phone on its side: little height, so bars that stay on screen get smaller. */
 @custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
+/* A very small phone, or a phone with very large text. */
+@custom-variant narrow (@media (width < 21rem));
 
 /* Shown until Anek has loaded, stretched to take up the same room so that nothing jumps (QLT-08). iPhones have Arial and Android phones have Roboto, which is almost as wide. */
 @font-face { font-family: "Anek stand-in"; src: local("Arial"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("Arimo"); ascent-override: 93.55%; descent-override: 20.79%; line-gap-override: 0%; size-adjust: 96.21%; }

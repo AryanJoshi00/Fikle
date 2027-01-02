@@ -2,29 +2,31 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { addIngredientAction, addManyAction, addMissingAction, addNoteAction, chooseStaplesAction, editIngredientAction, finishIngredientAction, removeIngredientAction, removeNoteAction, restoreIngredientAction } from "@/actions/food";
+import { addIngredientAction, addManyAction, addMissingAction, addNoteAction, chooseStaplesAction, dateIngredientAction, editIngredientAction, finishIngredientAction, removeIngredientAction, removeNoteAction, restoreIngredientAction } from "@/actions/food";
 import type { FoodOption, MatchCard } from "@/server/views";
 import { amountText } from "@/domain/measure";
 import { useMessages, useRun } from "@/ui/messages";
 import { useAppInfo } from "@/ui/navigation";
-import { Button, cx, ChipButton, Choice, Choices, FieldError, IconButton, input, Row, Section, Tag, textLink } from "@/ui/parts";
+import { Button, cx, ChipButton, Choice, Choices, Field, FieldError, IconButton, input, Row, Section, Tag, textLink } from "@/ui/parts";
 import { FoodPicker } from "@/ui/food-picker";
 import { RecipeCard } from "@/ui/recipes";
 import { Sheet, useCloseSheet } from "@/ui/sheet";
 
-export interface Item { id: string; name: string; category: string; quantity?: number; unit?: string; finished: boolean }
+export interface Item { id: string; name: string; category: string; quantity?: number; unit?: string; finished: boolean; /** The date the person gave, and how to say it (KIT-17). */ useBy?: string; useByText?: string; due?: "soon" | "past" }
 const UNITS = [["g", "g"], ["kg", "kg"], ["ml", "ml"], ["l", "litres"], ["piece", "pieces"], ["cup", "cups"], ["tbsp", "tbsp"], ["tsp", "tsp"], ["clove", "cloves"], ["sprig", "sprigs"]] as const;
 const textOf = (i: Item) => (i.quantity === undefined || !i.unit ? "" : amountText(i.quantity, i.unit as Parameters<typeof amountText>[1]));
 
 /** K4 */
 function Edit({ item, back }: { item: Item; back?: () => void }) {
   const close = useCloseSheet(), { run } = useMessages(), [go, busy] = useRun();
-  const [quantity, setQuantity] = useState(item.quantity === undefined ? "" : String(item.quantity)), [unit, setUnit] = useState(item.unit ?? "g"), [error, setError] = useState("");
+  const [quantity, setQuantity] = useState(item.quantity === undefined ? "" : String(item.quantity)), [unit, setUnit] = useState(item.unit ?? "g"), [useBy, setUseBy] = useState(item.useBy ?? ""), [error, setError] = useState("");
   const save = async () => {
     const n = Number(quantity.replace(",", "."));
     if (quantity.trim() && !(n > 0)) { setError("Enter an amount above 0, or leave it empty."); return; }
     const r = await go(() => editIngredientAction(item.id, quantity.trim() ? { quantity: n, unit } : undefined), { quiet: true });
-    if (!r.ok) setError(r.message); else if (back) back(); else close();
+    if (!r.ok) { setError(r.message); return; }
+    if (useBy !== (item.useBy ?? "")) { const t = await go(() => dateIngredientAction(item.id, useBy || undefined), { quiet: true }); if (!t.ok) { setError(t.message); return; } }
+    if (back) back(); else close();
   };
   return (
     <div className="space-y-4">
@@ -32,10 +34,11 @@ function Edit({ item, back }: { item: Item; back?: () => void }) {
         <label className="min-w-0 flex-1"><span className="font-semibold">Amount (optional)</span><input className={`${input} mt-1`} inputMode="decimal" autoComplete="off" value={quantity} maxLength={8} onChange={(e) => { setQuantity(e.target.value); setError(""); }} /></label>
         <label className="min-w-0 flex-1"><span className="font-semibold">Unit</span><select className={`${input} mt-1`} value={unit} onChange={(e) => setUnit(e.target.value)}>{UNITS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
       </div>
+      <div><Field label="Use by (optional)" hint="From the packet, or your own guess. We’ll suggest dishes before then."><input type="date" className={input} value={useBy} onChange={(e) => { setUseBy(e.target.value); setError(""); }} /></Field>{useBy && <Button look="quiet" className="px-0!" onClick={() => setUseBy("")}>Clear date</Button>}</div>
       <FieldError>{error}</FieldError>
       <Button wide busy={busy} onClick={() => void save()}>Save</Button>
       {back ? <Button look="quiet" wide onClick={back}>Back to adding</Button> : <>
-        <Button look="second" wide onClick={() => close(() => void run(() => finishIngredientAction(item.id, true), { done: `${item.name} marked as finished`, undo: () => restoreIngredientAction({ ingredient: item.id, ...(item.quantity === undefined ? {} : { quantity: item.quantity, unit: item.unit }) }) }))}>I’ve finished this</Button>
+        <Button look="second" wide onClick={() => close(() => void run(() => finishIngredientAction(item.id, true), { done: `${item.name} marked as finished`, undo: () => restoreIngredientAction({ ingredient: item.id, ...(item.quantity === undefined ? {} : { quantity: item.quantity, unit: item.unit }), ...(item.useBy ? { useBy: item.useBy } : {}) }) }))}>I’ve finished this</Button>
         <Button look="danger" wide onClick={() => close(() => void run(() => removeIngredientAction(item.id), { done: `${item.name} removed`, undo: (was) => restoreIngredientAction(was) }))}>Remove</Button></>}
     </div>
   );
@@ -80,7 +83,7 @@ export function KitchenList({ items, staples, notes, foods }: { items: Item[]; s
       <Button wide icon="plus" className="mt-6" aria-haspopup="dialog" onClick={() => { setDone({ foods: [], notes: [] }); setSheet({ step: "add", adding: true }); }}>Add ingredients</Button>
       {[...new Set(here.map((i) => i.category))].map((c) => (
         <Section key={c} title={c}><ul className="flex flex-wrap gap-2">{here.filter((i) => i.category === c).map((i) => (
-          <li key={i.id} className="max-w-full"><ChipButton aria-haspopup="dialog" onClick={() => setSheet({ step: "edit", item: i, adding: false })}><span className="min-w-0 font-semibold">{i.name}</span>{i.quantity !== undefined && <span className="shrink-0 text-muted">{textOf(i)}</span>}<span className="sr-only">Edit</span></ChipButton></li>))}</ul></Section>))}
+          <li key={i.id} className="max-w-full"><ChipButton aria-haspopup="dialog" onClick={() => setSheet({ step: "edit", item: i, adding: false })}><span className="min-w-0 font-semibold">{i.name}</span>{i.quantity !== undefined && <span className="shrink-0 text-muted">{textOf(i)}</span>}{i.useByText && <span className={cx("shrink-0 rounded-small px-1.5 text-small", i.due ? "bg-haldi" : "bg-surface")}>{i.useByText}</span>}<span className="sr-only">Edit</span></ChipButton></li>))}</ul></Section>))}
       <Section title="Staples you keep" action={<Link className={textLink} href="/kitchen/staples">Edit staples</Link>}><p className="text-muted">{staples.join(", ") || "None ticked yet."}</p></Section>
       {gone.length > 0 && <Section title="Finished"><ul>{gone.map((i) => (
         <Row key={i.id}><span className="flex-1 text-muted">{i.name}</span><Button look="quiet" aria-label={`I have it again: ${i.name}`} onClick={() => void run(() => finishIngredientAction(i.id, false), { done: `${i.name} is back in your kitchen` })}>I have it again</Button>

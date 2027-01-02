@@ -285,7 +285,7 @@ it("sends feedback with a type and message", async () => {
 });
 it("works out the person's own date and hour", () => {
   const t = Date.UTC(2026, 11, 24, 20);
-  expect(clockIn("Asia/Kolkata", t)).toEqual({ now: t, day: "2026-12-25", hour: 1 });
+  expect(clockIn("Asia/Kolkata", t)).toMatchObject({ now: t, midnight: Date.UTC(2026, 11, 24, 18, 30), day: "2026-12-25", hour: 1 });
   expect(clockIn("America/New_York", t)).toMatchObject({ day: "2026-12-24", hour: 15 });
   expect(clockIn("Not/AZone", t).day).toBe("2026-12-25");
   expect(DAY).toBe(86_400_000);

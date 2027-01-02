@@ -2,7 +2,7 @@ import { weekStart } from "../domain/dates.ts";
 import type { DayOrder } from "../domain/home.ts";
 import { kitchenSchema } from "../domain/kitchen.ts";
 import { draftSchema, type Draft } from "../domain/onboarding.ts";
-import { newActivity, tastesSchema, type Activity, type Catalogue, type Kitchen, type Person, type Rating } from "../domain/person.ts";
+import { newActivity, tastesSchema, type Activity, type Catalogue, type Kitchen, type NotNowReason, type Person, type Rating } from "../domain/person.ts";
 import type { Plan, PlannedDish } from "../domain/plan.ts";
 import { readSafetyProfile } from "../domain/profile.ts";
 import { emptyShopping, shoppingStateSchema, type ShoppingState } from "../domain/shopping.ts";
@@ -19,18 +19,18 @@ interface Row {
   safety: unknown; tastes: unknown; home_order: DayOrder | null; items: unknown; staples: unknown; notes: unknown; staples_seen: boolean; spices_seen: boolean;
   recipe_notes: Record<string, string>; started: string[];
   saved: string[]; cooked: { r: string; at: number }[]; plan: PlannedDish[];
-  feedback: { r: string; rating: Rating | null; reason: string | null; never: boolean; notNow: number | null; shown: number | null }[];
+  feedback: { r: string; rating: Rating | null; reason: string | null; never: boolean; notNow: number | null; why: string | null; shown: number | null }[];
 }
 const MS = (column: string) => `(extract(epoch from ${column}) * 1000)::float8`;
 const LOAD = `select p.safety, p.tastes, p.home_order, k.items, k.staples, k.notes, k.staples_seen, k.spices_seen,
   (select coalesce(json_agg(recipe_id order by saved_at desc, recipe_id), '[]') from fickle.saved_recipes where account_id = p.account_id) as saved,
   (select coalesce(json_agg(json_build_object('r', recipe_id, 'at', at)), '[]') from
     (select recipe_id, max(${MS("at")}) as at from fickle.events where account_id = p.account_id and kind = 'cooked' group by recipe_id) c) as cooked,
-  (select coalesce(json_agg(json_build_object('id', id, 'date', date::text, 'meal', meal, 'recipeId', recipe_id, 'servings', servings, 'cooked', cooked) order by position), '[]')
+  (select coalesce(json_agg(json_build_object('id', id, 'date', date::text, 'meal', meal, 'recipeId', recipe_id, 'servings', servings, 'cooked', cooked, 'flexible', flexible) order by position), '[]')
     from fickle.plan_entries where account_id = p.account_id) as plan,
   (select coalesce(json_agg(started_for), '[]') from fickle.plan_entries where account_id = p.account_id and started_for is not null) as started,
   (select coalesce(json_object_agg(recipe_id, note), '{}') from fickle.recipe_notes where account_id = p.account_id) as recipe_notes,
-  (select coalesce(json_agg(json_build_object('r', recipe_id, 'rating', rating, 'reason', rating_reason, 'never', never_recommend, 'notNow', ${MS("not_now_at")}, 'shown', ${MS("last_shown_at")})), '[]')
+  (select coalesce(json_agg(json_build_object('r', recipe_id, 'rating', rating, 'reason', rating_reason, 'never', never_recommend, 'notNow', ${MS("not_now_at")}, 'why', not_now_reason, 'shown', ${MS("last_shown_at")})), '[]')
     from fickle.recipe_feedback where account_id = p.account_id) as feedback
   from fickle.profiles p join fickle.kitchens k using (account_id) where p.account_id = fickle.me()`;
 
@@ -45,6 +45,7 @@ export async function load(q: Query, c: Catalogue): Promise<Loaded> {
     if (f.rating && f.reason === "too_spicy") activity.tooSpicy.push(f.r);
     if (f.never) activity.neverRecommend.push(f.r);
     if (f.notNow !== null) activity.notNow[f.r] = f.notNow;
+    if (f.notNow !== null && f.why) (activity.notNowReason ??= {})[f.r] = f.why as NotNowReason; // a reason from before is simply unknown, and rests as usual
     if (f.shown !== null) activity.lastShown[f.r] = f.shown;
   }
   return {
@@ -52,7 +53,7 @@ export async function load(q: Query, c: Catalogue): Promise<Loaded> {
       safety: readSafetyProfile(row.safety, c.ingredients), tastes: tastesSchema.parse(row.tastes),
       kitchen: kitchenSchema.parse({ items: row.items, staples: row.staples, notes: row.notes }) as Kitchen, activity,
     },
-    plan: row.plan, staplesSeen: row.staples_seen, homeOrder: row.home_order ?? undefined, spicesSeen: row.spices_seen, recipeNotes: row.recipe_notes, started: new Set(row.started),
+    plan: row.plan.map(({ flexible, ...d }) => (flexible ? { ...d, flexible } : d)), staplesSeen: row.staples_seen, homeOrder: row.home_order ?? undefined, spicesSeen: row.spices_seen, recipeNotes: row.recipe_notes, started: new Set(row.started),
   };
 }
 
@@ -81,9 +82,9 @@ export async function savePlan(q: Query, before: Plan, after: Plan): Promise<voi
   if (gone.length) await q("delete from fickle.plan_entries where account_id = fickle.me() and id = any($1::text[]::uuid[])", [gone]);
   for (const [i, d] of after.entries()) {
     if (was.get(d.id) === JSON.stringify([d, i])) continue;
-    await q(`insert into fickle.plan_entries (id, account_id, date, meal, recipe_id, servings, cooked, position) values ($1::text::uuid, fickle.me(), $2::text::date, $3, $4, $5::int, $6::boolean, $7::int)
-      on conflict (id) do update set date = excluded.date, meal = excluded.meal, recipe_id = excluded.recipe_id, servings = excluded.servings, cooked = excluded.cooked, position = excluded.position`,
-    [d.id, d.date, d.meal, d.recipeId, d.servings, d.cooked, i]);
+    await q(`insert into fickle.plan_entries (id, account_id, date, meal, recipe_id, servings, cooked, position, flexible) values ($1::text::uuid, fickle.me(), $2::text::date, $3, $4, $5::int, $6::boolean, $7::int, $8::boolean)
+      on conflict (id) do update set date = excluded.date, meal = excluded.meal, recipe_id = excluded.recipe_id, servings = excluded.servings, cooked = excluded.cooked, position = excluded.position, flexible = excluded.flexible`,
+    [d.id, d.date, d.meal, d.recipeId, d.servings, d.cooked, i, d.flexible ?? false]);
   }
 }
 

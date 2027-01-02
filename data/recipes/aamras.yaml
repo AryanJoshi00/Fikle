@@ -12,6 +12,9 @@ style: everyday
 mainIngredient: mango
 servings: 4
 minutes: { prep: 15, cook: 0, waiting: 90 }
+waits:
+  - { kind: soak, what: "the mangoes", minutes: 30 }
+  - { kind: chill, what: "the aamras", minutes: 60, serving: true }
 difficulty: easy
 spice: none
 equipment:

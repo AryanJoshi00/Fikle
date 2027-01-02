@@ -14,6 +14,9 @@ servings: 4
 yield: "About 10 dosas"
 minutes: { prep: 15, cook: 25, waiting: 240 }
 startAhead: "Soak the rice"
+waits:
+  - { kind: soak, what: "the rice", minutes: 240, overnight: true }
+moods: [light]
 difficulty: medium
 spice: none
 equipment:

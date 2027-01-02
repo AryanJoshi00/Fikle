@@ -12,6 +12,13 @@ style: everyday
 mainIngredient: rice
 servings: 3
 minutes: { prep: 10, cook: 30, waiting: 20 }
+waits:
+  - { kind: rest, what: "the rice in its pot", minutes: 5 }
+  - { kind: cool, what: "the cooked rice", minutes: 10 }
+  - { kind: rest, what: "the lemon rice", minutes: 5, serving: true }
+moods: [crunchy, tangy]
+usesLeftover:
+  - { food: cooked_rice, how: "Start at step 3. Heat the rice in the pan until steaming hot before you mix it." }
 difficulty: easy
 spice: mild
 equipment:

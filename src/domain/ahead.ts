@@ -17,7 +17,7 @@ export interface Ahead {
 }
 
 /** Roughly when each meal is eaten. Only used to say when to start. */
-const EATEN_AT: Record<Meal, number> = { breakfast: 8, lunch: 13, snack: 17, dinner: 20, dessert: 20 };
+export const EATEN_AT: Record<Meal, number> = { breakfast: 8, lunch: 13, snack: 17, dinner: 20, dessert: 20 };
 const clockHour = (h: number) => (h === 12 ? "noon" : `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`);
 
 /** What a tick belongs to. Another recipe or another day needs its own soaking. */

@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: zucchini
 servings: 3
 minutes: { prep: 10, cook: 20, waiting: 0 }
+moods: [light]
 difficulty: easy
 spice: mild
 equipment:

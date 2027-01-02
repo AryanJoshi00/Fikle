@@ -96,6 +96,10 @@
       "firstName": "Pia",
       "password": "local-planner",
       "role": "tester"
-    }
+    },
+    {"username": "taster", "firstName": "Tara", "password": "local-taster", "role": "tester"},
+    {"username": "swiper", "firstName": "Sam", "password": "local-swiper", "role": "tester"},
+    {"username": "weekly", "firstName": "Veer", "password": "local-weekly", "role": "tester"},
+    {"username": "saver", "firstName": "Sana", "password": "local-saver", "role": "tester"}
   ]
 }

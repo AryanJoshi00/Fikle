@@ -3,6 +3,8 @@ import * as z from "zod";
 import { act } from "../server/act.ts";
 import * as s from "../server/service.ts";
 import { amountSchema } from "../domain/kitchen.ts";
+import { NOW_MEALS } from "../domain/now.ts";
+import { NOT_NOW_REASONS } from "../domain/person.ts";
 import { MEALS } from "../domain/vocabulary.ts";
 import { APP_VERSION } from "../version.ts";
 
@@ -24,8 +26,17 @@ function amount(input: unknown) {
 export async function saveRecipeAction(recipe: string) { return act((x) => s.saveRecipe(x, id.parse(recipe), true)); }
 export async function unsaveRecipeAction(recipe: string) { return act((x) => s.unsaveRecipe(x, id.parse(recipe))); }
 export async function restoreSavedAction(recipe: string, at: number) { return act((x) => s.restoreSaved(x, id.parse(recipe), z.number().positive().parse(at))); }
-export async function notNowAction(recipe: string, reason?: string) { return act((x) => s.notNow(x, id.parse(recipe), z.enum(s.NOT_NOW_REASONS).optional().parse(reason))); }
-export async function undoNotNowAction(recipe: string) { return act((x) => s.undoNotNow(x, id.parse(recipe))); }
+export async function notNowAction(recipe: string, reason?: string) { return act((x) => s.notNow(x, id.parse(recipe), z.enum(NOT_NOW_REASONS).optional().parse(reason))); }
+const earlier = z.strictObject({ at: z.number().positive(), reason: z.enum(NOT_NOW_REASONS).nullable() }).nullish();
+/** The swiping screen (NOW-03) keeps its own place, so these don't load the page again behind it. */
+export async function swipeAction(recipe: string, choice: "like" | "pass" | "never" | "undo_like" | "undo_pass" | "undo_never", reason?: string, was?: unknown) {
+  const r = id.parse(recipe), why = z.enum(NOT_NOW_REASONS).default("passed").parse(reason);
+  return act<unknown>((x) => ({
+    like: () => s.saveRecipe(x, r, true), pass: () => s.notNow(x, r, why), never: () => s.neverRecommend(x, r, true),
+    undo_like: () => s.unsaveRecipe(x, r), undo_pass: () => s.undoNotNow(x, r, earlier.parse(was)), undo_never: () => s.neverRecommend(x, r, false),
+  })[z.enum(["like", "pass", "never", "undo_like", "undo_pass", "undo_never"]).parse(choice)](), { refresh: false });
+}
+export async function undoNotNowAction(recipe: string, was?: unknown) { return act((x) => s.undoNotNow(x, id.parse(recipe), earlier.parse(was))); }
 export async function neverRecommendAction(recipe: string, yes: boolean) { return act((x) => s.neverRecommend(x, id.parse(recipe), on.parse(yes))); }
 export async function rateAction(recipe: string, value: string | null, reason?: string) {
   return act((x) => s.rate(x, id.parse(recipe), rating.parse(value), z.enum(s.RATING_REASONS).optional().parse(reason)));
@@ -37,6 +48,7 @@ export async function undoCookedAction(event: string) { return act((x) => s.undo
 export async function addIngredientAction(name: string, quantity?: unknown) { return act((x) => s.addIngredient(x, z.string().parse(name), amount(quantity))); }
 export async function addManyAction(list: string[]) { return act((x) => s.addManyToKitchen(x, ids.parse(list))); }
 export async function editIngredientAction(food: string, quantity?: unknown) { return act((x) => s.editIngredient(x, id.parse(food), amount(quantity))); }
+export async function dateIngredientAction(food: string, useBy?: string) { return act((x) => s.dateIngredient(x, id.parse(food), day.optional().parse(useBy))); }
 export async function finishIngredientAction(food: string, finished: boolean) { return act((x) => s.finishIngredient(x, id.parse(food), on.parse(finished))); }
 export async function removeIngredientAction(food: string) { return act((x) => s.removeIngredient(x, id.parse(food))); }
 export async function restoreIngredientAction(item: unknown) { return act((x) => s.restoreIngredient(x, item)); }
@@ -54,6 +66,15 @@ export async function movePlannedAction(dish: string, date: string, m: string) {
 export async function servePlannedAction(dish: string, n: number) { return act((x) => s.servePlanned(x, id.parse(dish), servings.parse(n))); }
 export async function removePlannedAction(dish: string) { return act((x) => s.removePlanned(x, id.parse(dish))); }
 export async function undoRemovePlannedAction(removal: unknown) { return act((x) => s.undoRemovePlanned(x, removal)); }
+const nowMeal = z.enum(NOW_MEALS);
+export async function planWeekAction(input: unknown) {
+  return act((x) => s.planWeekFor(x, z.strictObject({ days: z.array(day).min(1).max(7), meals: z.array(nowMeal).min(1).max(4), servings }).parse(input)));
+}
+export async function tryOthersAction(week: string) { return act((x) => s.tryOtherDishes(x, day.parse(week))); }
+export async function tryAnotherAction(dish: string) { return act((x) => s.tryAnotherDish(x, id.parse(dish))); }
+export async function undoChangedAction(input: unknown) { return act((x) => s.undoChanged(x, input)); }
+export async function keepPlannedAction(dish: string, keep: boolean) { return act((x) => s.keepPlanned(x, id.parse(dish), on.parse(keep))); }
+export async function keepWeekAction(week: string) { return act((x) => s.keepWeek(x, day.parse(week))); }
 export async function repeatWeekAction(week: string) { return act((x) => s.repeatPlannedWeek(x, day.parse(week))); }
 export async function startedAheadAction(dish: string, yes: boolean) { return act((x) => s.startedAhead(x, id.parse(dish), on.parse(yes))); }
 export async function undoPlannedAction(list: string[]) { return act((x) => s.undoPlanned(x, z.array(z.uuid()).max(300).parse(list))); }

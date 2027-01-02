@@ -13,6 +13,9 @@ mainIngredient: rice-flour
 servings: 4
 yield: "8 small rotis"
 minutes: { prep: 15, cook: 30, waiting: 5 }
+waits:
+  - { kind: rest, what: "the dough", minutes: 5 }
+moods: [crunchy]
 difficulty: medium
 spice: mild
 equipment:

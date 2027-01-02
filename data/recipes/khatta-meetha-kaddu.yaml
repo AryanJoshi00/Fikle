@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: pumpkin
 servings: 3
 minutes: { prep: 10, cook: 20, waiting: 0 }
+moods: [tangy]
 difficulty: easy
 spice: medium
 equipment:

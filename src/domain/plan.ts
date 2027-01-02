@@ -1,7 +1,7 @@
 import { addDays, weekDays, weekStart } from "./dates.ts";
 import type { Catalogue, Person } from "./person.ts";
 import type { SafetyProfile } from "./profile.ts";
-import { rank, suggestible, type Ranked } from "./ranking.ts";
+import { personOn, rank, suggestible, type Ranked } from "./ranking.ts";
 import { RANKING as S } from "./ranking-settings.ts";
 import { assess } from "./safety.ts";
 import { checkServings } from "./servings.ts";
@@ -9,6 +9,8 @@ import { MEALS, type Meal } from "./vocabulary.ts";
 
 export interface PlannedDish {
   id: string; date: string; meal: Meal; recipeId: string; servings: number; cooked: boolean;
+  /** Suggested by "Plan my week", so trying other dishes may change it (PLN-14). Anything a person chose is never changed. */
+  flexible?: boolean;
 }
 export type Plan = readonly PlannedDish[];
 
@@ -27,7 +29,7 @@ const find = (plan: Plan, id: string): PlannedDish => {
   return d;
 };
 
-function checkEditable(date: string, today: string): void {
+export function checkEditable(date: string, today: string): void {
   const week = weekStart(date);
   if (week < weekStart(today)) throw new PlanError("past_week", "Past weeks can’t be changed.");
   if (week > addDays(weekStart(today), 7 * WEEKS_EITHER_SIDE)) throw new PlanError("too_far_ahead", "You can plan up to 4 weeks ahead.");
@@ -78,14 +80,16 @@ export function moveDish(plan: Plan, id: string, date: string, meal: Meal, today
   checkEditable(d.date, today);
   checkEditable(date, today);
   checkRoom(plan, date, meal, id);
-  return change(plan, id, { date, meal });
+  return keepDish(change(plan, id, { date, meal }), id);
 }
 
 export function replaceDish(plan: Plan, id: string, recipeId: string, x: PlanContext): Plan {
   checkEditable(find(plan, id).date, x.today);
   checkAllowed(recipeId, x.safety, x.catalogue);
-  return change(plan, id, { recipeId, cooked: false });
+  return keepDish(change(plan, id, { recipeId, cooked: false }), id);
 }
+/** PLN-14: a kept dish stays when the rest of the week is changed. */
+export const keepDish = (plan: Plan, id: string, keep = true): Plan => plan.map(({ flexible, ...d }) => ((d.id === id ? !keep : flexible) ? { ...d, flexible: true } : d));
 
 export function setServings(plan: Plan, id: string, servings: number, today: string): Plan {
   checkEditable(find(plan, id).date, today);
@@ -126,7 +130,7 @@ export function repeatWeek(plan: Plan, week: string, newId: () => string, x: Pla
     const there = dishesFor(out.plan, date, d.meal);
     if (there.length >= MAX_DISHES || there.some((e) => e.recipeId === d.recipeId)) continue;
     const id = newId();
-    out.plan = [...out.plan, { ...d, id, date, cooked: false }];
+    out.plan = [...out.plan, { id, date, meal: d.meal, recipeId: d.recipeId, servings: d.servings, cooked: false }];
     out.added.push(id);
   }
   return out;
@@ -179,7 +183,7 @@ export function planSuggestions(plan: Plan, date: string, meal: Meal, p: Person,
   }
   const already = new Set(plan.filter((d) => d.date === date).map((d) => d.recipeId));
   const options = suggestible(p, c, "plan_suggestions").filter((r) => r.meals.includes(meal) && !already.has(r.id));
-  return rank(options, p, c, (r) => ((dinners.get(r.mainIngredient)?.size ?? 0) >= S.repeatedDinnerAfter ? S.repeatedDinnerIngredient : 0));
+  return rank(options, personOn(p, date), c, (r) => ((dinners.get(r.mainIngredient)?.size ?? 0) >= S.repeatedDinnerAfter ? S.repeatedDinnerIngredient : 0));
 }
 
 /** SAF-04 and SET-02: what a profile change would newly make unavailable. */

@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: curd
 servings: 4
 minutes: { prep: 10, cook: 20, waiting: 0 }
+moods: [comfort, tangy]
 difficulty: easy
 spice: mild
 equipment:

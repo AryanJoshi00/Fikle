@@ -12,6 +12,9 @@ style: everyday
 mainIngredient: chicken
 servings: 4
 minutes: { prep: 20, cook: 45, waiting: 20 }
+waits:
+  - { kind: marinate, what: "the chicken", minutes: 20, fridge: always }
+moods: [comfort]
 difficulty: medium
 spice: medium
 equipment:

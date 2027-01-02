@@ -13,6 +13,9 @@ mainIngredient: atta
 servings: 4
 yield: 16 thepla
 minutes: { prep: 25, cook: 30, waiting: 20 }
+waits:
+  - { kind: rest, what: "the dough", minutes: 20 }
+moods: [comfort]
 difficulty: medium
 spice: mild
 equipment:

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FILTER_GROUPS, readBrowse, toggleFilter, writeBrowse, type Browse } from "@/domain/filter-url";
-import { activeFilters, search } from "@/domain/search";
+import { activeFilters, moodsOf, search } from "@/domain/search";
 import { suggestible } from "@/domain/ranking";
-import { CUISINES, CUISINE_WORD, MEALS, REGIONS, type CuisineKey } from "@/domain/vocabulary";
+import { fitsTime } from "@/domain/timing";
+import { CUISINES, CUISINE_WORD, MEALS, MOOD_NAME, MOODS, TIME_NAME, TIMES, REGIONS, type CuisineKey } from "@/domain/vocabulary";
 import { me } from "@/server/app";
 import type { Recipe } from "@/domain/recipe";
 import { pictureOf, rankedCard } from "@/server/views";
@@ -44,6 +45,11 @@ export default async function Discover({ searchParams }: PageProps<"/discover">)
           <span className="relative z-1 @2xs:max-w-[55%]"><span className="block text-heading font-semibold">Surprise me</span><span className="mt-1 block">One dish, picked for you</span></span>
           <span aria-hidden="true" className="hidden @2xs:block">{teaser.map((p, i) => <Photo key={p.art} of={p} zoom width="8rem" className={cx("absolute! size-28 rounded-round border-4 border-accent", ["-top-7 right-12", "top-8 -right-10", "-bottom-16 right-9"][i])} />)}</span>
         </Link>
+        <Section title="Explore by mood"><ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">{MOODS.map((k) => [k, visible.filter((r) => moodsOf(r).includes(k))] as const).filter(([, xs]) => xs.length).map(([k, xs]) => (
+          <li key={k}><Link href={link({ filters: { mood: [k] } })} className="flex min-h-20 items-center gap-2 rounded-card bg-tint p-2 transition-transform duration-100 active:scale-[0.98]"><Photo of={pictureFor(xs)} zoom width="3rem" className="size-12 rounded-round" /><span className="min-w-0 leading-tight font-semibold">{MOOD_NAME[k]}</span></Link></li>))}</ul></Section>
+        <Section title="Explore by time"><p className="-mt-2 mb-3 text-muted">From start to finish, with any soaking or resting counted.</p>
+          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">{TIMES.map((k) => [k, visible.filter((r) => fitsTime(r, k)).length] as const).filter(([, n]) => n).map(([k, n]) => (
+            <li key={k}><Link href={link({ filters: { time: [k] } })} className="flex min-h-14 items-center gap-3 border-b border-line py-2"><Icon name="clock" className="size-5 text-accent" /><span className="min-w-0 flex-1 font-semibold">{TIME_NAME[k]}</span><span className="text-small text-muted">{n} recipe{n === 1 ? "" : "s"}</span><Icon name="next" className="size-5 text-muted" /></Link></li>))}</ul></Section>
         <Section title="Browse by meal"><ul className="no-bar -mx-4 flex gap-3 overflow-x-auto px-4 py-1">{MEALS.map((k) => [k, visible.filter((r) => r.meals.includes(k)).sort((a, b) => Number(b.dishType === "main") - Number(a.dishType === "main"))] as const).filter(([, xs]) => xs.length).map(([k, xs]) => (
           <li key={k} className="w-28 shrink-0"><Link href={link({ filters: { meal: [k] } })} className="block"><Photo of={pictureFor(xs)} zoom width="7rem" className="aspect-square w-full rounded-card" /><span className="mt-2 block font-semibold">{cap(k)}</span></Link></li>))}</ul></Section>
         <Section title="Indian regions">{places(Object.keys(REGIONS))}</Section>

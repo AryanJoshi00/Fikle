@@ -1,6 +1,7 @@
 import * as z from "zod";
-import { CUISINES, DIFFICULTIES, EQUIPMENT, MEALS, REGIONS, SPICES, STYLES, type Cuisine, type Region } from "./vocabulary.ts";
+import { CUISINES, DIFFICULTIES, EQUIPMENT, MEALS, REGIONS, SPICES, STYLES, WAITS, WRITTEN_MOODS, type Cuisine, type Region } from "./vocabulary.ts";
 import type { IngredientList } from "./ingredients.ts";
+import { LEFTOVERS } from "./leftover-foods.ts";
 
 const text = z.string().trim().min(1);
 const date = z.iso.date();
@@ -49,6 +50,18 @@ export const recipeSchema = z.strictObject({
   }),
   /** What has to be done long before cooking, as a short instruction: "Soak the rajma". Needed when the wait is 3 hours or more. */
   startAhead: text.max(60).optional(),
+  /** What the waiting is for, in order (RCP-14). Together they make up `minutes.waiting`. */
+  waits: z.array(z.strictObject({
+    kind: z.enum(WAITS), /** "the rajma" */ what: text.max(40), minutes: z.int().positive(),
+    /** It can be left overnight without harm. */ overnight: z.boolean().default(false),
+    /** Where it must be kept: always in the fridge, or only if left overnight. */ fridge: z.enum(["always", "overnight"]).optional(),
+    /** It happens after cooking, just before eating. */ serving: z.boolean().default(false),
+  })).default([]),
+  moods: z.array(z.enum(WRITTEN_MOODS)).default([]),
+  /** Plain cooked food that is easy to make extra of while cooking this (RCP-15). */
+  leaves: z.array(z.enum(LEFTOVERS)).default([]),
+  /** Cooked food this recipe can start from, and how (KIT-18). */
+  usesLeftover: z.array(z.strictObject({ food: z.enum(LEFTOVERS), how: text.max(140) })).default([]),
   difficulty: z.enum(DIFFICULTIES),
   spice: z.enum(SPICES),
   equipment: z.array(z.strictObject({
@@ -130,6 +143,7 @@ export function readRecipe(input: unknown, list: IngredientList): Recipe {
   if (r.region && r.cuisine !== "Indian") throw new Error(`${r.id}: only Indian recipes have a region`);
   if (!r.ingredients.some((l) => l.ingredient === r.mainIngredient)) throw new Error(`${r.id}: main ingredient is not in the ingredient list`);
   if ((r.minutes.waiting >= START_AHEAD_FROM) !== (r.startAhead !== undefined)) throw new Error(`${r.id}: startAhead goes with a wait of ${START_AHEAD_FROM} minutes or more`);
+  if (r.waits.length && r.waits.reduce((n, w) => n + w.minutes, 0) !== r.minutes.waiting) throw new Error(`${r.id}: waits must add up to the waiting time`);
   if (r.status === "published") {
     const problems = publishingProblems(r, list);
     if (problems.length) throw new Error(`${r.id} cannot be published: ${problems.join("; ")}`);

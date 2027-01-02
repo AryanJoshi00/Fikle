@@ -11,6 +11,14 @@ style: everyday
 mainIngredient: chicken
 servings: 4
 minutes: { prep: 30, cook: 35, waiting: 15 }
+waits:
+  - { kind: marinate, what: "the chicken", minutes: 15, fridge: always }
+moods: [tangy]
+leaves: [cooked_rice]
+usesLeftover:
+  - { food: cooked_rice, how: "Skip cooking the rice in step 2. Heat yours until steaming hot." }
+  - { food: cooked_beans, how: "Use them in step 5 in place of the black beans." }
+  - { food: cooked_chicken, how: "Skip step 1. In step 4, warm the chicken with the oil and spices until steaming hot." }
 difficulty: medium
 spice: medium
 equipment:

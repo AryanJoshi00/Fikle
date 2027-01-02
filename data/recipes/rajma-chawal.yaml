@@ -13,6 +13,13 @@ mainIngredient: rajma
 servings: 4
 minutes: { prep: 20, cook: 85, waiting: 480 }
 startAhead: "Soak the rajma"
+waits:
+  - { kind: soak, what: "the rajma", minutes: 480, overnight: true }
+moods: [comfort]
+leaves: [cooked_rice]
+usesLeftover:
+  - { food: cooked_rice, how: "Leave out the rice in step 5 and skip step 9. Heat your rice until steaming hot." }
+  - { food: cooked_beans, how: "If you have boiled rajma, start at step 5 and use water in place of the cooking liquid." }
 difficulty: medium
 spice: medium
 equipment:

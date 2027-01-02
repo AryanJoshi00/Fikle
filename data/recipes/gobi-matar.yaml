@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: cauliflower
 servings: 3
 minutes: { prep: 15, cook: 25, waiting: 0 }
+moods: [light]
 difficulty: easy
 spice: medium
 equipment:

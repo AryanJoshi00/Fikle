@@ -12,6 +12,7 @@ style: adventurous
 mainIngredient: besan
 servings: 3
 minutes: { prep: 25, cook: 40, waiting: 0 }
+moods: [comfort, tangy]
 difficulty: medium
 spice: medium
 equipment:

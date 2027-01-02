@@ -13,6 +13,12 @@ mainIngredient: sabudana
 servings: 3
 minutes: { prep: 15, cook: 25, waiting: 300 }
 startAhead: "Soak the sabudana"
+waits:
+  - { kind: soak, what: "the sabudana", minutes: 300, overnight: true, fridge: overnight }
+moods: [comfort]
+leaves: [boiled_potato]
+usesLeftover:
+  - { food: boiled_potato, how: "Skip step 3." }
 difficulty: medium
 spice: mild
 equipment:

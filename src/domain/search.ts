@@ -5,16 +5,20 @@ import { allergensNamed, findFood } from "./profile.ts";
 import { rank, type Ranked } from "./ranking.ts";
 import type { Recipe } from "./recipe.ts";
 import { assess, equipmentNote, mayAppear, mayInvolve } from "./safety.ts";
+import { fitsTime } from "./timing.ts";
 import {
   CUISINE_KEYS, CUISINE_WORD, DIET_EXCLUSIONS, JAIN_SUGGESTED, type CuisineKey, type Difficulty, type DietPattern,
-  type Equipment, type Meal, type NutritionTag, type Spice, type Trait,
+  type Equipment, type Meal, type Mood, type NutritionTag, type Spice, type Time, type Trait,
 } from "./vocabulary.ts";
 
 export type DietFilter = Exclude<DietPattern, "custom">;
 export interface Filters {
   diet?: DietFilter[]; meal?: Meal[]; cuisine?: CuisineKey[]; difficulty?: Difficulty[];
-  equipment?: Equipment[]; spice?: Spice[]; nutrition?: NutritionTag[];
+  equipment?: Equipment[]; spice?: Spice[]; nutrition?: NutritionTag[]; mood?: Mood[]; time?: Time[];
 }
+
+/** DIS-13. Spicy and sweet are worked out, so they can never disagree with the recipe. */
+export const moodsOf = (r: Recipe): Mood[] => [...r.moods, ...(r.spice === "medium" || r.spice === "hot" ? ["spicy" as const] : []), ...(r.dishType === "dessert" ? ["sweet" as const] : [])];
 
 const FLESH: readonly Trait[] = ["meat", "poultry", "fish", "seafood"];
 
@@ -35,6 +39,8 @@ export function passesFilters(r: Recipe, f: Filters, c: Catalogue): boolean {
     && any(f.difficulty, (d) => d === r.difficulty)
     && any(f.spice, (s) => s === r.spice)
     && any(f.equipment, (e) => r.equipment.some((x) => x.needs === e))
+    && any(f.mood, (m) => moodsOf(r).includes(m))
+    && any(f.time, (t) => fitsTime(r, t))
     && any(f.nutrition, (t) => nutritionTags(estimateNutrition(r, c.nutrition)).includes(t));
 }
 

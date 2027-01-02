@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: egg
 servings: 2
 minutes: { prep: 10, cook: 30, waiting: 0 }
+moods: [comfort, tangy]
 difficulty: easy
 spice: medium
 equipment:

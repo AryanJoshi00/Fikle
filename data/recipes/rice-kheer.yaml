@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: milk
 servings: 4
 minutes: { prep: 5, cook: 45, waiting: 0 }
+moods: [comfort, indulgent]
 difficulty: easy
 spice: none
 equipment:

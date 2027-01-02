@@ -13,6 +13,9 @@ mainIngredient: besan
 servings: 4
 yield: "About 16 pieces"
 minutes: { prep: 15, cook: 25, waiting: 10 }
+waits:
+  - { kind: rest, what: "the batter", minutes: 10 }
+moods: [light, tangy]
 difficulty: medium
 spice: mild
 equipment:

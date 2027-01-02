@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: moong-dal
 servings: 4
 minutes: { prep: 10, cook: 50, waiting: 0 }
+moods: [comfort, indulgent]
 difficulty: easy
 spice: none
 equipment:

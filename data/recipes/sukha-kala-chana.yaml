@@ -13,6 +13,9 @@ mainIngredient: black-chickpeas
 servings: 4
 minutes: { prep: 10, cook: 45, waiting: 480 }
 startAhead: "Soak the black chickpeas"
+waits:
+  - { kind: soak, what: "the black chickpeas", minutes: 480, overnight: true }
+moods: [tangy]
 difficulty: easy
 spice: medium
 equipment:

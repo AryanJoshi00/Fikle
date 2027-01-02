@@ -11,6 +11,7 @@ style: adventurous
 mainIngredient: banana
 servings: 4
 minutes: { prep: 5, cook: 25, waiting: 0 }
+moods: [comfort]
 difficulty: easy
 spice: none
 equipment:

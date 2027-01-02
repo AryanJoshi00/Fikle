@@ -12,7 +12,10 @@ style: everyday
 mainIngredient: moong-dal
 servings: 4
 minutes: { prep: 15, cook: 0, waiting: 180 }
-startAhead: "Soak the moong dal"
+startAhead: "Soak the moong dal in the fridge"
+waits:
+  - { kind: soak, what: "the moong dal", minutes: 180, fridge: always }
+moods: [light, crunchy, tangy]
 difficulty: easy
 spice: mild
 equipment: []

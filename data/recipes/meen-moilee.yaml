@@ -12,6 +12,9 @@ style: adventurous
 mainIngredient: seer-fish
 servings: 4
 minutes: { prep: 20, cook: 25, waiting: 15 }
+waits:
+  - { kind: marinate, what: "the fish", minutes: 15, fridge: always }
+moods: [comfort]
 difficulty: medium
 spice: mild
 equipment:

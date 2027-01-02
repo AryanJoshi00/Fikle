@@ -12,6 +12,11 @@ mainIngredient: rice
 servings: 3
 minutes: { prep: 10, cook: 25, waiting: 240 }
 startAhead: "Cook and chill the rice"
+waits:
+  - { kind: chill, what: "the cooked rice", minutes: 240, overnight: true }
+moods: [comfort]
+usesLeftover:
+  - { food: cooked_rice, how: "Start at step 2 with cold cooked rice." }
 difficulty: easy
 spice: none
 equipment:

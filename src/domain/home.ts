@@ -1,10 +1,11 @@
 import { cuisineKey, cuisinePreference, type Catalogue, type Person } from "./person.ts";
-import { isResting, rank, suggestible, type Ranked } from "./ranking.ts";
+import { isAsleep, rank, restsAfterEating, suggestible, wasPassed, type Ranked } from "./ranking.ts";
 import { RANKING as S } from "./ranking-settings.ts";
+import { needsAhead } from "./timing.ts";
 import type { Meal } from "./vocabulary.ts";
 
 /** The person's local clock. `day` is their local date, e.g. "2026-12-24". */
-export interface Clock { now: number; day: string; hour: number }
+export interface Clock { now: number; day: string; hour: number; /** When this day began, where the person is. */ midnight?: number }
 /** Stored so the order stays the same all day (HOM-06). */
 export interface DayOrder { day: string; settings: string; order: string[] }
 export interface Collection { id: "kitchen" | "easy" | "indian" | "new" | "all"; title: string; recipes: Ranked[] }
@@ -13,10 +14,11 @@ export interface Home { lead: Ranked | null; collections: Collection[]; suggestR
 export const mealForHour = (h: number): Meal => (h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner");
 
 /** HOM-02: what can be the main thing on the plate. A roti or a raita alone is not an idea for dinner. */
-const CENTRE: Partial<Record<Meal, readonly string[]>> = { breakfast: ["breakfast", "bread_or_rice", "main"], lunch: ["main", "breakfast"], dinner: ["main", "breakfast"] };
+export const CENTRE: Partial<Record<Meal, readonly string[]>> = { breakfast: ["breakfast", "bread_or_rice", "main"], lunch: ["main", "breakfast"], dinner: ["main", "breakfast"] };
 const bestFor = (meal: Meal, xs: readonly Ranked[]): Ranked | undefined => {
-  const fits = xs.filter((x) => x.recipe.meals.includes(meal));
-  return fits.find((x) => CENTRE[meal]?.includes(x.recipe.dishType)) ?? fits[0] ?? xs[0];
+  const fits = xs.filter((x) => x.recipe.meals.includes(meal)), centre = fits.filter((x) => CENTRE[meal]?.includes(x.recipe.dishType));
+  // An idea for now should not need soaking since this morning.
+  return centre.find((x) => !needsAhead(x.recipe)) ?? centre[0] ?? fits[0] ?? xs[0];
 };
 
 /** Changing the profile, or hiding something, refreshes the order at once. */
@@ -24,11 +26,11 @@ const settingsKey = (p: Person) => JSON.stringify([p.safety, p.tastes, [...p.act
 
 /** REC-04: rests cooked and dismissed recipes, then brings some back if Home would be too empty. */
 function awake(p: Person, c: Catalogue, now: number) {
-  const { cooked, notNow } = p.activity;
+  const { cooked, notNow } = p.activity, last = (id: string) => Math.max(cooked[id] ?? 0, notNow[id] ?? 0);
   const all = suggestible(p, c, "home");
-  const ready = all.filter((r) => !isResting(cooked[r.id], now) && !isResting(notNow[r.id], now));
-  const dismissed = all.filter((r) => isResting(notNow[r.id], now)).sort((a, b) => notNow[a.id]! - notNow[b.id]!);
-  const eaten = all.filter((r) => isResting(cooked[r.id], now) && !isResting(notNow[r.id], now)).sort((a, b) => cooked[a.id]! - cooked[b.id]!);
+  const ready = all.filter((r) => !isAsleep(p, r.id, now));
+  const dismissed = all.filter((r) => wasPassed(p, r.id, now)).sort((a, b) => notNow[a.id]! - notNow[b.id]!);
+  const eaten = all.filter((r) => restsAfterEating(p, r.id, now) && !wasPassed(p, r.id, now)).sort((a, b) => last(a.id) - last(b.id));
   const returning = [...eaten, ...dismissed].slice(0, Math.max(0, S.homeMinimum - ready.length));
   return { ready, returning };
 }
@@ -97,7 +99,7 @@ export function buildHome(p: Person, c: Catalogue, clock: Clock, previous?: DayO
 /** DIS-09. `seen` holds the ids already offered in this visit, latest last. */
 export function surpriseMe(p: Person, c: Catalogue, now: number, seen: readonly string[] = [], random: () => number = Math.random) {
   const ranked = rank(suggestible(p, c, "surprise")
-    .filter((r) => !isResting(p.activity.cooked[r.id], now) && !isResting(p.activity.notNow[r.id], now)), p, c);
+    .filter((r) => !isAsleep(p, r.id, now)), p, c);
   const pool = ranked.slice(0, Math.ceil(ranked.length / 2));
   if (!pool.length) return null;
   const fresh = pool.filter((x) => !seen.includes(x.recipe.id));

@@ -11,6 +11,7 @@ style: everyday
 mainIngredient: prawns
 servings: 4
 minutes: { prep: 15, cook: 15, waiting: 0 }
+moods: [indulgent]
 difficulty: easy
 spice: mild
 equipment:

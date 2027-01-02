@@ -12,6 +12,9 @@ style: everyday
 mainIngredient: basmati-rice
 servings: 3
 minutes: { prep: 5, cook: 25, waiting: 30 }
+waits:
+  - { kind: soak, what: "the basmati", minutes: 30 }
+moods: [comfort]
 difficulty: easy
 spice: mild
 equipment:

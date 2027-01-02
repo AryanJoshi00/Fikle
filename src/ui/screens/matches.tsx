@@ -7,7 +7,7 @@ import type { OnList } from "@/server/service";
 import { matchCard, nameOf } from "@/server/views";
 import { JumpLink } from "@/ui/navigation";
 import { Empty, Section } from "@/ui/parts";
-import { cardRow } from "@/ui/recipes";
+import { cardGrid, cardRow } from "@/ui/recipes";
 import { MatchRow } from "./kitchen";
 
 /** The three groups, used by K5 and K6. */
@@ -21,7 +21,7 @@ export function Matches({ m, person, onList, action }: { m: Me; person: Person; 
       <nav aria-label="Groups" className="mt-4 flex flex-wrap gap-2">{groups.map(([t, , g], i) => <JumpLink key={t} to={`group-${i}`} className="inline-flex min-h-11 items-center gap-2 rounded-round bg-tint px-4 font-semibold text-accent">{t} <span className="font-normal">{g.length}</span></JumpLink>)}</nav>
       <p className="mt-3 text-small text-muted">Assumes basics like salt, oil and common spices.</p>
       {groups.map(([title, hint, g], i) => (
-        <Section key={title} id={`group-${i}`} title={title}><p className="-mt-2 mb-4 text-muted">{hint}</p>{g.length ? <ul className="space-y-5">{g.map((c) => <li key={c.recipe.id} className={cardRow}><MatchRow card={matchCard(c, m, onList)} /></li>)}</ul> : <p className="text-muted">None right now.</p>}</Section>
+        <Section key={title} id={`group-${i}`} title={title}><p className="-mt-2 mb-4 text-muted">{hint}</p>{g.length ? <ul className={cardGrid}>{g.map((c) => <li key={c.recipe.id} className={cardRow}><MatchRow card={matchCard(c, m, onList)} /></li>)}</ul> : <p className="text-muted">None right now.</p>}</Section>
       ))}
     </>
   );

@@ -2,11 +2,13 @@ import { matchRecipe, type Match } from "./matching.ts";
 import { estimateNutrition, nutritionTags } from "./nutrition.ts";
 import { cuisineKey, cuisinePreference, type Catalogue, type Person } from "./person.ts";
 import { RANKING as S } from "./ranking-settings.ts";
+import type { Clock } from "./home.ts";
+import { useSoon } from "./kitchen.ts";
 import type { Recipe } from "./recipe.ts";
 import { assess, mayAppear, type Surface } from "./safety.ts";
-import { CUISINE_WORD, NUTRITION_LABEL, SPICE_NAME, SPICES } from "./vocabulary.ts";
+import { CUISINE_WORD, DIFFICULTIES, NUTRITION_LABEL, SPICE_NAME, SPICES } from "./vocabulary.ts";
 
-export interface Signal { points: number; reason?: string }
+export interface Signal { points: number; reason?: string; /** Said before anything else. */ first?: boolean }
 export interface Ranked {
   recipe: Recipe;
   match: Match;
@@ -17,6 +19,29 @@ export interface Ranked {
 
 const DAY = 86_400_000;
 export const isResting = (at: number | undefined, now: number) => at !== undefined && now - at < S.restDays * DAY;
+
+/** When a dish was last eaten, as far as Fickle knows: cooked here, or "Already made this recently". */
+const eatenAt = (p: Person, id: string): number | undefined => {
+  const made = p.activity.notNowReason?.[id] === "already_made" ? p.activity.notNow[id] : undefined, cooked = p.activity.cooked[id];
+  return made === undefined ? cooked : Math.max(made, cooked ?? 0);
+};
+/** REC-04 and FBK-06: eaten in the last week, or passed over. How long a pass lasts depends on the reason. */
+export const restsAfterEating = (p: Person, id: string, now: number): boolean => isResting(eatenAt(p, id), now);
+export const wasPassed = (p: Person, id: string, now: number): boolean => {
+  const at = p.activity.notNow[id], days = S.restFor[p.activity.notNowReason?.[id] ?? ""] ?? S.restDays;
+  // "Back tomorrow" means from midnight, not 24 hours later.
+  return at !== undefined && (days === 1 && p.today?.midnight !== undefined ? at >= p.today.midnight : now - at < days * DAY);
+};
+export const isAsleep = (p: Person, id: string, now: number) => restsAfterEating(p, id, now) || wasPassed(p, id, now);
+
+/** REC-10: adds what is true today, so every list of suggestions can use it. */
+export function withToday(p: Person, clock: Clock): Person {
+  const from = clock.now - S.lately.days * DAY, ids = new Set([...Object.keys(p.activity.cooked), ...Object.keys(p.activity.notNow)]);
+  return { ...p, today: { midnight: clock.midnight ?? clock.now - clock.hour * 3_600_000, soon: useSoon(p.kitchen, clock.day).map((i) => i.ingredient), lately: [...ids].filter((id) => (eatenAt(p, id) ?? 0) > from) } };
+}
+
+/** For a meal on another day: food that has to be used soon counts only up to its date (KIT-17). */
+export const personOn = (p: Person, date: string): Person => (p.today?.soon.length ? { ...p, today: { ...p.today, soon: p.today.soon.filter((id) => p.kitchen.items.some((i) => i.ingredient === id && i.useBy !== undefined && i.useBy >= date)) } } : p);
 
 /** Safety, equipment, "Never recommend" and hidden cuisines (PRO-05). Every suggestion goes through here. */
 export function suggestible(p: Person, c: Catalogue, surface: Surface): Recipe[] {
@@ -69,6 +94,15 @@ export function signals(r: Recipe, m: Match, p: Person, c: Catalogue): Signal[] 
   if (c.recipes.some((o) => o.id !== r.id && p.activity.tooSpicy.includes(o.id) && heat >= SPICES.indexOf(o.spice))) add(S.spice.tooSpicy);
   if (t.nutrition && nutritionTags(estimateNutrition(r, c.nutrition)).includes(t.nutrition)) add(S.nutrition, `${NUTRITION_LABEL[t.nutrition]} (estimate)`);
 
+  const hard = c.recipes.filter((o) => o.id === r.id ? false : p.activity.notNowReason?.[o.id] === "too_difficult").map((o) => DIFFICULTIES.indexOf(o.difficulty));
+  if (r.difficulty !== "easy" && hard.some((h) => DIFFICULTIES.indexOf(r.difficulty) >= h)) add(S.tooHard);
+
+  const soon = p.today?.soon.filter((id) => r.ingredients.some((l) => l.role === "essential" && (l.ingredient === id || c.ingredients.get(id)?.varietyOf === l.ingredient))) ?? [];
+  if (soon.length) out.push({ points: S.soon, reason: `Uses ${c.ingredients.get(soon[0]!)!.name.toLowerCase()} you need to use soon`, first: true });
+  const lately = c.recipes.filter((o) => o.id !== r.id && p.today?.lately.includes(o.id));
+  if (lately.length) add(Math.max(S.lately.limit, lately.reduce((n, o) => n + (o.mainIngredient === r.mainIngredient ? S.lately.main : 0) + (cuisineKey(o) === cuisineKey(r) ? S.lately.cuisine : 0), 0)));
+  if (p.activity.saved.includes(r.id) && p.activity.cooked[r.id] === undefined) add(S.savedToTry, "You saved this to try");
+
   const rating = p.activity.ratings[r.id];
   if (rating) add(S.rating[rating], rating === "loved" ? "You loved this" : "You liked this");
   add(similarPoints(r, p, c), "Similar to dishes you enjoy");
@@ -78,7 +112,7 @@ export function signals(r: Recipe, m: Match, p: Person, c: Catalogue): Signal[] 
 /** REC-06: the largest positive signal explains the suggestion. */
 export function reasonFor(list: Signal[]): string {
   let best: Signal | undefined;
-  for (const s of list) if (s.points > 0 && s.reason && (!best || s.points > best.points)) best = s;
+  for (const s of list) if (s.points > 0 && s.reason && (!best || Number(s.first ?? false) > Number(best.first ?? false) || (!best.first && s.points > best.points))) best = s;
   return best?.reason ?? "Fits your profile";
 }
 

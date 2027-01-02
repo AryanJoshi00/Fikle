@@ -11,6 +11,9 @@ style: everyday
 mainIngredient: black-beans
 servings: 4
 minutes: { prep: 15, cook: 20, waiting: 0 }
+moods: [tangy]
+usesLeftover:
+  - { food: cooked_beans, how: "Use any plain cooked beans in place of the black beans." }
 difficulty: easy
 spice: medium
 equipment:

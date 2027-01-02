@@ -11,6 +11,8 @@ style: everyday
 mainIngredient: chicken
 servings: 4
 minutes: { prep: 15, cook: 35, waiting: 0 }
+moods: [comfort]
+leaves: [cooked_rice]
 difficulty: easy
 spice: none
 equipment:

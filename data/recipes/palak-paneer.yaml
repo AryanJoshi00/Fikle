@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: paneer
 servings: 4
 minutes: { prep: 20, cook: 30, waiting: 0 }
+moods: [comfort, cheesy]
 difficulty: medium
 spice: mild
 equipment:

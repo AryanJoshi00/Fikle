@@ -11,6 +11,10 @@ style: adventurous
 mainIngredient: chicken
 servings: 4
 minutes: { prep: 20, cook: 30, waiting: 0 }
+moods: [comfort, indulgent]
+leaves: [cooked_rice]
+usesLeftover:
+  - { food: cooked_rice, how: "Skip step 1. Heat your rice until steaming hot." }
 difficulty: medium
 spice: hot
 equipment:

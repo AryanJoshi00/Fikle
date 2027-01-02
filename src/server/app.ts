@@ -7,6 +7,7 @@ import { cache } from "react";
 import { ingredients } from "../../data/ingredients.ts";
 import { loadAllRecipes, nutritionTable } from "../catalogue.ts";
 import type { Catalogue } from "../domain/person.ts";
+import { withToday } from "../domain/ranking.ts";
 import { accountForToken, createAccount, type Account, type NewAccount } from "./accounts.ts";
 import { clockIn } from "./clock.ts";
 import { asAccount, migrate, onlineAddress, openLocal, openOnline, type Db } from "./db.ts";
@@ -104,7 +105,8 @@ export const me = cache(async (): Promise<Me> => {
   if (!hasAgreed(account)) redirect("/consent");
   if (!account.onboarded) redirect("/start");
   const x = await contextFor(account);
-  return { account, x, d: await asAccount(x.db, x.accountId, (q) => load(q, x.catalogue)) };
+  const d = await asAccount(x.db, x.accountId, (q) => load(q, x.catalogue));
+  return { account, x, d: { ...d, person: withToday(d.person, x.clock) } };
 });
 
 /** The context for an action or data request, or undefined if this person may not do it yet. */

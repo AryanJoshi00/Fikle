@@ -12,6 +12,12 @@ style: everyday
 mainIngredient: toor-dal
 servings: 4
 minutes: { prep: 15, cook: 55, waiting: 30 }
+waits:
+  - { kind: soak, what: "the toor dal", minutes: 30 }
+moods: [comfort]
+leaves: [cooked_dal]
+usesLeftover:
+  - { food: cooked_dal, how: "Start at step 3. Stir the masala into your dal and boil it." }
 difficulty: easy
 spice: medium
 equipment:

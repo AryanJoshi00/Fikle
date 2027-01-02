@@ -11,6 +11,10 @@ style: everyday
 mainIngredient: cannellini-beans
 servings: 4
 minutes: { prep: 20, cook: 40, waiting: 0 }
+moods: [comfort, light]
+usesLeftover:
+  - { food: cooked_beans, how: "Use any plain cooked beans in step 4." }
+  - { food: cooked_vegetables, how: "Stir plain cooked vegetables in for the last 5 minutes of step 4, until steaming hot." }
 difficulty: easy
 spice: none
 equipment:

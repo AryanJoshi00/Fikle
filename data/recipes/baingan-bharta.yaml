@@ -12,6 +12,7 @@ style: everyday
 mainIngredient: brinjal
 servings: 3
 minutes: { prep: 15, cook: 40, waiting: 0 }
+moods: [comfort]
 difficulty: easy
 spice: medium
 equipment:
